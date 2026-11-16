@@ -1,240 +1,341 @@
 # nf-core/cageseq: Usage
 
+## :warning: Please read this documentation on the nf-core website: [https://nf-co.re/cageseq/usage](https://nf-co.re/cageseq/usage)
+
 > _Documentation of pipeline parameters is generated automatically from the pipeline schema and can no longer be found in markdown files._
 
 ## Introduction
 
-<!-- TODO nf-core: Add documentation about anything specific to running your pipeline. For general topics, please point to (and add to) the main nf-core website. -->
+nf-core/cageseq has two halves. The **mapping half** takes CAGE reads in FASTQ format, trims them, aligns them to the reference genome and writes one pair of strand-specific bigWig files (STAR) or one BAM file (Bowtie 2) per sample, together with a sample list that describes these files. The **CAGEr half** reads the bigWig or BAM files into [CAGEr](https://bioconductor.org/packages/CAGEr/), normalises the tag counts, calls tag clusters, consensus clusters and enhancers, and renders an HTML report.
 
-**nf-core/cageseq** is a Nextflow pipeline to process CAGE sequencing data from raw reads to the identification of consensus clusters and enhancers.
-The pipeline is specifically designed to be used for assessing the quality of the CAGE data, and calling promoters and enhancers with good default values that can be later fine tuned as needed.
-The pipeline also supports the re-analysis of the reads with updated parameters.
+The [run mode](#run-modes) decides which half runs: both (`fullpipeline`, the default), the mapping half only (`maponly`) or the CAGEr half only (`cageronly`).
 
-### Input
+## Pipeline parameters
 
-#### Parameter file
+Please provide pipeline parameters via the Nextflow `-params-file` option or the CLI. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration except for parameters; see [docs](https://nf-co.re/usage/configuration#custom-configuration-files). In this pipeline, the default output directory is derived from the run mode before a `-c` file is read, so a run mode set with `-c` gives an output directory named after the wrong mode.
 
-Customizing the analysis the pipeline requires about 40 different parameters. These can be defined in a single `params.yaml` file.
-An example is shown below.
+:::warning
+With Nextflow 26.04 or later, a value given on the command line reaches the workflow as text, and the text `false` counts as true. `--fullpipeline false`, `--bowtie2 false`, `--nogtrim false` and every other switch followed by `false` therefore act as if they were set to true, so the `maponly` and `cageronly` modes cannot be selected on the command line. Set the run mode and all other switches in a `-params-file`, where `true` and `false` are read correctly. With Nextflow 25.10 the command line works for these parameters.
+:::
 
-```
-# pipeline parameters
-fullpipeline: true
-maponly: false
-cageronly: false
-gtf: "cageflow_test_data/danRer11_genome/danRer11.ensGene.gtf"
+## Run modes
 
-# preprocessing parameters
-input: "docs/examples/samplesheet_sacer_pe.csv"
-infolder:
-outdir: "results" # optional: defaults to results_full, results_maponly or results_cageronly, depending on the mode
-sample_name_fields: 3
-genome_name: "danRer11"
-fasta: "cageflow_test_data/danRer11_genome/danRer11.fa"
-index:
-seq_platform: "illumina"
-seq_center: false
-# whether to take the uniquely mapped only
-unique_only: true
-# whether to remove reads that do not start with G
-remove_non_g: true
-# whether to trim G or not
-nogtrim: false
-# mapper to use
-bowtie2: true
-# dedup
-dedup: true
-dist: 100
+The run mode is set with three boolean parameters. `fullpipeline` is `true` by default and takes precedence over the other two, so it has to be set to `false` to select another mode.
 
-# CAGEr parameters
-cager_sample_file: # cageronly mode only: sorted list of bigwigs/bams mapped elsewhere, e.g. "docs/examples/sample_list.csv"
-# datatype: "bam" or "bigwig". if bowtie2 is used, it will be set to bam
-datatype: "bam"
-# BSgenome
-forgeseed:
-sourcedir:
-bsgenome: "BSgenome.Drerio.UCSC.danRer11"
-# parameter for correlation calculation
-corrplot_tagCountThreshold: 1
-# parameters for normalization
-norm_range_min: 5
-norm_range_max: 10000
-norm_method: "powerLaw"
-alpha:
-t_norm: 1000000
-# parameters for tag clustering
-sample_num_thr: 1
-ctss_thr: 1
-distclu_maxDist: 20
-keepSingletonsAbove: 5
-iq_low: 0.1
-iq_high: 0.9
-# plotting for tagclusters QC
-iqw_tpm_threshold: 3
-tssregion_up: -3000
-tssregion_down: 3000
-tsslogo_upstream: 35
-# parameters for consensus clusters
-consensus_thr: 2
-consensus_dist: 100
-# parameters for enhancer calling
-cfBalanceThreshold: 0.95
-unexpressed: 0
-minSamples: 1
+| Mode           | Parameters                               | What runs                   | Reads from                | Default `--outdir`  |
+| -------------- | ---------------------------------------- | --------------------------- | ------------------------- | ------------------- |
+| `fullpipeline` | none (default)                           | mapping half and CAGEr half | `--input` or `--infolder` | `results_full`      |
+| `maponly`      | `fullpipeline: false`, `maponly: true`   | mapping half                | `--input` or `--infolder` | `results_maponly`   |
+| `cageronly`    | `fullpipeline: false`, `cageronly: true` | CAGEr half                  | `--cager_sample_file`     | `results_cageronly` |
+
+```yaml title="params.yaml"
+fullpipeline: false
+maponly: true
 ```
 
-where the pipeline parameters that should be provided in all runs are
+Combinations other than the three in the table are not rejected:
 
-- `fullpipeline`, `maponly`, and `cageronly` define the mode of the pipeline run. With the `fullpipeline` option, every step will run. `maponly` stops at creating `bigwig` and/or `bam` files, as well as a MultiQC report. `cageronly` starts from `bigwig` or `bam` files and finishes with a CAGEr report.
-- `gtf` specifies a GTF file with a whole-genome annotation to create a STAR index (if a FASTA file is provided) and/or to automatically create a TxDb annotation object to annotate tag clusters.
+- `maponly: true` or `cageronly: true` without `fullpipeline: false` runs the full pipeline. With `cageronly: true` and `--cager_sample_file` the run stops at the start with a message that asks for `fullpipeline: false`.
+- `maponly: true` together with `cageronly: true` (and `fullpipeline: false`) runs both halves, like the full pipeline, and writes to `results_maponly` by default.
+- With all three set to `false` the pipeline reads the CAGEr sample list, runs MultiQC and finishes without running CAGEr.
 
-The parameters specific to mapping, can be left empty when running in `cageronly` mode:
+The parameters each mode needs:
 
-- `input` specifies the input CSV samplesheet. This option is mutually exclusive with `infolder`.
-- `infolder` specifies the input directory with FASTQ files (stored together for all samples or located in per-sample subdirectories). This option is mutually exclusive with `input`, and may be used together with `sample_name_fields`.
-- `sample_name_fields` is a supporting parameter for `infolder` in case your sample name has underscore(s) in it. By default, only the first part of the string before the first underscore is taken for samplename. If you have more, like `my_sample_name_S1_L001_R1_001.fastq.gz`, with this parameter you may specify _how many underscore separated fields_ the sample name has in the filename. In the `my_sample_name_S1_L001_R1_001.fastq.gz` example, this parameter should be = 3.
-- `genome_name` specifies the name of the reference genome. It is used as meta information
-- `genome` specifies a FASTA file containing a reference genome. This option is mandatory.
-- `index` specifies a directory with a genome index (`bowtie2` or `STAR`). This is an optional parameter.
-- `seq_platform` specifies the sequencing platform used. Required for mapping with `STAR`.
-- `seq_center` specifies the name of the sequencing center. Required for mapping with `STAR`.
-- `unique_only` specifies if only uniquely mapped reads are considered for downstream analysis. Required for mapping with `STAR`. Not considered when using `bowtie2`.
-- `remove_non_g` specifies whether to keep only those reads that start with `G` base, as expected after the CAGE protocol. This step is expected to remove about 15-20% of the reads that would likely be non canonical initiators, but they might take part in ohter biological processes.
-- `params_trimgalore` specifies additional parameters that can be passed to TrimGalore!
+| Parameter                                         | `fullpipeline`     | `maponly`                   | `cageronly` |
+| ------------------------------------------------- | ------------------ | --------------------------- | ----------- |
+| `--gtf`                                           | required           | required                    | required    |
+| `--input` or `--infolder`                         | required           | required                    | not used    |
+| `--fasta` and/or `--index`                        | required           | required                    | not used    |
+| `--seq_platform`                                  | required with STAR | required with STAR          | not used    |
+| `--bsgenome`, or `--forgeseed` with `--sourcedir` | required           | required, although not used | required    |
+| `--cager_sample_file`                             | not allowed        | not allowed                 | required    |
+| Read preprocessing and alignment options          | used               | used                        | ignored     |
+| CAGEr options                                     | used               | ignored                     | used        |
 
-The parameters specific to CAGEr and CAGEfightR analysis, can be left empty when running in `maponly` mode:
+Options that a mode does not use are ignored without a warning, except `--cager_sample_file`, which stops a `fullpipeline` or `maponly` run at the start.
 
-- `cager_sample_file` (cageronly mode only; providing it in the fullpipeline or maponly mode stops the pipeline with an error, because in those modes the sample list is generated from the mapping results) specifies the input CSV samplesheet including the name of the samples, their pairedness status, and the location of bigwig or bam files. Optionally, a fourth column is used that sepcifies which samples should be removed, merged, or kept as is. This is achieved by checking if the row is empty (remove), its content is unique (keep as is), or shared with another sample (merge).
-- `datatype` specifies the type of mapped input in the CSV samplesheet: `bam` or `bigwig` is accepted. Default is `bigwig`.
-- `forgeseed` specifies a seed file for BSgenome forging (see the [Advanced BSgenomeForge usage vignette](https://bioconductor.org/packages/release/bioc/vignettes/BSgenomeForge/inst/doc/AdvancedBSgenomeForge.pdf) for details). The seed file should not contain the `seqs_srcdir` field (instead, the absolute or relative path to the source directory is set with the `sourcedir` option, see below). This option requires `sourcedir` and is mutually exclusive with `bsgenome`.
-- `sourcedir` specifies a directory containing either a set of FASTA files, one per reference chromosome, or a 2bit file for the whole reference genome. See the [Advanced BSgenomeForge usage vignette](https://bioconductor.org/packages/release/bioc/vignettes/BSgenomeForge/inst/doc/AdvancedBSgenomeForge.pdf) for details. The seed file should be written according to the contents of this directory. This option requires `forgeseed` and is mutually exclusive with `bsgenome`.
-- `bsgenome` specifies the BSgenome R package to use. If it is a file name (which should have a full path and the `.tar.gz` extension), then the package will be taken from the specified location; otherwise, the pipeline will try to install a BSgenome R package with the name `bsgenome.package` on the fly (see examples below). This option is mutually exclusive with `forgeseed` and `sourcedir`.
-- `corrplot_tagCountThreshold` is a threshold above which (raw and normalized) CTSS are considered for the correlation plot.
-- `norm_method` is the method used for normalizing the samples. Options are `simpleTpm` to covert tag counts to tags per million, `powerLaw` to normalize to a reference power-law distribution, or `none` to keep using the raw tag counts in downstream analyses. Case sensitive.
-- `norm_range_min` and `norm_range_max` defines the lower and upper thresold for fitting the power-law distribution and calculate the slope for normalization. Only used when `norm_method` is `powerLaw`.
-- `alpha` user specified alpha, the `-1 *` fitted slope in the log-log representation of the power-law distribution. If none, the median of the per-sample fitted alphas is used. Whether fitted or user-provided, alpha is never allowed to be less than 1.05: a smaller value is replaced by 1.05. Considered for `powerLaw` normalization only.
-- `t_norm` total number of CAGE tags in the reference power-law distribution. Setting `T = 10^6` results in normalized values that correspond to tags per million. Considered for `powerLaw` normalization only.
-- `sample_num_thr` and `ctss_thr` are parameters for filtering low expressed CTSS before clustering. `ctss_thr` specifies the lower threshold above which CTSS are considered, and `sample_num_thr` specifies the number of samples where this threshold should be passed.
-- `threshold_is_tpm` defines whether `ctss_thr` is expressed in normalized TPM (`true`, the default) or in raw tag counts (`false`). It is passed to the `thresholdIsTpm` argument of `CAGEr::filterLowExpCTSS()`, and the all-TSS dinucleotide plot uses the same choice.
-- `sort_samples` (default `false`) controls the order of the samples in the CAGEr object and in all report plots that do not cluster samples: the order of the sample sheet (`fullpipeline`/`maponly`) or of the sample list (`cageronly`) when `false`, or the natural order of the sample names (S1, S2, ..., S10) when `true`. With `infolder` input the names derived from the FASTQ files are used in natural order when `false`.
-- `distclu_maxDist` specifies the maximum distance for distance-based clustering (distclu).
-- `keepSingletonsAbove` defines the tpm threshold above which even a single CTSS is kept during clustering.
-- The `iq_low` and `iq_high` parameters are used to define the lower and upper quantile boundaries of the interquantile range within which the majority of the signal lies.
-- `iqw_tpm_threshold` is a threshold above which tag clusters are considered for the interquantile width distribution plot.
-- `tssregion_up` and `tssregion_down` are used for annotation with ChIPseeker. These correspond to the upstream and downstream distance to consider into TSS region for ChIPseeker annotation.
-  tssregion_up should be negative, tssregion_down should be positive.
-- `tsslogo_upstream` is used for plotting the TSS logos. This parameter specifies the number of bases to inlcude upstream of the TSS.
-- `consensus_thr` and `consensus_dist` are used for defining the consensus clusters. `consensus_thr` specifies the TPM threshold above which tag clusters are considered for consensus clusters, and `consensus_dist` define the maximum distance between the interquantile ranges of tag clusters to be joined together into consensus clusters.
-- `cfBalanceThreshold` is used for enhancer calling. It defines the balance threshold above which bidirectionality is considered balanced.
-- `unexpressed` and `minSamples` are used for selecting only supported enhancers. `unexpressed` is a non inclusive lower TPM boundary for expression when calculating support of enhancers. `minSamples` is the minimum number of samples (inclusive, so `minSamples: 1` means at least one sample) where the clusters should show bidirectionality.
+## Samplesheet input
 
-- Additional arguments can be:
-  - `params-trimgalore` specifies any options that can be passed to `TrimGalore!`. This option is useful for any non-standard read processing (for example, for CAGEscan reads that require the removal of a fixed number of nucleotides from the 5'-ends of the forward and reverse reads ([Bertin et al., 2017](https://www.nature.com/articles/sdata2017147))). The string with the parameters for `TrimGalore!` must be surrounded by single quotes.
-  - `nogtrim` makes the pipeline skip the G-trimming step. This option is useful for processing non-CAGE data (for example, CAGEscan reads which do not seem to require trimming of a 5'-`G` ([Bertin et al., 2017](https://www.nature.com/articles/sdata2017147))). This option can be used together with `params-trimgalore` (see an example below).
-  - `bowtie2` switches the aligner from `STAR` to `bowtie2`. This option is compatible with either `index` or `fasta`.
-  - `dedup` switches on PCR duplicate removal (not shown in the pipeline map above and is switched off by default).
-  - `dist L` sets an optical duplicate distance `L` to remove optical duplicates, in addition to PCR duplicates (see [`samtools markdup`](https://www.htslib.org/doc/samtools-markdup.html), option `-d`). This option requires `dedup`.
+You will need to create a samplesheet with information about the samples you would like to analyse before running the mapping half of the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 4 columns, and a header row as shown in the examples below.
 
-_Note: All pipeline options may be provided to the nextflow command starting with a double dash (`--`). All Nextflow options start with a single dash (`-`)._
-
-#### Complete pipeline
-
-To run the complete pipeline, starting from raw reads, the input is either single-end (SE) or paired-end (PE) raw CAGE reads. **Only one type of reads (either SE or PE) can be used in one run of the pipeline.** The user can list read files in a samplesheet or provide a path to a directory containing the files (stored all together or in subdirectories within the provided folder).
-
-##### Samplesheet
-
-The samplesheet has to be a comma-separated file with 3 columns and a header row. A PE example is shown below (this file and a SE version can be found at `docs/examples/samplesheet_sacer_\[pe/se\].csv`). It is recommended to use absolute paths for the input files.
-If this option is used, the input is defined with the `--input` parameter.
-
+```bash
+--input '[path to samplesheet file]'
 ```
+
+```csv title="samplesheet.csv"
 sample,fastq_1,fastq_2,single_end
-S10,testdata/sacCer_fastq/pe/S10_S6_L001_R1_001.fastq.gz,testdata/sacCer_fastq/pe/S10_S6_L001_R2_001.fastq.gz,False
-S14,testdata/sacCer_fastq/pe/S14_S8_L001_R1_001.fastq.gz,testdata/sacCer_fastq/pe/S14_S8_L001_R2_001.fastq.gz,False
-S14,testdata/sacCer_fastq/pe/S14_S8_L002_R1_001.fastq.gz,testdata/sacCer_fastq/pe/S14_S8_L002_R2_001.fastq.gz,False
+S1,/path/to/fastq/S1.fastq.gz,,true
+S2,/path/to/fastq/S2.fastq.gz,,true
 ```
 
-where
+| Column       | Description                                                                                                                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sample`     | Custom sample name. This entry will be identical for multiple sequencing libraries/runs from the same sample. See [Sample names](#sample-names) for the characters that are amended automatically. |
+| `fastq_1`    | Full path or URL to the gzipped FastQ file for read 1. The file has to exist; this is checked at the start of the run.                                                                             |
+| `fastq_2`    | Full path or URL to the gzipped FastQ file for read 2. Leave empty for single-end data. It is read only when `single_end` is not `true`.                                                           |
+| `single_end` | `true` for single-end data, `false` for paired-end data (upper or lower case). The column must be present. All samples of a run must have the same value.                                          |
 
-- `sample` is a unique identifier of a sample;
-- `fastq_1` (and `fastq_2` in the case of paired-end reads) is a full path to the read libraries. In case of paired-end reads, `fastq_1` contains the full path to forward reads, while `fastq_2` contains the full path to reverse reads. One sample can be represented by more than one library if lanes are stored separately;
-- `single_end` should be set to `True` for single-end reads and to `False` for paired-end reads.
+The columns are found by their names in the header row, so their order does not matter and additional columns are ignored. The sample sheet is not validated against a schema: a missing `single_end` column, for example, stops the run at the start with `Cannot invoke method toBoolean() on null object`.
 
-For paired-end reads, `fastq_2` should contain the full path to reverse reads, while `single_end` should be set to `False`.
+Example sample sheets are provided with the pipeline for [single-end](examples/samplesheet_sacer_se.csv) and [paired-end](examples/samplesheet_sacer_pe.csv) data. The single-end example points to the pipeline test data and can be used as it is; the paired-end example contains placeholder paths.
 
-##### Additional information for samplesheet
+### Multiple runs of the same sample
 
-###### Multiple entries of the same sample
-
-The `sample` identifiers have to be the same when you have re-sequenced the same sample more than once e.g. to increase sequencing depth. The pipeline will concatenate the raw reads before performing any downstream analysis. Below is an example for the same sample sequenced across 3 lanes:
+The `sample` identifiers have to be the same when you have re-sequenced the same sample more than once e.g. to increase sequencing depth, or when the sample was sequenced on several lanes. The pipeline will concatenate the raw reads before performing any downstream analysis. Below is an example for a paired-end sample sequenced across 2 lanes:
 
 ```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L003_R1_001.fastq.gz,AEG588A1_S1_L003_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L004_R1_001.fastq.gz,AEG588A1_S1_L004_R2_001.fastq.gz
+sample,fastq_1,fastq_2,single_end
+WT_REP1,/path/to/fastq/WT_REP1_L001_R1.fastq.gz,/path/to/fastq/WT_REP1_L001_R2.fastq.gz,false
+WT_REP1,/path/to/fastq/WT_REP1_L002_R1.fastq.gz,/path/to/fastq/WT_REP1_L002_R2.fastq.gz,false
+WT_REP2,/path/to/fastq/WT_REP2_L001_R1.fastq.gz,/path/to/fastq/WT_REP2_L001_R2.fastq.gz,false
 ```
 
-##### Input checks
+The concatenated reads are saved in `cat_fastq/` unless `--save_merged_fastq false` is given.
 
-The pipeline will auto-detect whether a sample is single- or paired-end using the information provided in the samplesheet. The samplesheet can have as many columns as you desire, however, there is a strict requirement for the first 3 columns to match those defined in the table below.
+### Sample names
 
-A final samplesheet file consisting of both single- and paired-end data may look something like the one below. This is for 6 samples, where `TREATMENT_REP3` has been sequenced twice.
+Sample names end up as file names, column names and R identifiers, so a name must not contain spaces or hyphens and must not start with a digit. Names that break these rules are amended automatically, never rejected, and the pipeline prints one warning per amended name:
 
-```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP2,AEG588A2_S2_L002_R1_001.fastq.gz,AEG588A2_S2_L002_R2_001.fastq.gz
-CONTROL_REP3,AEG588A3_S3_L002_R1_001.fastq.gz,AEG588A3_S3_L002_R2_001.fastq.gz
-TREATMENT_REP1,AEG588A4_S4_L003_R1_001.fastq.gz,
-TREATMENT_REP2,AEG588A5_S5_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L004_R1_001.fastq.gz,
+| In the name     | Amendment                 | Example            |
+| --------------- | ------------------------- | ------------------ |
+| Spaces          | replaced with underscores | `S 3` to `S_3`     |
+| Hyphens         | replaced with underscores | `S-1` to `S_1`     |
+| A leading digit | `Sample` is put in front  | `2S` to `Sample2S` |
+
+The same rules apply to the sample names derived from the file names in `--infolder` and to the `id` and `new_name` columns of the CAGEr sample list.
+
+### Sample order
+
+The order of the samples in the CAGEr sample list, in the CAGEr object and in every report plot that does not cluster the samples is:
+
+- with `--input`: the order of first appearance in the sample sheet;
+- with `--infolder`: the natural order of the sample names (`S1`, `S2`, ..., `S10`);
+- with `--cager_sample_file`: the order of the sample list.
+
+`--sort_samples true` puts the samples in natural order instead. With `--infolder` the option changes nothing, and the pipeline prints a warning that it is ignored.
+
+## Input folder
+
+Instead of a sample sheet, the mapping half can read all FastQ files of a folder. The folder is searched recursively, so the files can be stored together or in per-sample subdirectories.
+
+```bash
+--infolder '[path to folder with FastQ files]' --sample_name_fields 1
 ```
 
-| Column    | Description                                                                                                                                                                            |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sample`  | Custom sample name. This entry will be identical for multiple sequencing libraries/runs from the same sample. Sample names must not contain spaces or hyphens (`-`) and must not start with a digit. Names that break these rules are amended automatically and a warning is printed for each: spaces and hyphens are converted to underscores (`_`) and `Sample` is put in front of a name that starts with a digit (for example `23-KO` becomes `Sample23_KO`). The same applies to the `id` and `new_name` columns of the `cager_sample_file` used in the `cageronly` mode. |
-| `fastq_1` | Full path to FastQ file for Illumina short reads 1. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
-| `fastq_2` | Full path to FastQ file for Illumina short reads 2. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
+`--input` and `--infolder` are alternatives. If both are given, the sample sheet is used and the folder is ignored without a warning.
 
-##### Starting from a folder path
+The file names decide what is read and how the samples are named:
 
-If a foldername including fastq files is provided, the `--infolder` parameter should be selected.
-In this case, the software assumes that the file name follows Illumina naming conventions and has the following structure: `<sample name>_<sample number>_L00<lane number>_<R1/R2/1/2>_001.fastq.gz`.
-From the existence of `R2` (or `2`) values in the expected position, the software assigns the input to be paired end or single end.
-By default, it takes the first value before the underscore which should be the _sample name_.
-However, it can be overwritten in case the _sample name_ itself contains underscore values.
-The additional parameter `sample_name_fields` should be set to how many underscore separated parts the _sample name_ has.
-_Note that sample names derived from file names are amended automatically to satisfy the sample-name rules, exactly like user-provided names: spaces and dashes (`-`) are converted to underscores (`_`), and `Sample` is put in front of a name that starts with a digit (for example `23_KO` becomes `Sample23_KO`). A warning is printed for every amended name and the pipeline continues._
+- Only files whose names end in `fastq.gz` and contain `_R1` or `_R2` (or `_1` or `_2`) are read. Files named `*.fq.gz` are not found.
+- If the folder contains any file with `_R2` (or `_2`) in its name, all samples are treated as paired-end, otherwise all as single-end.
+- The sample name is taken from the part of the file name before `_R1`/`_R2`. If this part contains no underscore, it is the sample name (`S1_R1.fastq.gz` gives `S1`). Otherwise the file name is expected to follow the Illumina convention `<sample name>_<sample number>_L00<lane number>_<R1/R2>_001.fastq.gz`: the part is split at the underscores and the first `--sample_name_fields` fields are the sample name, so the parameter is the number of underscore-separated fields of the sample name. A file name with underscores in this part must contain a lane token of the form `L00<digit>` (for example `L001`); without it the run stops at the start with `index is out of range`.
+- Files that give the same sample name are concatenated, lane by lane.
 
-#### CAGEr subpipeline
+| File name                     | `--sample_name_fields` | Sample name |
+| ----------------------------- | ---------------------- | ----------- |
+| `S1_R1.fastq.gz`              | 1                      | `S1`        |
+| `S1_L001_R1.fastq.gz`         | 1                      | `S1`        |
+| `S10_S6_L001_R1_001.fastq.gz` | 1                      | `S10`       |
+| `WT_rep1_L001_R1.fastq.gz`    | 1                      | `WT`        |
+| `WT_rep1_L001_R1.fastq.gz`    | 2                      | `WT_rep1`   |
+| `WT_rep1_R1.fastq.gz`         | 2                      | run stops   |
 
-To run the analysis with CAGEr with already existing bigwig or bam files, the input is another sample sheet with 4 columns and a header row.
-the 4th column, `new_name` defines which samples should be merged (provide the same names for the samples), dropped (leave the field empty), or kept as is (match the with the id field).
-An example is shown below (this file can be found at `docs/examples/samplesheet_cager.csv`). It is recommended to use absolute paths for the input files.
+`--sample_name_fields` has no default and has to be given whenever `--infolder` is used; without it the run stops at the start with `For input string: "null"`.
 
+## CAGEr sample list
+
+In the `cageronly` mode the CAGEr half starts from mapped data that are listed in a comma-separated sample list:
+
+```bash
+--cager_sample_file '[path to sample list file]'
 ```
+
+The mapping half writes such a list to `<outdir>/cager_sample_list/cager_sample_list.csv`, so the list of a `maponly` (or full) run can be passed to a later `cageronly` run as it is. The list has one of two forms, depending on the file type.
+
+BigWig files, two per sample (`--datatype bigwig`, the default):
+
+```csv title="cager_sample_list.csv"
+id,single_end,path1,path2,new_name
+S1,true,/path/to/bigwig/S1.Signal.Unique.str1.out.wig.bw,/path/to/bigwig/S1.Signal.Unique.str2.out.wig.bw,S1
+S2,true,/path/to/bigwig/S2.Signal.Unique.str1.out.wig.bw,/path/to/bigwig/S2.Signal.Unique.str2.out.wig.bw,S2
+```
+
+BAM files, one per sample (`--datatype bam`):
+
+```csv title="cager_sample_list.csv"
 id,single_end,path,new_name
-S10,false,[testdata/bigwig/S10.Signal.UniqueMultiple.str1.out.wig.bw testdata/bigwig/S10.Signal.UniqueMultiple.str2.out.wig.bw],S10
-S14,false,[testdata/bigwig/S14.Signal.UniqueMultiple.str1.out.wig.bw testdata/bigwig/S14.Signal.UniqueMultiple.str2.out.wig.bw],S14
+S1,true,/path/to/bam/S1_sorted.bam,S1
+S2,true,/path/to/bam/S2_sorted.bam,S2
 ```
 
-This file may be created in two steps as shown below.
+| Column           | Description                                                                                                                                                                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | Sample name. See [Sample names](#sample-names).                                                                                                                                                                                              |
+| `single_end`     | `true` or `false`, in lower case. All rows must have the same value. For BAM files, `true` makes CAGEr read them as single-end and any other value as paired-end; for bigWig files the value is not used otherwise.                          |
+| `path1`, `path2` | Full paths or URLs of the two bigWig files of the sample, one per strand. The file names must contain `str1` and `str2`, as in the files that STAR writes.                                                                                   |
+| `path`           | Full path or URL of the BAM file of the sample. For bigWig files, the older form with both paths in one field, `[/path/to/a.str1.bw /path/to/a.str2.bw]`, is still read.                                                                     |
+| `new_name`       | Name under which the sample appears in the results. Give it the value of `id` to keep the name. Rows with the same `new_name` are merged into one sample after they are read in. A row with an empty `new_name` is left out of the analysis. |
 
-```
-ls /path/to/bigwig_folder/*bw > bigwigs.txt`.
-./bin/sample_list_from_bigwig_list.py --filepath bigwigs.txt --singleend ["true" or "false"]
+`--datatype` has to match the list: a BAM list with the default `--datatype bigwig`, or a bigWig list with `--datatype bam`, stops the run in the first CAGEr step with `Sample table contains both single-end and paired-end reads`. `--bowtie2 true` sets the data type to `bam` whatever `--datatype` says, also in the `cageronly` mode.
+
+An [example sample list](examples/samplesheet_cager.csv) for the pipeline test data is provided with the pipeline.
+
+For bigWig files that were not listed by the pipeline, the script `bin/sample_list_from_bigwig_list.py` writes a sample list (`sample_list.csv`) from a text file with one bigWig path per line. The sample name is the part of the file name before `.Signal.`; `--delimiter` and `--field` remove a leading part of it.
+
+```bash
+ls /path/to/bigwig_folder/*.bw > bigwigs.txt
+bin/sample_list_from_bigwig_list.py --filepath bigwigs.txt --singleend true
 ```
 
-First, a simple txt file listing all bigwigs is created. Next, the custom script is run specifying the conversion which will create a file called `sample_list.csv`.
-This script accepts two additional parameters: `--delimiter` and `--field` specifying if any part of the filename should be excluded. This might be necessary because a filename should not start with a number, as filename will be propagated as sample name and R is sensitive to names starting with a number.
+A `cageronly` run also writes `<outdir>/cager_sample_list/cager_sample_list.csv`. That copy contains the file names without their directories and cannot be used as an input.
+
+## Reference genome files
+
+| Parameter        | Description                                                                                                                                                                                                                                                                                                                              |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--fasta`        | Genome FASTA file. Used to build the STAR or Bowtie 2 index when `--index` is not given, and to obtain the chromosome sizes.                                                                                                                                                                                                             |
+| `--index`        | Directory with a prebuilt index for the aligner in use: a STAR index by default, a Bowtie 2 index with `--bowtie2`. The index type is not checked; a STAR index given to Bowtie 2 fails in the alignment step. With a STAR index and no `--fasta`, the chromosome sizes are read from `chrNameLength.txt` in the index directory.        |
+| `--gtf`          | Gene annotation in GTF format. Required in every mode. STAR uses it for the splice junctions, and the CAGEr half builds from it the transcript database (TxDb) for the annotation of TSSs, tag clusters and enhancers.                                                                                                                   |
+| `--genome_name`  | Label for the reference. Optional; it has no effect on the results.                                                                                                                                                                                                                                                                      |
+| `--seq_platform` | Sequencing platform, written to the read group of the STAR alignments (`PL`). It has no default and has to be set whenever STAR is used, for example `--seq_platform illumina`; without it a STAR run stops at the start with `A process input channel evaluates to null -- Invalid declaration val seq_platform`. Not used by Bowtie 2. |
+| `--seq_center`   | Boolean, default `false`. With `true`, the STAR read group gets the sequencing centre field `CN:true`. A centre name cannot be given: the parameter is validated as a boolean.                                                                                                                                                           |
+
+At least one of `--fasta` and `--index` has to be given for the mapping half; both can be given together. The index built by the pipeline is saved in `star_genomegenerate/` or `bowtie2_build/` and can be passed to later runs with `--index`.
+
+The `--genome` parameter is declared for compatibility with nf-core conventions and has no effect: the pipeline does not load iGenomes references.
+
+## BSgenome package
+
+CAGEr needs the reference genome as a [BSgenome](https://bioconductor.org/packages/BSgenome/) R package. There are three ways to provide it, and exactly one has to be chosen:
+
+1. **A package from Bioconductor**, by name. The package is installed from Bioconductor inside the CAGEr tasks, so these tasks need internet access.
+
+   ```bash
+   --bsgenome BSgenome.Hsapiens.UCSC.hg38
+   ```
+
+2. **A package file**, built earlier. A value of `--bsgenome` that ends in `.tar.gz` is read as a source package file. The part of the file name before the first underscore has to be the package name.
+
+   ```bash
+   --bsgenome /path/to/BSgenome.sacCer3ChrIII.Test.sacCer3ChrIII_1.0.tar.gz
+   ```
+
+3. **A package forged by the pipeline** from the genome sequence, for genomes without a Bioconductor package. `--forgeseed` is a BSgenome [seed file](https://bioconductor.org/packages/release/bioc/vignettes/BSgenomeForge/inst/doc/AdvancedBSgenomeForge.pdf) and `--sourcedir` the directory with the sequence files that the seed file names (one FASTA file per chromosome, or one 2bit file).
+
+   ```bash
+   --forgeseed /path/to/BSgenome.sacCer3ChrIII.Test.sacCer3ChrIII-seed --sourcedir /path/to/seq_dir
+   ```
+
+   The forged package is saved in `<outdir>/bsgenome/` and can be reused in later runs through `--bsgenome` (route 2), which saves the forging step.
+
+The chromosome names of the BSgenome package have to be the same as in the FASTA and GTF files.
+
+In the `fullpipeline` and `maponly` modes the pipeline checks at the start that either `--bsgenome` or both `--forgeseed` and `--sourcedir` are given, and that the two routes are not mixed. This check is also made in the `maponly` mode, which does not use the package. In the `cageronly` mode the check is not made: without any of the three options the run stops at the start with `Access to 'FORGE_BSGENOME.out' is undefined`, with `--forgeseed` alone it stops with `Argument of file() function cannot be null`, and with `--bsgenome` together with the forging options the package is forged but the `--bsgenome` package is used.
+
+## Read preprocessing options
+
+The mapping half processes the reads of each sample in this order:
+
+1. The FastQ files of the sample are concatenated (`cat_fastq/`; `--save_merged_fastq false` stops them from being saved).
+2. [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/) is run on the raw reads.
+3. With `--remove_non_g true`, reads (or read pairs) whose read 1 does not start with a G are removed. CAGE protocols add a G at the 5' end of most reads, so this keeps only reads with that signature. Off by default.
+4. [Trim Galore!](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/) trims adapters and low-quality bases and runs FastQC on the trimmed reads. Additional Trim Galore! options can be given as one string, for example `--params_trimgalore '--length 25'`.
+5. [Cutadapt](https://cutadapt.readthedocs.io/) removes one G from the 5' end of read 1 if it is there (`-g ^G -e 0`). `--nogtrim true` skips this step.
+
+## Alignment options
+
+### STAR (default)
+
+Reads are aligned with [STAR](https://github.com/alexdobin/STAR) using `--alignEndsType Extend5pOfRead1`, which forces the 5' end of read 1, the position of the TSS, to be aligned. STAR writes a coordinate-sorted BAM file and strand-specific wiggle files with the number of read 5' ends per position (`--outWigType wiggle read1_5p`, not normalised). The wiggle files are converted to bigWig and passed to CAGEr.
+
+By default only uniquely mapped reads are counted (`Signal.Unique` files). With `--unique_only false` the counts of uniquely and multiply mapped reads are used (`Signal.UniqueMultiple` files). STAR divides the count of a multiply mapped read between its alignments, so these files contain non-integer counts. The number of alignments allowed per read is the STAR default (10); it and the other STAR options are set in `conf/modules.config`. The option has no effect with Bowtie 2.
+
+### Bowtie 2
+
+`--bowtie2 true` aligns the reads with [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml) in end-to-end mode instead. Alignments with a mapping quality below 20 are removed, and the sorted BAM files are passed to CAGEr, which reads BAM files more slowly than bigWig files. Bowtie 2 does not align reads across splice junctions.
+
+### Duplicate removal
+
+`--dedup true` removes duplicate reads with `samtools markdup -r` after the alignment. It is available with Bowtie 2 only: `--dedup true` without `--bowtie2 true` stops the run at the start. `--dist <integer>` sets the optical duplicate distance (`samtools markdup -d`) and requires `--dedup true`. `--dist 0` is treated as not set.
+
+CAGE reads that start at the same position are expected for a strongly used TSS, so removing duplicates is generally not recommended for CAGE data.
+
+## CAGEr options
+
+All options of the CAGEr half have defaults. The CAGEr report prints the value of each option next to the plot it affects.
+
+### Normalisation
+
+| Parameter          | Default    | Description                                                                                                                                                                                                                                                               |
+| ------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--norm_method`    | `powerLaw` | Normalisation method of `CAGEr::normalizeTagCount`: `powerLaw`, `simpleTpm` or `none`. In this version only `powerLaw` runs to the end: with `simpleTpm` or `none` the analysis steps complete and the report step fails. Any other value fails in the clustering step.   |
+| `--norm_range_min` | `5`        | Lower end of the range of tag counts in which the power-law distribution is fitted.                                                                                                                                                                                       |
+| `--norm_range_max` | `10000`    | Upper end of that range.                                                                                                                                                                                                                                                  |
+| `--t_norm`         | `1000000`  | Total number of tags of the reference power-law distribution. One million gives normalised values in tags per million (TPM).                                                                                                                                              |
+| `--alpha`          | not set    | Slope of the reference power-law distribution, taken with the opposite sign. If not set, the median of the per-sample fitted values is used. A value below 1.05 is replaced by 1.05. In this version a value is rejected by the parameter validation; see the note below. |
+
+:::note
+`--alpha` is declared as text in the parameter schema, and the validation rejects any number given for it (`Value is [number] but should be [string]`), whether on the command line or in a params file. A value can only be passed with the validation switched off (`validate_params: false`), which switches off the validation of all other parameters too.
+:::
+
+### Tag clustering
+
+| Parameter               | Default | Description                                                                                                                                                     |
+| ----------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--ctss_thr`            | `1`     | Threshold for the low-expression filter before clustering. A TSS is kept if its value is strictly greater than `ctss_thr` in at least `sample_num_thr` samples. |
+| `--sample_num_thr`      | `1`     | Number of samples in which `ctss_thr` has to be exceeded. If it is larger than the number of samples, all samples are required.                                 |
+| `--threshold_is_tpm`    | `true`  | Whether `ctss_thr` is in normalised TPM (`true`) or in raw tag counts (`false`).                                                                                |
+| `--distclu_maxDist`     | `20`    | Maximum distance in bp between two TSSs of the same tag cluster (`CAGEr::distclu`).                                                                             |
+| `--keepSingletonsAbove` | `5`     | TPM at or above which a tag cluster that consists of a single TSS is kept.                                                                                      |
+| `--iq_low`              | `0.1`   | Lower quantile of the interquantile range of a tag cluster.                                                                                                     |
+| `--iq_high`             | `0.9`   | Upper quantile of the interquantile range of a tag cluster.                                                                                                     |
+
+### Consensus clusters
+
+| Parameter          | Default | Description                                                                                                                                                       |
+| ------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--consensus_thr`  | `2`     | TPM threshold of the tag clusters that are aggregated into consensus clusters.                                                                                    |
+| `--consensus_dist` | `100`   | Maximum distance in bp between tag clusters that are joined into one consensus cluster.                                                                           |
+| `--cons_full_span` | `false` | With `false`, the interquantile ranges of the tag clusters (`iq_low` to `iq_high`) are aggregated. With `true`, the whole span of the tag clusters is aggregated. |
+
+### Annotation and plots
+
+| Parameter                      | Default | Description                                                                                                                                                     |
+| ------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--corrplot_tagCountThreshold` | `1`     | A TSS enters the correlation between two samples if its value reaches this threshold in at least one of the two. Used for raw and for normalised values.        |
+| `--iqw_tpm_threshold`          | `3`     | Minimum TPM of the tag clusters shown in the interquantile width plot.                                                                                          |
+| `--tssregion_up`               | `-3000` | Upstream end of the promoter region around annotated TSSs for the ChIPseeker annotation of tag clusters and enhancers. Has to be negative; this is not checked. |
+| `--tssregion_down`             | `3000`  | Downstream end of that region. Has to be positive; this is not checked.                                                                                         |
+| `--tsslogo_upstream`           | `35`    | Number of bases upstream of the dominant TSS in the TSS sequence logos.                                                                                         |
+| `--sort_samples`               | `false` | See [Sample order](#sample-order).                                                                                                                              |
+
+### Enhancers
+
+Enhancers are called with [CAGEfightR](https://bioconductor.org/packages/CAGEfightR/) as sites of balanced bidirectional transcription that do not overlap a consensus cluster.
+
+| Parameter              | Default | Description                                                                           |
+| ---------------------- | ------- | ------------------------------------------------------------------------------------- |
+| `--cfBalanceThreshold` | `0.95`  | A site is bidirectional if its balance score is strictly greater than this value.     |
+| `--unexpressed`        | `0`     | A TSS counts as expressed in a sample if its TPM is strictly greater than this value. |
+| `--minSamples`         | `1`     | Minimum number of samples in which an enhancer has expressed TSSs on both strands.    |
+
+### Report
+
+`--markdown_path` (hidden) replaces the R Markdown template of the CAGEr report, `assets/cager_report.Rmd`, with a customised one.
 
 ## Running the pipeline
 
-After you cloned this repository, the typical command for running the pipeline is as follows:
+The typical command for running the full pipeline is as follows:
 
 ```bash
-nextflow run cageseq/main.nf -params-file params.yaml -profile docker
+nextflow run nf-core/cageseq \
+    --input ./samplesheet.csv \
+    --outdir ./results \
+    --fasta ./genome.fa \
+    --gtf ./genes.gtf \
+    --seq_platform illumina \
+    --bsgenome BSgenome.Hsapiens.UCSC.hg38 \
+    -profile docker
 ```
 
 This will launch the pipeline with the `docker` configuration profile. See below for more information about profiles.
@@ -243,144 +344,75 @@ Note that the pipeline will create the following files in your working directory
 
 ```bash
 work                # Directory containing the nextflow working files
-<OUTDIR>            # Finished results in specified location (defined with --outdir; default is results_full/, results_maponly/ or results_cageronly/, depending on the run mode)
+<OUTDIR>            # Finished results in specified location (defined with --outdir)
 .nextflow_log       # Log file from Nextflow
 # Other nextflow hidden files, eg. history of pipeline runs and old logs.
 ```
 
-`--outdir` may be a relative path, resolved against the directory the pipeline is launched from, or an absolute one.
+If `--outdir` is not given, the results are written to `results_full`, `results_maponly` or `results_cageronly` in the launch directory, depending on the [run mode](#run-modes).
 
-`CAGER_READIN` reads the bigWig or BAM files staged into its task directory, in every run mode. The files listed in the sample sheet or the CAGEr sample list are staged by Nextflow, and in the fullpipeline and maponly modes so are the mapping outputs, so the task starts only when all of them are complete and does not need the output directory to be visible inside the container. The paths in the published `<OUTDIR>/cager_sample_list/cager_sample_list.csv` are a record of where the files were published, and the file can be passed to a later run with `--cager_sample_file`. For the same reason the `inputFiles` of the CAGEr objects hold file names only.
+If you wish to repeatedly use the same parameters for multiple runs, rather than specifying each flag in the command, you can specify these in a params file. In this pipeline a params file is also the way to set the run mode and other switches (see [Pipeline parameters](#pipeline-parameters)).
 
-## Additional information
+Pipeline settings can be provided in a `yaml` or `json` file via `-params-file <file>`.
 
-You can change the maximum number of instances of the same process that can run in parallel (by default, the maximum number of instances of the same process equals 2).
-To do this, change the value of the `maxForks` parameter in `conf/base.config`.
+:::warning
+Do not use `-c <file>` to specify parameters as this will result in errors. Custom config files specified with `-c` must only be used for [tuning process resource specifications](https://nf-co.re/docs/usage/configuration#tuning-workflow-resources), other infrastructural tweaks (such as output directories), or module arguments (args).
+:::
 
-> [!WARNING]
-> Do not use `-c <file>` to specify parameters as this will result in errors. Custom config files specified with `-c` must only be used for [tuning process resource specifications](https://nf-co.re/docs/usage/configuration#tuning-workflow-resources), other infrastructural tweaks (such as output directories), or module arguments (args).
-
-Limiting this number makes sure that the pipeline does not try to obtain all available resources.
-
-By default, up to 10 different mapping loci are allowed for each read but only uniquely mapping reads are selected to create bigWig files.
-If you would like to work with multimappers (or change mapping parameters in any other way), please amend STAR mapping options in `conf/modules.config` and/or replace the default `true` value for the `unique_only` pipeline option with `false` (in which case bigWig files will be created using the full set of alignments, not only unique ones).
-However, if multimapping reads are allowed, then bigWig files will contain non-integer counts for positions where multimappers align.
-This is due to the fact that STAR splits the count of 1 between all alignments of the same read.
-
-## Examples
-
-### Paired-end reads with locally stored STAR index and BSgenome
-
-Call TSSs from the test yeast paired-end CAGE reads using the locally stored test STAR index and the `BSgenome.Scerevisiae.UCSC.sacCer3` R package. The package will be automatically downloaded and installed within the CAGEr container on the fly and will be used there with CAGEr. To run this example, the user needs to provide full paths to the test FASTQ files in `samplesheet_sacer_pe_template.csv` and the path to a "scratch" (or any other convenient) storage space for the Nextflow work directory:
+The above pipeline run specified with a params file in yaml format:
 
 ```bash
-nextflow run cageseq/main.nf \
-    --bsgenome BSgenome.Scerevisiae.UCSC.sacCer3 \
-    --gtf cageseq/assets/sacCer3_genome/sacCer3.ensGene.gtf \
-    --index cageseq/assets/sacCer3_genome/sacCer3_star_index/ \
-    --input cageseq/assets/samplesheet_sacer_pe_template.csv \
-    -profile singularity \
-    -w /path/to/scratch/work
+nextflow run nf-core/cageseq -profile docker -params-file params.yaml
 ```
 
-This example represents a typical use case for processing CAGE data from an organism with an available, locally stored, STAR genome index and a corresponding BSgenome package available in Bioconductor. For example, this is a use case for human CAGE data processing with the hg38 or T2T-CHM13 assembly. Instead of the `singularity` profile, one may use their institution's Nextflow profile (see [publicly available institutional Nextflow profiles](https://nf-co.re/configs)).
+with `params.yaml` containing:
 
-### Single-end reads with locally stored FASTA and GTF files
-
-Call TSSs from the test yeast single-end CAGE reads (stored in per-sample subdirectories of an input directory) using locally stored FASTA and GTF files (and an optional file with splice junctions) for `STAR` index generation on the fly, as well as a locally stored seed file and a source directory to build a BSgenome R package. The package will be automatically installed within the CAGEr container from the autogenerated `.tar.gz` archive and used with CAGEr. To run this example, the user needs to provide full paths to the test FASTQ files in `samplesheet_sacer_se_template.csv`, as well as paths to a locally stored seed file and a source directory:
-
-```bash
-nextflow run cageseq/main.nf \
-    --forgeseed /path/to/bsgenome_forging.seed \
-    --sourcedir /path/to/seqs_srcdir \
-    --gtf cageseq/assets/sacCer3_genome/sacCer3.ensGene.gtf \
-    --fasta cageseq/assets/sacCer3_genome/sacCer3.fa \
-    --gtf cageseq/assets/sacCer3_genome/sacCer3.ensGene.gtf \
-    --infolder cageseq/assets/sacCer_fastq/pe_per_sample/ \
-    -profile singularity
+```yaml title="params.yaml"
+input: "./samplesheet.csv"
+outdir: "./results/"
+fasta: "./genome.fa"
+gtf: "./genes.gtf"
+seq_platform: "illumina"
+bsgenome: "BSgenome.Hsapiens.UCSC.hg38"
 ```
 
-where the `pe_per_sample` input directory has the following structure:
+A `maponly` run, here with Bowtie 2:
 
-```bash
-cageseq/assets/sacCer_fastq/pe_per_sample/
-├── S10
-│   ├── S10_S6_L001_R1_001.fastq.gz
-│   └── S10_S6_L001_R2_001.fastq.gz
-└── S14
-    ├── S14_S8_L001_R1_001.fastq.gz
-    ├── S14_S8_L001_R2_001.fastq.gz
-    ├── S14_S8_L002_R1_001.fastq.gz
-    └── S14_S8_L002_R2_001.fastq.gz
+```yaml title="params.yaml"
+fullpipeline: false
+maponly: true
+input: "./samplesheet.csv"
+fasta: "./genome.fa"
+gtf: "./genes.gtf"
+bowtie2: true
+bsgenome: "BSgenome.Hsapiens.UCSC.hg38"
 ```
 
-This example may suit for the processing of CAGE data from a new species for which the user has to build ("forge") a BSgenome package by themselves. After forging the BSgenome once, the user can copy the resulting `.tar.gz` file from `results/bsgenome` and reuse it in subsequent runs of the pipeline by setting the `--bsgenome` option, for example: `--bsgenome /path/to/bsgenome/BSgenome.Scerevisiae.UCSC.sacCer3_1.4.0.tar.gz`.
+A `cageronly` run on the sample list written by a `maponly` run with STAR:
 
-### CAGEscan libraries
-
-Call TSSs from FANTOM5 CAGEscan libraries (see, for example, [CAGEscan datasets from human primary cells by FANTOM5](https://fantom.gsc.riken.jp/5/datafiles/latest/basic/human.primary_cell.CAGEScan/)). These libraries require trimming of 9 nt from the 5'-ends of the forward reads and of 6 nt from the 5'-ends of the reverse reads and do not seem to require separate G-trimming ([Bertin et al., 2017](https://doi.org/10.1038/sdata.2017.147)). To run this example, the user needs to generate the `fantom5_cagescan_pe.csv` input table (see above) and provide a path to it and to the `STAR` index of the T2T-CHM13 v2.0 human genome assembly:
-
-```bash
-nextflow run cageseq/main.nf \
-    --bsgenome BSgenome.Hsapiens.NCBI.T2T.CHM13v2.0 \
-    --gtf /path/to/chm13_t2t.gtf \
-    --index /path/to/chm13_t2t_v2.0_star_index \
-    --params-trimgalore '--clip_R1 9 --clip_R2 6' \
-    --nogtrim \
-    --samplesheet /path/to/fantom5_cagescan_pe.csv \
-    -profile singularity
+```yaml title="params.yaml"
+fullpipeline: false
+cageronly: true
+cager_sample_file: "./results_maponly/cager_sample_list/cager_sample_list.csv"
+gtf: "./genes.gtf"
+bsgenome: "BSgenome.Hsapiens.UCSC.hg38"
 ```
 
-### **Not recommended.** Paired-end reads with bowtie2 and duplicate removal
+CAGEscan libraries, which need 9 nt removed from the 5' end of read 1 and 6 nt from the 5' end of read 2 and no separate G trimming ([Bertin et al., 2017](https://doi.org/10.1038/sdata.2017.147)):
 
-Call TSSs from the test yeast paired-end CAGE reads using `bowtie2` for read mapping. Additionally, remove PCR duplicates and optical duplicates at a maximum distance 100 (see [`samtools markdup`](https://www.htslib.org/doc/samtools-markdup.html)) before doing alignment QC and TSS calling:
-
-```bash
-nextflow run cageseq/main.nf \
-    --bsgenome BSgenome.Scerevisiae.UCSC.sacCer3 \
-    --gtf cageseq/assets/sacCer3_genome/sacCer3.ensGene.gtf \
-    --bowtie2 \
-    --index cageseq/assets/sacCer3_genome/sacCer3_bowtie2_index \
-    --dedup \
-    --dist 100 \
-    --input cageseq/assets/samplesheet_sacer_pe_template.csv \
-    -profile singularity
+```yaml title="params.yaml"
+input: "./samplesheet.csv"
+index: "./star_index/"
+gtf: "./genes.gtf"
+seq_platform: "illumina"
+bsgenome: "BSgenome.Hsapiens.NCBI.T2T.CHM13v2.0"
+params_trimgalore: "--clip_R1 9 --clip_R2 6"
+nogtrim: true
 ```
 
-This example collects options that are **not recommended** but retained just in case. Using `bowtie2` does not allow accounting for splicing and makes CAGEr use BAM files, which slows the creation of the CAGEexp object considerably. Also, read deduplication is not recommended because CAGE reads, by design, come only from transcripts, with one read coming from the 5'-end of the transcript, which increases the probability of true duplicates, in comparison to whole-genome libraries, like ChIP-seq or ATAC-seq. The `--bowtie2` option can also be used with the `--fasta` option to build a `bowtie2` genome index on the fly, while the `--dedup` and `--dist` options can be used with the default `STAR` mapping.
+A complete [example params file](examples/params.yaml) that runs the full pipeline on the test data is provided with the pipeline.
 
-### Test data
-
-The pipeline can be run on test single-end and paired-end data. The directory containing test CAGE libraries and all necessary reference genome files can be downloaded from the Sequence Read Archives. It should be placed next to this repository and uncompressed.
-
-Single-end test reads were randomly sampled from yeast CAGE libraries "Ana" (replicate 1, ERR2495148, anaerobic conditions) and "Eth" (replicate 1, ERR2495150, ethanol limitation) generated and analyzed in ([Börlin et al., 2019](https://academic.oup.com/femsyr/article/19/2/foy128/5257840)).
-The test data include two samples split into two lanes each.
-One lane contains approximately 300,000 reads; therefore, the whole dataset contains around 1.2 mln reads.
-See `generate_se_test_data.sh` for details on how the test dataset was generated.
-
-To run the pipeline on these data, use the following command from outside the pipeline repository:
-
-```
-nextflow run cageseq/main.nf \
-    -params-file cageseq/testdata/params_yeast_borlin_test.yaml \
-    -profile singularity \
-    -w work_se_test
-```
-
-We recommend adapting the suggested values for the options `-profile` (Nextflow profile name) and `-w` (Nextflow work directory) according to your system's setup.
-
-Paired-end test reads were randomly sampled from zebrafish CAGE libraries "4-5 somites" (SRR10215487) and "prim-5" (SRR10215486) generated and analyzed in ([Nepal et al., 2020](https://doi.org/10.1038/s41467-019-13687-0)). The test data include two samples split into two lanes each. One lane contains approximately 1 mln reads; therefore, the whole dataset contains around 4 mln reads. See `generate_pe_test_data.sh` for details on how the test dataset was generated.
-
-To run the pipeline on these data, use the following command from outside the pipeline repository:
-
-```
-nextflow run cageseq/main.nf \
-    -params-file cageseq/testdata/params_danio_nepal_test.yaml \
-    -profile singularity \
-    -w work_pe_test
-```
-
-We recommend adapting the suggested values for the options `-profile` (Nextflow profile name) and `-w` (Nextflow work directory) according to your system's setup.
+You can also generate such `YAML`/`JSON` files via [nf-core/launch](https://nf-co.re/launch).
 
 ### Updating the pipeline
 
@@ -394,19 +426,21 @@ nextflow pull nf-core/cageseq
 
 It is a good idea to specify the pipeline version when running the pipeline on your data. This ensures that a specific version of the pipeline code and software are used when you run your pipeline. If you keep using the same tag, you'll be running the same version of the pipeline, even if there have been changes to the code since.
 
-First, go to the [nf-core/cageseq releases page](https://github.com/nf-core/cageseq/releases) and find the latest pipeline version - numeric only (eg. `1.3.1`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.3.1`. Of course, you can switch to another version by changing the number after the `-r` flag.
+First, go to the [nf-core/cageseq releases page](https://github.com/nf-core/cageseq/releases) and find the latest pipeline version - numeric only (eg. `1.0.2`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.0.2`. Of course, you can switch to another version by changing the number after the `-r` flag.
 
 This version number will be logged in reports when you run the pipeline, so that you'll know what you used when you look back in the future. For example, at the bottom of the MultiQC reports.
 
 To further assist in reproducibility, you can use share and reuse [parameter files](#running-the-pipeline) to repeat pipeline runs with the same settings without having to write out a command with every single parameter.
 
-> [!TIP]
-> If you wish to share such profile (such as upload as supplementary material for academic publications), make sure to NOT include cluster specific paths to files, nor institutional specific profiles.
+:::tip
+If you wish to share such profile (such as upload as supplementary material for academic publications), make sure to NOT include cluster specific paths to files, nor institutional specific profiles.
+:::
 
 ## Core Nextflow arguments
 
-> [!NOTE]
-> These options are part of Nextflow and use a _single_ hyphen (pipeline parameters use a double-hyphen)
+:::note
+These options are part of Nextflow and use a _single_ hyphen (pipeline parameters use a double-hyphen)
+:::
 
 ### `-profile`
 
@@ -414,10 +448,11 @@ Use this parameter to choose a configuration profile. Profiles can give configur
 
 Several generic profiles are bundled with the pipeline which instruct the pipeline to use software packaged using different methods (Docker, Singularity, Podman, Shifter, Charliecloud, Apptainer, Conda) - see below.
 
-> [!IMPORTANT]
-> We highly recommend the use of Docker or Singularity containers for full pipeline reproducibility, however when this is not possible, Conda is also supported.
+:::info
+We highly recommend the use of Docker or Singularity containers for full pipeline reproducibility, however when this is not possible, Conda is also supported.
+:::
 
-The pipeline also dynamically loads configurations from [https://github.com/nf-core/configs](https://github.com/nf-core/configs) when it runs, making multiple config profiles for various institutional clusters available at run time. For more information and to check if your system is supported, please see the [nf-core/configs documentation](https://github.com/nf-core/configs#documentation).
+The pipeline also dynamically loads configurations from [https://github.com/nf-core/configs](https://github.com/nf-core/configs) when it runs, making multiple config profiles for various institutional clusters available at run time. For more information and to see if your system is supported, please see the [nf-core/configs documentation](https://github.com/nf-core/configs#documentation).
 
 Note that multiple profiles can be loaded, for example: `-profile test,docker` - the order of arguments is important!
 They are loaded in sequence, so later profiles can overwrite earlier profiles.
@@ -425,12 +460,11 @@ They are loaded in sequence, so later profiles can overwrite earlier profiles.
 If `-profile` is not specified, the pipeline will run locally and expect all software to be installed and available on the `PATH`. This is _not_ recommended, since it can lead to different results on different machines dependent on the computer environment.
 
 - `test`
-  - A profile with a complete configuration for automated testing
-  - Includes links to test data so needs no other parameters
+  - A profile intended for automated testing. In this version it does not set the reference files that the pipeline requires, and a run with `-profile test` alone stops at the start with `Missing required parameter(s): gtf`. To try the pipeline on the test data, use the [example params file](examples/params.yaml) instead. The same holds for `test_full`.
 - `docker`
   - A generic configuration profile to be used with [Docker](https://docker.com/)
 - `singularity`
-  - A generic configuration profile to be used with [Singularity](https://sylabs.io/docs/)
+  - A generic configuration profile to be used with [Singularity](https://sylabs.io/docs/). If the environment variable `APPTAINER_TMPDIR` is set, that directory is mounted as `/tmp` in every task.
 - `podman`
   - A generic configuration profile to be used with [Podman](https://podman.io/)
 - `shifter`
@@ -440,9 +474,9 @@ If `-profile` is not specified, the pipeline will run locally and expect all sof
 - `apptainer`
   - A generic configuration profile to be used with [Apptainer](https://apptainer.org/)
 - `wave`
-  - A generic configuration profile to enable [Wave](https://seqera.io/wave/) containers. Use together with one of the above (requires Nextflow ` 24.03.0-edge` or later).
+  - A generic configuration profile to enable [Wave](https://seqera.io/wave/) containers. Use together with one of the above (requires Nextflow `24.03.0-edge` or later).
 - `conda`
-  - A generic configuration profile to be used with [Conda](https://conda.io/docs/). Please only use Conda as a last resort i.e. when it's not possible to run the pipeline with Docker, Singularity, Podman, Shifter, Charliecloud, or Apptainer.
+  - A generic configuration profile to be used with [Conda](https://conda.io/docs/). Please only use Conda as a last resort i.e. when it's not possible to run the pipeline with Docker, Singularity, Podman, Shifter, Charliecloud, or Apptainer. The CAGEr steps of this pipeline are provided as containers only.
 
 ### `-resume`
 
@@ -454,15 +488,13 @@ You can also supply a run name to resume a specific run: `-resume [run-name]`. U
 
 Specify the path to a specific config file (this is a core Nextflow command). See the [nf-core website documentation](https://nf-co.re/usage/configuration) for more information.
 
-:::warning
-Do not use `-c <file>` to specify parameters as this will result in errors. Custom config files specified with `-c` must only be used for [tuning process resource specifications](https://nf-co.re/docs/usage/configuration#tuning-workflow-resources), other infrastructural tweaks (such as output directories), or module arguments (args).
-:::
-
 ## Custom configuration
 
 ### Resource requests
 
-Whilst the default requirements set within the pipeline will hopefully work for most people and with most input data, you may find that you want to customise the compute resources that the pipeline requests. Each step in the pipeline has a default set of requirements for number of CPUs, memory and time. For most of the pipeline steps, if the job exits with any of the error codes specified [here](https://github.com/nf-core/rnaseq/blob/4c27ef5610c87db00c3c5a3eed10b1d161abf575/conf/base.config#L18) it will automatically be resubmitted with higher resources request (2 x original, then 3 x original). If it still fails after the third attempt then the pipeline execution is stopped.
+Whilst the default requirements set within the pipeline will hopefully work for most people and with most input data, you may find that you want to customise the compute resources that the pipeline requests. Each step in the pipeline has a default set of requirements for number of CPUs, memory and time. For most of the pipeline steps, if the job exits with any of the error codes specified [here](https://github.com/nf-core/rnaseq/blob/4c27ef5610c87db00c3c5a3eed10b1d161abf575/conf/base.config#L18) it will automatically be resubmitted with higher resources request (2 x original). If it still fails after the second attempt then the pipeline execution is stopped.
+
+The pipeline runs at most two tasks of the same process at a time (`maxForks = 2` in `conf/base.config`), and three of the CAGEr steps (`CAGER_TAG_QC`, `CAGER_PROCESSING` and `CAGEFIGHTR_ENHANCER_CALLING`) are given a time limit of 160 hours. Both can be changed in a custom config file.
 
 To change the resource requests, please see the [max resources](https://nf-co.re/docs/usage/configuration#max-resources) and [tuning workflow resources](https://nf-co.re/docs/usage/configuration#tuning-workflow-resources) section of the nf-core website.
 

@@ -12,85 +12,117 @@
 [![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c.svg?labelColor=000000)](https://sylabs.io/docs/)
 [![Launch on Seqera Platform](https://img.shields.io/badge/Launch%20%F0%9F%9A%80-Seqera%20Platform-%234256e7)](https://cloud.seqera.io/launch?pipeline=https://github.com/nf-core/cageseq)
 
+## Introduction
+
+**nf-core/cageseq** is a bioinformatics pipeline for Cap Analysis of Gene Expression (CAGE) sequencing data. It takes a samplesheet and FASTQ files as input, trims and aligns the reads, and then uses [CAGEr](https://bioconductor.org/packages/CAGEr/) and [CAGEfightR](https://bioconductor.org/packages/CAGEfightR/) to find transcription start sites (TSSs) at single-base resolution, cluster them into tag clusters and consensus clusters, and call enhancers. It produces genome browser tracks, tables, R objects and an HTML report of the analysis.
+
+The pipeline has two halves that can be run together or separately:
+
+- `fullpipeline` (default): from FASTQ files to the CAGEr report.
+- `maponly`: the mapping half, from FASTQ files to strand-specific bigWig files (STAR) or BAM files (Bowtie 2).
+- `cageronly`: the CAGEr half, from the bigWig or BAM files of an earlier run to the CAGEr report.
+
+The pipeline is built using [Nextflow](https://www.nextflow.io), a workflow tool to run tasks across multiple compute infrastructures in a very portable manner. It uses Docker/Singularity containers making installation trivial and results highly reproducible. The [Nextflow DSL2](https://www.nextflow.io/docs/latest/dsl2.html) implementation of this pipeline uses one container per process which makes it much easier to maintain and update software dependencies. Where possible, these processes have been submitted to and installed from [nf-core/modules](https://github.com/nf-core/modules) in order to make them available to all nf-core pipelines, and to everyone within the Nextflow community!
+
+## Pipeline summary
+
+Mapping half (`fullpipeline` and `maponly`):
+
+![nf-core/cageseq mapping half](docs/images/mappingmap.png)
+
+1. Merge re-sequenced FastQ files ([`cat`](http://www.linfo.org/cat.html))
+2. Raw read QC ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/))
+3. Optional removal of reads that do not start with a G
+4. Adapter and quality trimming ([`Trim Galore!`](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/))
+5. Removal of the G added to the 5' end by the CAGE protocol ([`Cutadapt`](https://cutadapt.readthedocs.io/))
+6. Choice of two aligners
+   1. [`STAR`](https://github.com/alexdobin/STAR) (default), which also writes the number of read 5' ends per position and strand; these are converted to bigWig ([`wigToBigWig`](http://hgdownload.soe.ucsc.edu/admin/exe/))
+   2. [`Bowtie 2`](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml), with a mapping quality filter and optional duplicate removal ([`SAMtools`](http://www.htslib.org/))
+7. Sort and index alignments, alignment statistics ([`SAMtools`](http://www.htslib.org/))
+8. Write the list of mapped files for the CAGEr half
+9. Present QC for raw reads, trimming and alignment ([`MultiQC`](http://multiqc.info/))
+
+CAGEr half (`fullpipeline` and `cageronly`):
+
+![nf-core/cageseq CAGEr half](docs/images/cagermap.png)
+
+1. Prepare the reference: forge or load a [`BSgenome`](https://bioconductor.org/packages/BSgenome/) package, build a transcript database from the GTF file ([`txdbmaker`](https://bioconductor.org/packages/txdbmaker/))
+2. Read the TSS signal into [`CAGEr`](https://bioconductor.org/packages/CAGEr/) and annotate it
+3. Normalise the tag counts (power law by default)
+4. Call tag clusters in each sample and consensus clusters across samples
+5. QC of TSSs and tag clusters: correlation and PCA of samples, annotation by genomic region ([`ChIPseeker`](https://bioconductor.org/packages/ChIPseeker/)), dinucleotide frequencies, sequence logos
+6. Call enhancers as sites of balanced bidirectional transcription ([`CAGEfightR`](https://bioconductor.org/packages/CAGEfightR/))
+7. Export genome browser tracks and tables, and render the HTML report ([`R Markdown`](https://rmarkdown.rstudio.com))
+
+## Usage
+
 > [!NOTE]
-> If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/usage/installation) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/usage/introduction#how-to-run-a-pipeline) with `-profile test` before running the workflow on actual data.
+> If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/usage/installation) on how to set-up Nextflow.
 
-## Map
+First, prepare a samplesheet with your input data that looks as follows:
 
-The first part of the pipeline is shown here:
-
-![Mapping metromap](images/mappingmap.png)
-
-The second part of the pipeline is shown here:
-
-![CAGEr metromap](images/cagermap.png)
-
-## Pipeline overview
-
-> [!NOTE]
-> If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/usage/installation) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/usage/introduction#how-to-run-a-pipeline) with `-profile test` before running the workflow on actual data.
-
-The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes data using the following steps:
-
-- Merge per-lane FASTQ files with the [`nf-core/cat_fastq`](https://nf-co.re/modules/cat_fastq) module.
-- Report raw read quality with [`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/).
-- (optional) remove reads that DO NOT start with G.
-- Trim adapters with [`TrimGalore`](https://github.com/FelixKrueger/TrimGalore/blob/master/Docs/Trim_Galore_User_Guide.md).
-- Report trimmed read quality with [`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)
-- (optional; done by default) Trim the first `G` in forward reads with [`cutadapt`](https://cutadapt.readthedocs.io/en/stable/).
-- (optional) Build a [`STAR`](https://github.com/alexdobin/STAR) or [`bowtie2`](https://bowtie-bio.sourceforge.net/bowtie2/manual.shtml) index of the reference genome FASTA file, if the index is not provided. For the `STAR` index, use a mandatory genome annotation in a GTF format.
-- Map trimmed reads onto the genome and filter alignments. If using `STAR`, then retain only the reads with at most 2 alignments (done within the `STAR` alignment module); if using `bowtie2`, then retain only the reads with $MAPQ\geq 20$ with [`samtools view`](https://www.htslib.org/doc/samtools-view.html).
-- Convert wigs to bigWigs using [`UCSC wigtobigwig`](https://nf-co.re/modules/ucsc_wigtobigwig) module.
-- (optional) Remove PCR and optical duplicate reads with [`samtools markdup`](https://www.htslib.org/doc/samtools-markdup.html). See below for details.
-- Sort the obtained BAM files using [`samtools sort`](https://www.htslib.org/doc/samtools-sort.html).
-- Index the sorted BAM files with [`samtools index`](https://www.htslib.org/doc/samtools-index.html).
-- Assess mapping quality using [`samtools stats`](https://www.htslib.org/doc/samtools-stats.html), [`samtools flagstat`](https://www.htslib.org/doc/samtools-flagstat.html) and [`samtools idxstats`](https://www.htslib.org/doc/samtools-idxstats.html).
-- [MultiQC](#multiqc) - Aggregate report describing results and QC from the mapping part of the pipeline
-- Create a [BSgenome package](https://bioconductor.org/packages/release/bioc/html/BSgenome.html) for the reference genome, if the package is not available.
-- Create a CAGEexp object and call TSSs with [`CAGEr`](https://bioconductor.org/packages/release/bioc/html/CAGEr.html) using a [BSgenome package](https://bioconductor.org/packages/release/bioc/html/BSgenome.html) for the respective genome. If reads were mapped with `STAR`, bigWig files to use as input for `CAGEr`; if reads were mapped with `bowtie2`, then use MAPQ-filtered and sorted BAM files as `CAGEr` input.
-- Analysis of CAGE reads according to the manual of [`CAGEr`](https://www.bioconductor.org/packages/release/bioc/vignettes/CAGEr/inst/doc/CAGEexp.html). Final output is a markdown document summarizing the results and QC, as well as tracks: bed and bigwig files, a set of intermediate RDS files, stand-alone plots (all shown or referenced in the report), and data tables.
-- [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
-
-## Usage and Outputs
-
-### Quickstart
-
-```csv
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
+```csv title="samplesheet.csv"
+sample,fastq_1,fastq_2,single_end
+CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,,true
+CONTROL_REP1,AEG588A1_S1_L003_R1_001.fastq.gz,,true
+TREATED_REP1,AEG588A4_S4_L003_R1_001.fastq.gz,,true
 ```
 
-Each row represents a fastq file (single-end) or a pair of fastq files (paired end).
+Each row represents a fastq file (single-end) or a pair of fastq files (paired end). Rows with the same sample identifier are considered technical replicates and merged automatically.
 
-<!-- TODO nf-core: update the following command to include all required parameters for a minimal example -->
+Then put the parameters of the run in a params file:
+
+```yaml title="params.yaml"
+input: "samplesheet.csv"
+outdir: "results"
+fasta: "genome.fa"
+gtf: "genes.gtf"
+seq_platform: "illumina"
+bsgenome: "BSgenome.Hsapiens.UCSC.hg38"
+```
 
 Now, you can run the pipeline using:
 
 ```bash
 nextflow run nf-core/cageseq \
    -profile <docker/singularity/.../institute> \
-   --input samplesheet.csv \
-   --gtf example.gtf \
-   --outdir <OUTDIR>
+   -params-file params.yaml
 ```
 
-> [!WARNING]
-> Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/usage/getting_started/configuration#custom-configuration-files).
+`--seq_platform` has to be set when STAR, the default aligner, is used. The BSgenome package can be given by its Bioconductor name, as a package file, or be forged by the pipeline from the genome sequence. To run only the mapping half or only the CAGEr half, set `fullpipeline: false` together with `maponly: true` or `cageronly: true` in the params file. An [example params file](docs/examples/params.yaml) runs the full pipeline on the test data.
 
-For extended documentation about the input parameters and usage, please visit [the usage documentation](docs/usage.md). About outputs you can read at [the outputs page](docs/output.md).
+> [!WARNING]
+> Please provide pipeline parameters via the Nextflow `-params-file` option or the CLI. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/usage/getting_started/configuration#custom-configuration-files).
+>
+> With Nextflow 26.04 or later, a switch that is given on the command line with the value `false` (for example `--fullpipeline false`) acts as if it were `true`. Set the run mode and other switches in a params file.
+
+For more details and further functionality, please refer to the [usage documentation](https://nf-co.re/cageseq/usage) and the [parameter documentation](https://nf-co.re/cageseq/parameters).
+
+## Pipeline output
+
+To see the results of an example test run with a full size dataset refer to the [results](https://nf-co.re/cageseq/results) tab on the nf-core website pipeline page.
+For more details about the output files and reports, please refer to the
+[output documentation](https://nf-co.re/cageseq/output).
 
 ## Credits
 
-**nf-core/cageseq** has been developed by Sviatoslav Sidorov ([@sidorov-si](https://github.com/sidorov-si)), Katalin Ferenc ([@ferenckata](https://github.com/ferenckata)), Damir Baranasic ([@da-bar](https://github.com/da-bar)), Elena Gómez-Marín ([@ElenaGoMa](https://github.com/ElenaGoMa)), and Pavel Nikitin ([@nikitin-p](https://github.com/nikitin-p)).
+nf-core/cageseq was originally written by Kevin Menden ([@KevinMenden](https://github.com/KevinMenden)), Tristan Kast ([@TrisKast](https://github.com/TrisKast)) and Matthias Hörtenhuber ([@mashehu](https://github.com/mashehu)).
+
+Version 2, which adds the CAGEr and CAGEfightR analysis, the report and the three run modes, has been developed by Sviatoslav Sidorov ([@sidorov-si](https://github.com/sidorov-si)), Katalin Ferenc ([@ferenckata](https://github.com/ferenckata)), Damir Baranasic ([@da-bar](https://github.com/da-bar)), Elena Gómez-Marín ([@ElenaGoMa](https://github.com/ElenaGoMa)), and Pavel Nikitin ([@nikitin-p](https://github.com/nikitin-p)).
+
+## Contributions and Support
+
+If you would like to contribute to this pipeline, please see the [contributing guidelines](.github/CONTRIBUTING.md).
+
+For further information or help, don't hesitate to get in touch on the [Slack `#cageseq` channel](https://nfcore.slack.com/channels/cageseq) (you can join with [this invite](https://nf-co.re/join/slack)).
 
 ## Citations
-
-<!-- TODO nf-core: Add citation for pipeline after first release. Uncomment lines below and update Zenodo doi and badge at the top of this file. -->
-<!-- If you use nf-core/cageseq for your analysis, please cite it using the following doi: [10.5281/zenodo.XXXXXX](https://doi.org/10.5281/zenodo.XXXXXX) -->
 
 An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.
 
 This pipeline uses code and infrastructure developed and maintained by the [nf-core](https://nf-co.re) community, reused here under the [MIT license](https://github.com/nf-core/tools/blob/main/LICENSE).
+
+You can cite the `nf-core` publication as follows:
 
 > **The nf-core framework for community-curated bioinformatics pipelines.**
 >

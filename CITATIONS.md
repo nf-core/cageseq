@@ -10,9 +10,21 @@
 
 ## Pipeline tools
 
+- [Bowtie 2](https://pubmed.ncbi.nlm.nih.gov/22388286/)
+
+  > Langmead B, Salzberg SL. Fast gapped-read alignment with Bowtie 2. Nat Methods. 2012 Mar 4;9(4):357-9. doi: 10.1038/nmeth.1923. PubMed PMID: 22388286; PubMed Central PMCID: PMC3322381.
+
+- [Cutadapt](https://doi.org/10.14806/ej.17.1.200)
+
+  > Martin M. Cutadapt removes adapter sequences from high-throughput sequencing reads. EMBnet.journal. 2011;17(1):10-12. doi: 10.14806/ej.17.1.200.
+
 - [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)
 
-> Andrews, S. (2010). FastQC: A Quality Control Tool for High Throughput Sequence Data [Online].
+  > Andrews S. (2010). FastQC: A Quality Control Tool for High Throughput Sequence Data [Online]. Available online: https://www.bioinformatics.babraham.ac.uk/projects/fastqc/.
+
+- [MultiQC](https://pubmed.ncbi.nlm.nih.gov/27312411/)
+
+  > Ewels P, Magnusson M, Lundin S, Käller M. MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics. 2016 Oct 1;32(19):3047-8. doi: 10.1093/bioinformatics/btw354. Epub 2016 Jun 16. PubMed PMID: 27312411; PubMed Central PMCID: PMC5039924.
 
 - [SAMtools](https://pubmed.ncbi.nlm.nih.gov/19505943/)
 
@@ -20,130 +32,103 @@
 
 - [STAR](https://pubmed.ncbi.nlm.nih.gov/23104886/)
 
-  > Dobin A, Davis CA, Schlesinger F, Drenkow J, Zaleski C, Jha S, Batut P, Chaisson M, Gingeras TR. STAR: ultrafast universal RNA-seq aligner Bioinformatics. 2013 Jan 1;29(1):15-21. doi: 10.1093/bioinformatics/bts635. Epub 2012 Oct 25. PubMed PMID: 23104886; PubMed Central PMCID: PMC3530905.
-
-- [Bowtie2](https:/dx.doi.org/10.1038/nmeth.1923)
-
-  > Langmead, B. and Salzberg, S. L. 2012 Fast gapped-read alignment with Bowtie 2. Nature methods, 9(4), p. 357–359. doi: 10.1038/nmeth.1923.
-
-- [MultiQC](https://pubmed.ncbi.nlm.nih.gov/27312411/)
-
-> Ewels P, Magnusson M, Lundin S, Käller M. MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics. 2016 Oct 1;32(19):3047-8. doi: 10.1093/bioinformatics/btw354. Epub 2016 Jun 16. PubMed PMID: 27312411; PubMed Central PMCID: PMC5039924.
-
-- [Cutadapt](https://doi.org/10.14806/ej.17.1.200)
-
-  > Martin, M. (2011). Cutadapt removes adapter sequences from high-throughput sequencing reads. EMBnet.Journal, 17(1), 10. https://doi.org/10.14806/ej.17.1.200
+  > Dobin A, Davis CA, Schlesinger F, Drenkow J, Zaleski C, Jha S, Batut P, Chaisson M, Gingeras TR. STAR: ultrafast universal RNA-seq aligner. Bioinformatics. 2013 Jan 1;29(1):15-21. doi: 10.1093/bioinformatics/bts635. Epub 2012 Oct 25. PubMed PMID: 23104886; PubMed Central PMCID: PMC3530905.
 
 - [Trim Galore!](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/)
 
-- [UCSC tools](https://www.ncbi.nlm.nih.gov/pubmed/20639541/)
+  > Krueger F. Trim Galore!: a wrapper around Cutadapt and FastQC to consistently apply adapter and quality trimming to FastQ files. Available online: https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/.
+
+- [UCSC tools](https://pubmed.ncbi.nlm.nih.gov/20639541/) (`wigToBigWig`)
+
   > Kent WJ, Zweig AS, Barber G, Hinrichs AS, Karolchik D. BigWig and BigBed: enabling browsing of large distributed datasets. Bioinformatics. 2010 Sep 1;26(17):2204-7. doi: 10.1093/bioinformatics/btq351. Epub 2010 Jul 17. PubMed PMID: 20639541; PubMed Central PMCID: PMC2922891.
 
 ## R packages
 
 - [R](https://www.R-project.org/)
 
-  > R Core Team (2017). R: A language and environment for statistical computing. R Foundation for Statistical Computing, Vienna, Austria.
+  > R Core Team. R: A language and environment for statistical computing. R Foundation for Statistical Computing, Vienna, Austria.
 
-- [BSgenomeForge](https://bioconductor.org/packages/devel/bioc/html/BSgenomeForge.html)
+- [Bioconductor](https://pubmed.ncbi.nlm.nih.gov/25633503/)
 
-  > Pagès, H., Kakopo, A. K., Elendu, E. C., Maduka P. C. (2025) BSgenomeForge: Forge your own BSgenome data package. doi:10.18129/B9.bioc.BSgenomeForge, R package version 1.9.1
+  > Huber W, Carey VJ, Gentleman R, Anders S, Carlson M, Carvalho BS, Bravo HC, Davis S, Gatto L, Girke T, Gottardo R, Hahne F, Hansen KD, Irizarry RA, Lawrence M, Love MI, MacDonald J, Obenchain V, Oleś AK, Pagès H, Reyes A, Shannon P, Smyth GK, Tenenbaum D, Waldron L, Morgan M. Orchestrating high-throughput genomic analysis with Bioconductor. Nat Methods. 2015 Feb;12(2):115-21. doi: 10.1038/nmeth.3252. PubMed PMID: 25633503; PubMed Central PMCID: PMC4509590.
+
+- [CAGEr](https://pubmed.ncbi.nlm.nih.gov/25653163/)
+
+  > Haberle V, Forrest ARR, Hayashizaki Y, Carninci P, Lenhard B. CAGEr: precise TSS data retrieval and high-resolution promoterome mining for integrative analyses. Nucleic Acids Res. 2015 Apr 30;43(8):e51. doi: 10.1093/nar/gkv054. Epub 2015 Feb 4. PubMed PMID: 25653163; PubMed Central PMCID: PMC4417143.
+
+- [Power-law normalisation of CAGE tag counts](https://pubmed.ncbi.nlm.nih.gov/19624849/) (used by CAGEr, `--norm_method powerLaw`)
+
+  > Balwierz PJ, Carninci P, Daub CO, Kawai J, Hayashizaki Y, Van Belle W, Beisel C, van Nimwegen E. Methods for analyzing deep sequencing expression data: constructing the human and mouse promoterome with deepCAGE data. Genome Biol. 2009;10(7):R79. doi: 10.1186/gb-2009-10-7-r79. Epub 2009 Jul 22. PubMed PMID: 19624849; PubMed Central PMCID: PMC2728533.
+
+- [CAGEfightR](https://pubmed.ncbi.nlm.nih.gov/31585526/)
+
+  > Thodberg M, Thieffry A, Vitting-Seerup K, Andersson R, Sandelin A. CAGEfightR: analysis of 5'-end data using R/Bioconductor. BMC Bioinformatics. 2019 Oct 4;20(1):487. doi: 10.1186/s12859-019-3029-5. PubMed PMID: 31585526; PubMed Central PMCID: PMC6778389.
+
+- [ChIPseeker](https://pubmed.ncbi.nlm.nih.gov/25765347/)
+
+  > Yu G, Wang LG, He QY. ChIPseeker: an R/Bioconductor package for ChIP peak annotation, comparison and visualization. Bioinformatics. 2015 Jul 15;31(14):2382-3. doi: 10.1093/bioinformatics/btv145. Epub 2015 Mar 11. PubMed PMID: 25765347.
+
+  > Wang Q, Li M, Wu T, Zhan L, Li L, Chen M, Xie W, Xie Z, Hu E, Xu S, Yu G. Exploring epigenomic datasets by ChIPseeker. Curr Protoc. 2022 Oct;2(10):e585. doi: 10.1002/cpz1.585.
+
+- [GenomicRanges and GenomicFeatures](https://pubmed.ncbi.nlm.nih.gov/23950696/)
+
+  > Lawrence M, Huber W, Pagès H, Aboyoun P, Carlson M, Gentleman R, Morgan MT, Carey VJ. Software for computing and annotating genomic ranges. PLoS Comput Biol. 2013;9(8):e1003118. doi: 10.1371/journal.pcbi.1003118. Epub 2013 Aug 8. PubMed PMID: 23950696; PubMed Central PMCID: PMC3738458.
+
+- [txdbmaker](https://bioconductor.org/packages/txdbmaker/)
+
+  > Pagès H, Carlson M, Aboyoun P, Falcon S, Morgan M. txdbmaker: Tools for making TxDb objects from genomic annotations. doi: 10.18129/B9.bioc.txdbmaker. R package.
+
+- [rtracklayer](https://pubmed.ncbi.nlm.nih.gov/19468054/)
+
+  > Lawrence M, Gentleman R, Carey V. rtracklayer: an R package for interfacing with genome browsers. Bioinformatics. 2009 Jul 15;25(14):1841-2. doi: 10.1093/bioinformatics/btp328. Epub 2009 May 25. PubMed PMID: 19468054; PubMed Central PMCID: PMC2705236.
+
+- [BSgenome](https://bioconductor.org/packages/BSgenome/)
+
+  > Pagès H. BSgenome: Software infrastructure for efficient representation of full genomes and their SNPs. R package.
+
+- [Biostrings](https://bioconductor.org/packages/Biostrings/)
+
+  > Pagès H, Aboyoun P, Gentleman R, DebRoy S. Biostrings: Efficient manipulation of biological strings. R package.
 
 - [ggplot2](https://cran.r-project.org/web/packages/ggplot2/index.html)
 
-  > H. Wickham. ggplot2: Elegant Graphics for Data Analysis. Springer-Verlag New York, 2016.
+  > Wickham H. ggplot2: Elegant Graphics for Data Analysis. Springer-Verlag New York, 2016.
 
-- [optparse](https://CRAN.R-project.org/package=optparse)
+- [tidyverse](https://doi.org/10.21105/joss.01686) (dplyr, tidyr, purrr, tibble, stringr, magrittr)
 
-  > Trevor L Davis (2018). optparse: Command Line Option Parser.
-
-- [txdbmaker](https://www.bioconductor.org/packages/release/bioc/html/txdbmaker.html)
-
-  > Pagès H, Carlson M, Aboyoun P, Falcon S, Morgan M (2025). txdbmaker: Tools for making TxDb objects from genomic annotations. doi:10.18129/B9.bioc.txdbmaker, R package version 1.4.2, https://bioconductor.org/packages/txdbmaker.
-
-- [CAGEr](https://www.bioconductor.org/packages/release/bioc/html/CAGEr.html)
-
-  > Haberle, V., Forrest, A. R. R., Hayashizaki, Y., Carninci, P., & Lenhard, B. (2015). CAGEr: Precise TSS data retrieval and high-resolution promoterome mining for integrative analyses. Nucleic Acids Research, 43(8), e51–e51. https://doi.org/10.1093/nar/gkv054
-
-- [CAGEfightR](https://www.bioconductor.org/packages/release/bioc/html/CAGEfightR.html)
-
-  > Thodberg, M., Thieffry, A., Vitting-Seerup, K., Andersson, R., & Sandelin, A. (2019). CAGEfightR: Analysis of 5′-end data using R/Bioconductor. BMC Bioinformatics, 20(1), 487. https://doi.org/10.1186/s12859-019-3029-5
-
-- [GenomicRanges](https://bioconductor.org/packages/devel/bioc/html/GenomicRanges.html)
-
-  > Lawrence M, Huber W, Pagès H, Aboyoun P, Carlson M, Gentleman R, Morgan M, Carey V (2013). Software for Computing and Annotating Genomic Ranges. PLoS Computational Biology, 9. doi:10.1371/journal.pcbi.1003118
-
-- [BSgenome](https://bioconductor.org/packages/devel/bioc/html/BSgenome.html)
-
-  > Pagès H (2025). BSgenome: Software infrastructure for efficient representation of full genomes and their SNPs. doi:10.18129/B9.bioc.BSgenome, R package version 1.77.1, https://bioconductor.org/packages/BSgenome
-
-- [GenomicFeatures](https://bioconductor.org/packages/devel/bioc/html/GenomicFeatures.html)
-
-  > Lawrence M, Huber W, Pagès H, Aboyoun P, Carlson M, Gentleman R, Morgan M, Carey V (2013). Software for Computing and Annotating Genomic Ranges. PLoS Computational Biology, 9. doi:10.1371/journal.pcbi.1003118
-
-- [rtracklayer](https://bioconductor.org/packages/devel/bioc/html/rtracklayer.html)
-
-  > Lawrence M, Gentleman R, Carey V (2009). “rtracklayer: an R package for interfacing with genome browsers.” Bioinformatics, 25, 1841-1842. doi:10.1093/bioinformatics/btp328
-
-- [dplyr](https://dplyr.tidyverse.org/)
-
-  > Wickham H, François R, Henry L, Müller K, Vaughan D (2025). dplyr: A Grammar of Data Manipulation. R package version 1.1.4, https://dplyr.tidyverse.org
+  > Wickham H, Averick M, Bryan J, Chang W, McGowan LD, François R, Grolemund G, Hayes A, Henry L, Hester J, Kuhn M, Pedersen TL, Miller E, Bache SM, Müller K, Ooms J, Robinson D, Seidel DP, Spinu V, Takahashi K, Vaughan D, Wilke C, Woo K, Yutani H. Welcome to the tidyverse. Journal of Open Source Software. 2019;4(43):1686. doi: 10.21105/joss.01686.
 
 - [rlang](https://rlang.r-lib.org/)
 
-  > Henry L, Wickham H (2025). rlang: Functions for Base Types and Core R and 'Tidyverse' Features. R package version 1.1.6, https://github.com/r-lib/rlang, https://rlang.r-lib.org
+  > Henry L, Wickham H. rlang: Functions for Base Types and Core R and 'Tidyverse' Features. R package.
 
-- [purr](https://purrr.tidyverse.org/)
+- [ggseqlogo](https://pubmed.ncbi.nlm.nih.gov/29036507/)
 
-  > Wickham H, Henry L (2025). purrr: Functional Programming Tools. R package version 1.1.0, https://purrr.tidyverse.org/
+  > Wagih O. ggseqlogo: a versatile R package for drawing sequence logos. Bioinformatics. 2017 Nov 15;33(22):3645-3647. doi: 10.1093/bioinformatics/btx469. PubMed PMID: 29036507.
 
-- [magrittr](https://magrittr.tidyverse.org/)
+- [gplots](https://CRAN.R-project.org/package=gplots)
 
-  > Bache S, Wickham H (2022). magrittr: A Forward-Pipe Operator for R. https://magrittr.tidyverse.org, https://github.com/tidyverse/magrittr
+  > Warnes GR, Bolker B, Bonebakker L, Gentleman R, Huber W, Liaw A, Lumley T, Maechler M, Magnusson A, Moeller S, Schwartz M, Venables B. gplots: Various R Programming Tools for Plotting Data. R package.
 
-- [stringr](https://stringr.tidyverse.org/)
+- [ggrepel](https://CRAN.R-project.org/package=ggrepel)
 
-  > Wickham H (2023). stringr: Simple, Consistent Wrappers for Common String Operations. R package version 1.5.1, https://github.com/tidyverse/stringr, https://stringr.tidyverse.org
+  > Slowikowski K. ggrepel: Automatically Position Non-Overlapping Text Labels with 'ggplot2'. R package.
 
-- [tidyr](https://tidyr.tidyverse.org/)
+- [viridis](https://CRAN.R-project.org/package=viridis)
 
-  > Wickham H, Vaughan D, Girlich M (2025). tidyr: Tidy Messy Data. R package version 1.3.1, https://tidyr.tidyverse.org
+  > Garnier S, Ross N, Rudis R, Camargo AP, Sciaini M, Scherer C. viridis: Colorblind-Friendly Color Maps for R. R package.
 
-- [tibble](https://tibble.tidyverse.org/)
+- [data.table](https://CRAN.R-project.org/package=data.table)
 
-  > Müller K, Wickham H (2025). tibble: Simple Data Frames. R package version 3.3.0, https://tibble.tidyverse.org/
+  > Dowle M, Srinivasan A. data.table: Extension of `data.frame`. R package.
 
-- [data.table](https://cran.r-project.org/web/packages/data.table/index.html)
+- [optparse](https://CRAN.R-project.org/package=optparse)
 
-  > Barrett T, Dowle M, Srinivasan A, Gorecki J, Chirico M, Hocking T, Schwendinger B, Krylov I (2025). data.table: Extension of 'data.frame'. R package version 1.17.99, https://r-datatable.com
+  > Davis TL. optparse: Command Line Option Parser. R package.
 
-- [gplots](https://cran.r-project.org/web/packages/gplots/index.html)
+- [rmarkdown](https://rmarkdown.rstudio.com)
 
-  > Warnes G, Bolker B, Bonebakker L, Gentleman R, Huber W, Liaw A, Lumley T, Maechler M, Magnusson A, Moeller S, Schwartz M, Venables B, Galili T (2024). gplots: Various R Programming Tools for Plotting Data. R package version 3.2.0, https://github.com/talgalili/gplots
-
-- [ggseqlogo](https://cran.r-project.org/web/packages/ggseqlogo/index.html)
-
-  > Wagih, Omar. ggseqlogo: a versatile R package for drawing sequence logos. Bioinformatics 33, no. 22 (2017): 3645-3647. https://doi.org/10.1093/bioinformatics/btx469 PMID: 29036507
-
-- [ChIPseeker](https://bioconductor.org/packages/release/bioc/html/ChIPseeker.html)
-
-  > Wang Q, Li M, Wu T, Zhan L, Li L, Chen M, Xie W, Xie Z, Hu E, Xu S, Yu G (2022). “Exploring epigenomic datasets by ChIPseeker.” Current Protocols, 2(10), e585. doi:10.1002/cpz1.585, https://onlinelibrary.wiley.com/share/author/GYJGUBYCTRMYJFN2JFZZ?target=10.1002/cpz1.585
-
-- [Biostrings](https://bioconductor.org/packages/release/bioc/html/Biostrings.html)
-
-  > Pagès H, Aboyoun P, Gentleman R, DebRoy S (2025). Biostrings: Efficient manipulation of biological strings. doi:10.18129/B9.bioc.Biostrings, R package version 2.76.0, https://bioconductor.org/packages/Biostrings
-
-- [viridis](https://cran.r-project.org/web/packages/viridis/index.html)
-
-  > Garnier, Simon, Ross, Noam, Rudis, Robert, Camargo, Pedro A, Sciaini, Marco, Scherer, Cédric (2024). viridis(Lite) - Colorblind-Friendly Color Maps for R. doi:10.5281/zenodo.4679423, viridis package version 0.6.5, https://sjmgarnier.github.io/viridis/
-
-- [tidyverse](https://www.tidyverse.org/)
-
-  > Wickham H, Averick M, Bryan J, Chang W, McGowan LD, François R, Grolemund G, Hayes A, Henry L, Hester J, Kuhn M, Pedersen TL, Miller E, Bache SM, Müller K, Ooms J, Robinson D, Seidel DP, Spinu V, Takahashi K, Vaughan D, Wilke C, Woo K, Yutani H (2019). “Welcome to the tidyverse.” Journal of Open Source Software, 4(43), 1686. doi:10.21105/joss.01686
-
-- [rmarkdown](https://cran.r-project.org/web/packages/rmarkdown/index.html)
-
-  > Allaire J, Xie Y, Dervieux C, McPherson J, Luraschi J, Ushey K, Atkins A, Wickham H, Cheng J, Chang W, Iannone R (2024). rmarkdown: Dynamic Documents for R. R package version 2.29, https://github.com/rstudio/rmarkdown
+  > Xie Y, Allaire JJ, Grolemund G. R Markdown: The Definitive Guide. Chapman and Hall/CRC, 2018. ISBN 9781138359338.
 
 ## Software packaging/containerisation tools
 
