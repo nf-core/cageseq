@@ -11,7 +11,9 @@ dinuc_proportions_from_positions <- function(positions_gr, bsgenome) {
         upstream = 1,
         downstream = 1)
     tmp <- tmp[width(trim(tmp)) == 2]
-    tmp$dinucleotide <- as.data.frame(getSeq(bsgenome, tmp))$x
+    # as.character(), not as.data.frame()$x: in Biostrings 2.81.9 (nikitinpavel/cager:0.7.1) the data frame
+    # of a DNAStringSet has no column `x`, which it had in 2.77.2; as.character() gives the same strings in both.
+    tmp$dinucleotide <- unname(as.character(getSeq(bsgenome, tmp)))
 
     dinuc_n_score<-as.data.frame(tmp)[,c("score","dinucleotide")]
     dinucleotide_list <- unique(dinuc_n_score$dinucleotide)
