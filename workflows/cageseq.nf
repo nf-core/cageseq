@@ -35,11 +35,9 @@ workflow CAGESEQ {
 
     main:
 
-    if (params.gtf) {
-            ch_gtf = channel.fromPath(params.gtf, checkIfExists: true)
-        } else {
-            exit 1, "The --gtf argument is mandatory."
-    }
+    // --gtf is required except in a maponly run with Bowtie 2, where nothing reads it;
+    // validateGtf() in subworkflows/local/utils_nfcore_cageseq_pipeline has checked that.
+    ch_gtf = params.gtf ? channel.fromPath(params.gtf, checkIfExists: true) : channel.empty()
 
     // --cager_sample_file only makes sense when the pipeline does not map the reads
     // itself: in the fullpipeline and maponly modes the CAGEr sample list is generated

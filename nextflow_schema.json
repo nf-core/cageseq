@@ -210,7 +210,7 @@
                 "gtf": {
                     "type": "string",
                     "format": "file-path",
-                    "description": "Genome annotation file in GTF format"
+                    "description": "Genome annotation file in GTF format. Required, except in a maponly run with bowtie2."
                 },
                 "input": {
                     "type": "string",
@@ -452,7 +452,7 @@
                     "description": "Used for selecting only supported enhancers. `unexpressed` is a non inclusive lower TPM boundary for expression when calculating support of enhancers. `minSamples` is the minimum number of samples (inclusive, so 1 means at least one sample) where the clusters should show bidirectionality."
                 }
             },
-            "required": ["gtf"]
+            "required": []
         }
     },
     "allOf": [

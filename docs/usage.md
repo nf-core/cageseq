@@ -38,7 +38,7 @@ The parameters each mode needs:
 
 | Parameter                                         | `fullpipeline`     | `maponly`                   | `cageronly` |
 | ------------------------------------------------- | ------------------ | --------------------------- | ----------- |
-| `--gtf`                                           | required           | required                    | required    |
+| `--gtf`                                           | required           | required with STAR          | required    |
 | `--input` or `--infolder`                         | exactly one        | exactly one                 | not used    |
 | `--fasta` and/or `--index`                        | required           | required                    | not used    |
 | `--bsgenome`, or `--forgeseed` with `--sourcedir` | required           | not used (warning if given) | required    |
@@ -189,7 +189,7 @@ A `cageronly` run also writes `<outdir>/cager_sample_list/cager_sample_list.csv`
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--fasta`        | Genome FASTA file. Used to build the STAR or Bowtie 2 index when `--index` is not given, and to obtain the chromosome sizes.                                                                                                                                                                                                             |
 | `--index`        | Directory with a prebuilt index for the aligner in use: a STAR index by default, a Bowtie 2 index with `--bowtie2`. The pipeline checks the kind of index at the start and stops if it does not fit the aligner, saying which kind it found. A STAR index has to have its files (`Genome`, `SA`, `SAindex`, `genomeParameters.txt`) directly in the directory; the `*.bt2` files of a Bowtie 2 index may also be in a subdirectory. With a STAR index and no `--fasta`, the chromosome sizes are read from `chrNameLength.txt` in the index directory. |
-| `--gtf`          | Gene annotation in GTF format. Required in every mode. STAR uses it for the splice junctions, and the CAGEr half builds from it the transcript database (TxDb) for the annotation of TSSs, tag clusters and enhancers.                                                                                                                   |
+| `--gtf`          | Gene annotation in GTF format. STAR uses it for the splice junctions, and the CAGEr half builds from it the transcript database (TxDb) for the annotation of TSSs, tag clusters and enhancers. Required, except in a `maponly` run with `--bowtie2`, which does not read it. |
 | `--genome_name`  | Label for the reference. Optional; it has no effect on the results.                                                                                                                                                                                                                                                                      |
 | `--seq_platform` | Sequencing platform, for example `--seq_platform illumina`. It is written to the read group of the STAR alignments (`PL`) and has no other effect. Empty by default, and then no `PL` field is written. Must not contain a single quote or a tab. Not used by Bowtie 2. |
 | `--seq_center`   | Name of the sequencing centre, for example `--seq_center MRC_LMS`. It is written to the read group of the STAR alignments (`CN`). Empty by default, and then no `CN` field is written. The name must not contain a single quote or a tab. Not used by Bowtie 2. |
@@ -374,7 +374,6 @@ A `maponly` run, here with Bowtie 2:
 maponly: true
 input: "./samplesheet.csv"
 fasta: "./genome.fa"
-gtf: "./genes.gtf"
 bowtie2: true
 ```
 

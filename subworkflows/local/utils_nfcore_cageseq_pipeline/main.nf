@@ -156,6 +156,7 @@ def validateInputParameters() {
         validateReadSource()
         validateIndexKind()
     }
+    validateGtf()
     validateBsgenomeRoute()
 }
 
@@ -219,6 +220,19 @@ def validateIndexKind() {
     if (!params.bowtie2 && !is_star_index) {
         error("The directory given with --index (${params.index}) contains ${found}, " +
             "but this run aligns with STAR (the default; --bowtie2 is false) and needs a STAR index.")
+    }
+}
+
+//
+// GTF file: STAR uses it for the splice junctions and the CAGEr half builds the transcript
+// database from it. Only a maponly run with Bowtie 2 reads it nowhere.
+//
+def validateGtf() {
+    def gtf_is_read = !(params.maponly && params.bowtie2)
+    if (gtf_is_read && !params.gtf) {
+        error("The --gtf option is required: STAR uses the annotation for the splice junctions, " +
+            "and the CAGEr half builds the transcript database from it. " +
+            "Only a maponly run with --bowtie2 can be run without it.")
     }
 }
 
