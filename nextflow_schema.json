@@ -198,36 +198,44 @@
                 "fullpipeline": {
                     "type": "boolean",
                     "default": true,
-                    "description": "Run the whole pipeline"
+                    "description": "Run the whole pipeline. Takes precedence over maponly and cageronly, so set it to false to use either."
                 },
                 "maponly": {
                     "type": "boolean",
-                    "description": "Run only the mapping part until bigiwgs or bams"
+                    "description": "Run only the mapping part, up to bigWig or BAM files. Requires fullpipeline to be false."
                 },
                 "cageronly": {
                     "type": "boolean",
-                    "description": "Run only the CAGEr processing part from bigiwgs or bams"
+                    "description": "Run only the CAGEr part, from bigWig or BAM files listed in cager_sample_file. Requires fullpipeline to be false."
                 },
                 "gtf": {
                     "type": "string",
-                    "description": "Genome annotation fiel in GTF format"
+                    "format": "file-path",
+                    "description": "Genome annotation file in GTF format"
                 },
                 "input": {
                     "type": "string",
-                    "description": "Path to the samplesheet file. Mutually exclusive with infolder"
+                    "format": "file-path",
+                    "exists": true,
+                    "schema": "assets/schema_input.json",
+                    "mimetype": "text/csv",
+                    "pattern": "^\\S+\\.csv$",
+                    "description": "Path to the comma-separated sample sheet with the columns sample, fastq_1, fastq_2 and single_end. If both input and infolder are given, input is used."
                 },
                 "infolder": {
                     "type": "string",
-                    "description": "Path to the folder with fastq files. Mutually exclusive with input"
+                    "format": "directory-path",
+                    "description": "Path to the folder with FASTQ files. Used only if input is not given; requires sample_name_fields."
                 },
                 "save_merged_fastq": {
                     "type": "boolean",
                     "default": true,
-                    "description": "Whether to save merged fasta files"
+                    "description": "Whether to save the per-sample merged FASTQ files"
                 },
                 "sample_name_fields": {
                     "type": "integer",
-                    "description": "Number of underscore separated fields  denoting sample name when infolder is used"
+                    "minimum": 1,
+                    "description": "Number of underscore-separated fields of the file name that form the sample name. Required when infolder is used."
                 },
                 "genome_name": {
                     "type": "string",
@@ -236,28 +244,30 @@
                 "fasta": {
                     "type": "string",
                     "format": "file-path",
-                    "description": "FASTA file containing a reference genome. Mutually exclusive with index."
+                    "description": "FASTA file containing a reference genome. Used to build the aligner index when index is not given. At least one of fasta and index is required for mapping."
                 },
                 "genome": {
                     "type": "string",
-                    "description": "Reference genome key (e.g. an iGenomes key). Optional; can be left blank when the reference is supplied via --fasta."
+                    "hidden": true,
+                    "description": "Not used: the pipeline does not load iGenomes references."
                 },
                 "index": {
                     "type": "string",
-                    "description": "Specifies a directory with a genome index"
+                    "format": "directory-path",
+                    "description": "Directory with a prebuilt index of the aligner in use (STAR by default, Bowtie 2 with bowtie2)"
                 },
                 "seq_platform": {
                     "type": "string",
-                    "description": "Sequencing platform used. Required for mapping with STAR"
+                    "description": "Sequencing platform, written to the read group (PL) of the STAR alignments. Has to be set when STAR is used."
                 },
                 "seq_center": {
                     "type": "boolean",
-                    "description": "Name of the sequencing center. Required for mapping with STAR"
+                    "description": "If true, the read group of the STAR alignments gets the field CN:true. A centre name cannot be given."
                 },
                 "unique_only": {
                     "type": "boolean",
                     "default": true,
-                    "description": "Whether only uniquely mapped reads should be considered for downstream analysis."
+                    "description": "Whether only uniquely mapped reads should be considered for downstream analysis. STAR only."
                 },
                 "remove_non_g": {
                     "type": "boolean",
@@ -277,10 +287,11 @@
                 },
                 "dedup": {
                     "type": "boolean",
-                    "description": "Switches on PCR duplicate removal"
+                    "description": "Switches on duplicate removal with samtools markdup. Requires bowtie2."
                 },
                 "dist": {
                     "type": "integer",
+                    "minimum": 1,
                     "description": "Sets an optical duplicate distance, used together with dedup"
                 },
                 "cager_sample_file": {
@@ -289,12 +300,14 @@
                 },
                 "datatype": {
                     "type": "string",
-                    "description": "Format of the mapping data file passed to the TSS analysis part when STAR is used (either 'bam' or 'bigwig').",
+                    "enum": ["bigwig", "bam"],
+                    "description": "Format of the mapped files read by CAGEr: 'bigwig' (two files per sample, as written after STAR) or 'bam'. Has to match the files of the sample list. Set to 'bam' automatically when bowtie2 is true.",
                     "default": "bigwig"
                 },
                 "forgeseed": {
                     "type": "string",
-                    "description": "Seed file for BSgenome forging"
+                    "format": "file-path",
+                    "description": "Seed file for BSgenome forging. Requires sourcedir; mutually exclusive with bsgenome."
                 },
                 "sourcedir": {
                     "type": "string",
@@ -302,7 +315,7 @@
                 },
                 "bsgenome": {
                     "type": "string",
-                    "description": "BSgenome R package to use (if not forged)"
+                    "description": "BSgenome R package to use (if not forged): the name of a Bioconductor package, or the path of a package file ending in .tar.gz"
                 },
                 "markdown_path": {
                     "type": "string",
@@ -333,10 +346,11 @@
                 "norm_method": {
                     "type": "string",
                     "default": "powerLaw",
-                    "description": "Method used for normalizing the samples: powerLaw, simpleTpm, and none are supported"
+                    "enum": ["powerLaw", "simpleTpm", "none"],
+                    "description": "Method used for normalizing the samples"
                 },
                 "alpha": {
-                    "type": "string",
+                    "type": "number",
                     "description": "User specified alpha, the `-1 *` fitted slope in the log-log representation of the power-law distribution. If none, the median of the per-sample fitted alphas is used. Whether fitted or user-provided, alpha is never allowed to be less than 1.05: a smaller value is replaced by 1.05."
                 },
                 "t_norm": {
@@ -347,6 +361,7 @@
                 "sample_num_thr": {
                     "type": "integer",
                     "default": 1,
+                    "minimum": 1,
                     "description": "Parameters for filtering low expressed CTSS before clustering. `ctss_thr` specifies the lower threshold above which CTSS are considered, and `sample_num_thr` specifies the number of samples where this threshold should be passed."
                 },
                 "ctss_thr": {
@@ -372,11 +387,15 @@
                 "iq_low": {
                     "type": "number",
                     "default": 0.1,
+                    "minimum": 0,
+                    "maximum": 1,
                     "description": "Define the lower quantile boundaries of the interquantile range"
                 },
                 "iq_high": {
                     "type": "number",
                     "default": 0.9,
+                    "minimum": 0,
+                    "maximum": 1,
                     "description": "Define the upper quantile boundaries of the interquantile range"
                 },
                 "iqw_tpm_threshold": {
@@ -387,11 +406,13 @@
                 "tssregion_up": {
                     "type": "integer",
                     "default": -3000,
+                    "maximum": 0,
                     "description": "Upstream distance to consider into TSS region for ChIPseeker annotation"
                 },
                 "tssregion_down": {
                     "type": "integer",
                     "default": 3000,
+                    "minimum": 0,
                     "description": "Downstream distance to consider into TSS region for ChIPseeker annotation"
                 },
                 "tsslogo_upstream": {
@@ -417,6 +438,8 @@
                 "cfBalanceThreshold": {
                     "type": "number",
                     "default": 0.95,
+                    "minimum": 0,
+                    "maximum": 1,
                     "description": "Defines the balance threshold above which bidirectionality is considered balanced and enhancers are called"
                 },
                 "unexpressed": {

@@ -44,6 +44,10 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   right with an absolute `--outdir`, which previously made `CAGER_READIN` fail.
 - `move` is no longer an allowed value of `--publish_dir_mode`. Outputs that later processes use must stay in
   the work directory, and Nextflow documents `move` only for terminal processes.
+- The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),
+  `norm_method` and `datatype` have enums, `iq_low`, `iq_high`, `cfBalanceThreshold`, `tssregion_up`,
+  `tssregion_down`, `dist`, `sample_name_fields` and `sample_num_thr` have ranges, and several descriptions
+  that contradicted the code are corrected.
 
 ## v1.0dev - [date]
 
