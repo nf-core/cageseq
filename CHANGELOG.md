@@ -73,8 +73,8 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   `gtf` stops the run at the start with a message from the pipeline instead of the schema's.
 - The sample sheet given with `input` is validated at the start against `assets/schema_input.json`; a sheet that
   does not fit stops the run with a message naming the row and the column. The schema now requires `fastq_2` in a
-  paired-end row. A sheet without the `single_end` column used to stop with `Cannot invoke method toBoolean() on
-null object`.
+  paired-end row. A sheet without the `single_end` column used to stop with
+  `Cannot invoke method toBoolean() on null object`.
 - `norm_method: simpleTpm` and `norm_method: none` run to the end of the report. The normalisation script wrote
   the reverse cumulative plots for `powerLaw` only and the report read them for every method, so `CAGER_REPORT`
   failed. The plot of the raw tag counts is now written for every method (without a power-law fit unless the
@@ -90,8 +90,8 @@ null object`.
 - Each BAM index is published once, in `samtools_index/`. `samtools_sort/` no longer holds a second copy of
   `<sample>_sorted.bam.bai`, and with `dedup` the index of the deduplicated BAM, `<sample>_dedup.bam.bai`, moved
   from `samtools_sort/` to `samtools_index/`.
-- Mapping runs no longer print the warning `The operator first is useless when applied to a value channel ...
-ch_fasta`: the two subworkflows that sort the alignments received a value channel and applied `first` to it again.
+- Mapping runs no longer print the warning about the operator `first` being useless on the value channel `ch_fasta`:
+  the two subworkflows that sort the alignments received a value channel and applied `first` to it again.
 - `.nf-core.yml` and the README badge both give the nf-core template version as 3.3.2, the last template update
   merged into the pipeline (`4021821`) and the version most template files are identical to. They said 3.2.0 and
   3.5.1.
