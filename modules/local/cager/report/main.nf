@@ -20,8 +20,11 @@ process CAGER_REPORT {
     tuple val("${task.process}"), val('R_rmarkdown'), eval('Rscript -e "cat(as.character(packageVersion(\'rmarkdown\')))"'), emit: versions_rmarkdown, topic: versions
 
     script:
+    // The R code is written to a file and run with Rscript from a Bash script, not through an
+    // Rscript shebang: Nextflow evaluates the two version outputs above (type eval) only for
+    // Bash scripts. The delimiter is quoted, so Bash leaves the R code as it is.
     """
-    #!/usr/bin/env Rscript
+    cat <<'END_R_CODE' > render_report.R
     library(rmarkdown)
 
     corrplot_tagCountThreshold <- '${params.corrplot_tagCountThreshold}'
@@ -51,6 +54,9 @@ process CAGER_REPORT {
     ce <- readRDS('${cageexp_object}')
 
     rmarkdown::render('${rmarkd_template}')
+    END_R_CODE
+
+    Rscript render_report.R
     """
 
     stub:
