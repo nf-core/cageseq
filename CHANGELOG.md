@@ -115,7 +115,7 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),
-  `norm_method` and `datatype` have enums, `iq_low`, `iq_high`, `cfBalanceThreshold`, `tssregion_up`,
+  `norm_method` has an enum, `iq_low`, `iq_high`, `cfBalanceThreshold`, `tssregion_up`,
   `tssregion_down`, `dist`, `sample_name_fields` and `sample_num_thr` have ranges, and several descriptions
   that contradicted the code are corrected.
 
