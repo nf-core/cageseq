@@ -87,6 +87,9 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   `names`. It was space-separated, with a header row one field shorter than the data rows.
 - With `dedup`, the statistics file of `samtools markdup` is `samtools_sort/<sample>_dedup_stats.txt` instead of
   `<sample>_dedup_dedup_stats.txt`.
+- Each BAM index is published once, in `samtools_index/`. `samtools_sort/` no longer holds a second copy of
+  `<sample>_sorted.bam.bai`, and with `dedup` the index of the deduplicated BAM, `<sample>_dedup.bam.bai`, moved
+  from `samtools_sort/` to `samtools_index/`.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),

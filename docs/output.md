@@ -143,10 +143,10 @@ CAGE protocols add a G to the 5' end of most reads, which does not come from the
 - `bowtie2_build/bowtie2/`
   - Bowtie 2 genome index built from `--fasta`. Not written when `--index` is given. The directory can be passed to later runs with `--index`.
 - `bowtie2_align/`
-  - `*.bam`: Alignments with a mapping quality of at least 20.
+  - `*.bam`: Alignments with a mapping quality of at least 20 (first filter, inside the alignment step).
   - `*.bowtie2.log`: Bowtie 2 alignment summary.
 - `samtools_view_mapq/`
-  - `*_mapq.bam`: The alignments after a second filter for a mapping quality of at least 20. These files are sorted in the next step.
+  - `*_mapq.bam`: The alignments after a second filter for a mapping quality of at least 20. These files are sorted in the next step. See the [usage documentation](https://nf-co.re/cageseq/usage#bowtie-2) for how the two filters combine when one of them is changed.
 
 </details>
 
@@ -161,9 +161,8 @@ With `--bowtie2 true`, reads are aligned with [Bowtie 2](http://bowtie-bio.sourc
 
 - `samtools_sort/`
   - `*_sorted.bam`: Alignments sorted by coordinate. With Bowtie 2 and without `--dedup`, these are the files that CAGEr reads.
-  - `*_sorted.bam.bai`: Index of the sorted alignments.
 - `samtools_index/`
-  - `*_sorted.bam.bai`: Index of the sorted alignments (a second copy).
+  - `*_sorted.bam.bai`: Index of the sorted alignments in `samtools_sort/`.
 - `samtools_stats/`
   - `*.stats`: Output of `samtools stats`.
 - `samtools_flagstat/`
@@ -186,8 +185,10 @@ The alignments of both aligners are sorted and indexed with [SAMtools](http://ww
   - `*_fixed.bam`: Alignments with mate scores added by `samtools fixmate -m`.
 - `samtools_sort/`
   - `*_sorted.bam`: The fixed alignments sorted by coordinate.
-  - `*_dedup.bam`, `*_dedup.bam.bai`: Alignments after removal of duplicates, and their index. These are the files that CAGEr reads.
+  - `*_dedup.bam`: Alignments after removal of duplicates. These are the files that CAGEr reads.
   - `*_dedup_stats.txt`: Statistics written by `samtools markdup`.
+- `samtools_index/`
+  - `*_dedup.bam.bai`: Index of the deduplicated alignments, beside the index of the `*_sorted.bam` files.
 
 </details>
 

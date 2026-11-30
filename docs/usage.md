@@ -246,6 +246,19 @@ By default only uniquely mapped reads are counted (`Signal.Unique` files). With 
 
 `--bowtie2 true` aligns the reads with [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml) in end-to-end mode instead. Alignments with a mapping quality below 20 are removed, and the sorted BAM files are passed to CAGEr, which reads BAM files more slowly than bigWig files. Bowtie 2 does not align reads across splice junctions.
 
+The mapping quality filter is applied twice, and both thresholds are set in `conf/modules.config`: first inside the alignment step (`ext.args2 = '-b -q 20'` of `BOWTIE2_ALIGN`, passed to `samtools view`), then in a separate step (`ext.args = '-q 20'` of `SAMTOOLS_VIEW_MAPQ`). The stricter of the two decides. If you change only `ext.args2` of `BOWTIE2_ALIGN` in a custom config, a threshold below 20 has no effect on the final alignments, because `SAMTOOLS_VIEW_MAPQ` still removes everything below 20, and a threshold above 20 stays in effect. To lower the threshold, change `ext.args` of `SAMTOOLS_VIEW_MAPQ` as well:
+
+```groovy
+process {
+    withName: 'BOWTIE2_ALIGN' {
+        ext.args2 = '-b -q 10'
+    }
+    withName: 'SAMTOOLS_VIEW_MAPQ' {
+        ext.args = '-q 10'
+    }
+}
+```
+
 ### Duplicate removal
 
 `--dedup true` removes duplicate reads with `samtools markdup -r` after the alignment. It is available with Bowtie 2 only: `--dedup true` without `--bowtie2 true` stops the run at the start. `--dist <integer>` sets the optical duplicate distance (`samtools markdup -d`) and requires `--dedup true`. `--dist 0` is treated as not set.
