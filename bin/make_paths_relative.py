@@ -1,46 +1,33 @@
 #!/usr/bin/env python3
+"""Rewrite a CAGEr sample list so that it names its files without their directories.
+
+Used by the RELATIVISATION step of a cageronly run: CAGEr reads the copies of the bigWig or BAM
+files that Nextflow stages into the task directory, so the list it is given must hold file names
+only. The list is a plain comma-separated file in one of two layouts, and the output keeps the
+layout of the input:
+
+    id,single_end,path1,path2,new_name    two bigWig files per sample
+    id,single_end,path,new_name           one BAM file per sample
+
+Writes sample_list_relativepath.csv in the current directory.
+"""
 import argparse
 import os
 
 parser = argparse.ArgumentParser()
-parser.add_argument("-f", "--filepath", type=str, help="Path to the samplefile with absolute path bigwigs")
+parser.add_argument("-f", "--filepath", type=str, help="Path to the sample list with the full paths of the files")
 args = parser.parse_args()
-
-
-def parse_paths(field):
-    """Return the list of paths held in the legacy single "path" column.
-
-    Accepts both the new plain form and the legacy "[str1 str2]" bracketed,
-    space-separated form.
-    """
-    cleaned = field.strip().strip("[").strip("]")
-    return [p for p in cleaned.replace(",", " ").split(" ") if p]
-
 
 with open(args.filepath, "r", encoding="utf-8") as filein:
     lines = [line.rstrip("\n") for line in filein if line.strip()]
 
 header = lines[0].split(",")
-
-records = []
-has_two_paths = False
-for line in lines[1:]:
-    fields = line.split(",")
-    row = dict(zip(header, fields))
-    if "path1" in row and "path2" in row:
-        paths = [row["path1"], row["path2"]]
-    else:
-        paths = parse_paths(row["path"])
-    basenames = [os.path.basename(p) for p in paths]
-    if len(basenames) == 2:
-        has_two_paths = True
-    records.append((row["id"], row["single_end"], basenames, row["new_name"]))
+# the layout of the list has been checked at the start of the run (validateCagerSampleList)
+path_columns = ["path1", "path2"] if "path1" in header and "path2" in header else ["path"]
 
 with open("sample_list_relativepath.csv", "w+", encoding="utf-8") as outfile:
-    if has_two_paths:
-        outfile.write("id,single_end,path1,path2,new_name\n")
-    else:
-        outfile.write("id,single_end,path,new_name\n")
-    for line_id, line_se, basenames, new_name in records:
-        path_str = ",".join(basenames)
-        outfile.write(f"{line_id},{line_se},{path_str},{new_name}\n")
+    outfile.write(",".join(["id", "single_end"] + path_columns + ["new_name"]) + "\n")
+    for line in lines[1:]:
+        row = dict(zip(header, line.split(",")))
+        basenames = [os.path.basename(row[column]) for column in path_columns]
+        outfile.write(",".join([row["id"], row["single_end"]] + basenames + [row["new_name"]]) + "\n")
