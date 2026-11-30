@@ -29,10 +29,20 @@
             },
             "single_end": {
                 "type": "boolean",
-                "exists": true,
-                "errorMessage": "Pairedness missing"
+                "errorMessage": "single_end must be true (single-end reads) or false (paired-end reads)"
             }
         },
-        "required": ["sample", "fastq_1", "single_end"]
+        "required": ["sample", "fastq_1", "single_end"],
+        "if": {
+            "properties": {
+                "single_end": {
+                    "const": false
+                }
+            },
+            "required": ["single_end"]
+        },
+        "then": {
+            "required": ["fastq_2"]
+        }
     }
 }

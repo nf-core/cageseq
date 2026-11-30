@@ -69,7 +69,7 @@ S2,/path/to/fastq/S2.fastq.gz,,true
 | `fastq_2`    | Full path or URL to the gzipped FastQ file for read 2. Leave empty for single-end data. It is read only when `single_end` is not `true`.                                                           |
 | `single_end` | `true` for single-end data, `false` for paired-end data (upper or lower case). The column must be present. All samples of a run must have the same value.                                          |
 
-The columns are found by their names in the header row, so their order does not matter and additional columns are ignored. The sample sheet is not validated against a schema: a missing `single_end` column, for example, stops the run at the start with `Cannot invoke method toBoolean() on null object`.
+The columns are found by their names in the header row, so their order does not matter and additional columns are ignored. The sample sheet is validated at the start of the run against `assets/schema_input.json`. A sheet that does not fit stops the run before any task with a message that names the row and the column, for example `Entry 2: Missing required field(s): single_end`. The validation is skipped with `--validate_params false`.
 
 Example sample sheets are provided with the pipeline for [single-end](examples/samplesheet_sacer_se.csv) and [paired-end](examples/samplesheet_sacer_pe.csv) data. The single-end example points to the pipeline test data and can be used as it is; the paired-end example contains placeholder paths.
 
