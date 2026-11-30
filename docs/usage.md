@@ -198,8 +198,6 @@ A `cageronly` run also writes `<outdir>/cager_sample_list/cager_sample_list.csv`
 
 At least one of `--fasta` and `--index` has to be given for the mapping half; both can be given together. The index built by the pipeline is saved in `star_genomegenerate/` or `bowtie2_build/` and can be passed to later runs with `--index`.
 
-The `--genome` parameter is declared for compatibility with nf-core conventions and has no effect: the pipeline does not load iGenomes references.
-
 ## BSgenome package
 
 CAGEr needs the reference genome as a [BSgenome](https://bioconductor.org/packages/BSgenome/) R package. There are three ways to provide it, and exactly one has to be chosen:

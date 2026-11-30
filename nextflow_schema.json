@@ -246,11 +246,6 @@
                     "format": "file-path",
                     "description": "FASTA file containing a reference genome. Used to build the aligner index when index is not given. At least one of fasta and index is required for mapping."
                 },
-                "genome": {
-                    "type": "string",
-                    "hidden": true,
-                    "description": "Not used: the pipeline does not load iGenomes references."
-                },
                 "index": {
                     "type": "string",
                     "format": "directory-path",
