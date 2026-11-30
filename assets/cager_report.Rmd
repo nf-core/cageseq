@@ -476,7 +476,7 @@ The score column holds the expression of the tag cluster in TPM and the strand c
 ### Consensus clusters (BED9, one file for all samples)
 `consensusClusters.bed` contains one feature per consensus cluster spanning the whole cluster.
 No dominant TSS or interquantile range is drawn, because these differ between the samples that contribute to a consensus cluster.
-The name of each feature is the identifier of the cluster, which ends in its strand (for example `chrIII:17250-17274:+`) and is the same identifier as in the row names of `results/cager/tables/consensus_clusters_tpm.csv`.
+The name of each feature is the identifier of the cluster, which ends in its strand (for example `chrIII:17250-17274:+`) and is the same identifier as in the `names` column of `results/cager/tables/consensus_clusters_tpm.csv`.
 The score column holds the expression of the consensus cluster summed over all samples (TPM), and the features are coloured by strand: red for the plus strand and blue for the minus strand.
 IGV applies these colours directly; in the UCSC Genome Browser they are shown when the track line contains `itemRgb="On"`.
 

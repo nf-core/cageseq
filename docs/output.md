@@ -301,7 +301,7 @@ The objects can be read with `readRDS()` in an R session that has [CAGEr](https:
 <summary>Output files</summary>
 
 - `cager/tables/`
-  - `consensus_clusters_tpm.csv`: Expression of each consensus cluster (rows, named `<chromosome>:<start>-<end>:<strand>`) in each sample (columns), in TPM, as returned by `CAGEr::consensusClustersTpm()`. The fields are separated by spaces, and the header row has one field fewer than the other rows because the row names have no column name.
+  - `consensus_clusters_tpm.csv`: Expression of each consensus cluster (rows, named `<chromosome>:<start>-<end>:<strand>`) in each sample (columns), in TPM, as returned by `CAGEr::consensusClustersTpm()`. Comma-separated; the first column, `names`, holds the cluster identifiers.
   - `consensus_cluster_per_sample_ctss.csv`: Comma-separated. For each consensus cluster (`names`) and sample, the sum of the normalised signal of all TSSs that lie in the cluster. Because the tag clusters behind `consensus_clusters_tpm.csv` were filtered by expression, the values here are greater than or equal to the values there. This is the preferred table for downstream analysis.
   - `enhancer_expression_per_sample.tsv`: Tab-separated. For each enhancer (rows, named `<chromosome>:<start>-<end>`) and sample (columns), the sum of the normalised signal of the TSSs that lie in the enhancer. The file is empty when no enhancers were called.
 
@@ -325,7 +325,7 @@ The values of the minus strand are stored as negative numbers in the bigWig file
 
 In the tag cluster files, each feature spans the whole tag cluster, the blocks mark its interquantile range between the `--iq_low` and `--iq_high` quantiles of the signal, and the thick part marks the dominant TSS, the position with the highest signal. The score is the expression of the tag cluster in TPM.
 
-The consensus clusters are plain stranded features named by their identifier (for example `chrIII:17250-17274:+`, as in the row names of the tables), with the expression summed over all samples as the score. They are coloured by strand, red for plus and blue for minus; the UCSC Genome Browser shows the colours when the track line contains `itemRgb="On"`.
+The consensus clusters are plain stranded features named by their identifier (for example `chrIII:17250-17274:+`, as in the `names` column of the tables), with the expression summed over all samples as the score. They are coloured by strand, red for plus and blue for minus; the UCSC Genome Browser shows the colours when the track line contains `itemRgb="On"`.
 
 The enhancers are named by their coordinates, have no strand, and carry the signal of their TSSs summed over all samples as the score.
 

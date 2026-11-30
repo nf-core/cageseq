@@ -321,10 +321,16 @@ tryCatch({
 # Consensus clustered CTSS quality plots
 
 consclustTpm <- CAGEr::consensusClustersTpm(ce)
-# save matrix of sample per consensus cluster TPM
-write.table(
-    consclustTpm,
-    file="tables/consensus_clusters_tpm.csv",
+# save matrix of sample per consensus cluster TPM as a comma-separated table: the
+# cluster identifiers in a column called "names", as in
+# consensus_cluster_per_sample_ctss.csv, then one column per sample
+write.csv(
+    data.frame(
+        names = rownames(consclustTpm),
+        as.matrix(consclustTpm),
+        check.names = FALSE),
+    file = "tables/consensus_clusters_tpm.csv",
+    row.names = FALSE,
     quote = FALSE)
 print("Consensus cluster tpms saved")
 
