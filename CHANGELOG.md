@@ -15,7 +15,12 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   `script:` labels in local modules, `env('PWD')` for the implicit `PWD` variable,
   `def` for closure-local variables, `naturalKey` as a standalone function, `channel`
   instead of `Channel`, explicit closure parameters.
-- The minimum Nextflow version is 25.10.4, the lowest version the pipeline was tested on.
+- The minimum Nextflow version is 26.04.0. `main.nf` declares the types of the switches (`fullpipeline`,
+  `maponly`, `cageronly`, `bowtie2`, `dedup`, `nogtrim`, `remove_non_g`, `unique_only`, `sort_samples`,
+  and the template switches `validate_params`, `monochrome_logs`, `plaintext_email`, `version`, `help_full`,
+  `show_hidden`) and of `dist` in a typed `params` block, which Nextflow supports from 26.04.0. From 26.04 a
+  value given on the command line reaches the workflow as text, so `--fullpipeline false` and
+  `--validate_params false` acted as true; with the declared types they are false again.
 - The `nf-schema` plugin is 2.7.3 instead of 2.4.2, and the `utils_nfschema_plugin` subworkflow is
   the nf-core/modules version of commit `a7b27fd`. Plugin 2.4.2 declares no config scope, so Nextflow
   26 logged `Unrecognized config option 'validation...'` six times in every run and `--help` failed.

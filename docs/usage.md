@@ -14,9 +14,7 @@ The [run mode](#run-modes) decides which half runs: both (`fullpipeline`, the de
 
 Please provide pipeline parameters via the Nextflow `-params-file` option or the CLI. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration except for parameters; see [docs](https://nf-co.re/usage/configuration#custom-configuration-files). In this pipeline, the default output directory is derived from the run mode before a `-c` file is read, so a run mode set with `-c` gives an output directory named after the wrong mode.
 
-:::warning
-With Nextflow 26.04 or later, a value given on the command line reaches the workflow as text, and the text `false` counts as true. `--fullpipeline false`, `--bowtie2 false`, `--nogtrim false` and every other switch followed by `false` therefore act as if they were set to true, so the `maponly` and `cageronly` modes cannot be selected on the command line. Set the run mode and all other switches in a `-params-file`, where `true` and `false` are read correctly. With Nextflow 25.10 the command line works for these parameters.
-:::
+The pipeline requires Nextflow 26.04.0 or later. Switches can be set in a params file (`maponly: true`) or on the command line, where `--maponly` and `--maponly true` switch an option on and `--fullpipeline false` switches it off.
 
 ## Run modes
 
@@ -351,7 +349,7 @@ work                # Directory containing the nextflow working files
 
 If `--outdir` is not given, the results are written to `results_full`, `results_maponly` or `results_cageronly` in the launch directory, depending on the [run mode](#run-modes).
 
-If you wish to repeatedly use the same parameters for multiple runs, rather than specifying each flag in the command, you can specify these in a params file. In this pipeline a params file is also the way to set the run mode and other switches (see [Pipeline parameters](#pipeline-parameters)).
+If you wish to repeatedly use the same parameters for multiple runs, rather than specifying each flag in the command, you can specify these in a params file.
 
 Pipeline settings can be provided in a `yaml` or `json` file via `-params-file <file>`.
 

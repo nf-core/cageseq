@@ -25,6 +25,40 @@ include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_cage
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    TYPED PARAMETERS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    From Nextflow 26.04 (strict parser on by default), a value given on the command
+    line reaches the script as text unless the parameter is declared here with a type.
+    Declaring the switches as Boolean makes `--fullpipeline false` mean false.
+    The defaults stay in nextflow.config (the schema must match those); these are only types.
+    Declared here: every switch that the workflow code tests for true or false. Switches
+    that are only read in nextflow.config (save_merged_fastq) or only pasted into a command
+    line as text (threshold_is_tpm, cons_full_span) do not need a type.
+*/
+params {
+    // run mode
+    fullpipeline: Boolean
+    maponly: Boolean
+    cageronly: Boolean
+    // mapping half
+    bowtie2: Boolean
+    dedup: Boolean
+    nogtrim: Boolean
+    remove_non_g: Boolean
+    unique_only: Boolean
+    sort_samples: Boolean
+    dist: Integer?
+    // nf-core template switches
+    validate_params: Boolean
+    monochrome_logs: Boolean
+    plaintext_email: Boolean
+    version: Boolean
+    help_full: Boolean
+    show_hidden: Boolean
+}
+
+/*
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     RUN MAIN WORKFLOW
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
