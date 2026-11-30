@@ -36,10 +36,10 @@ workflow STAR {
             ch_index,
             sample_meta.combine(ch_gtf),
             false,
-            // seq_platform: an empty value, so STAR_ALIGN writes no PL field into the read group.
-            // The pipeline has no parameter for it: PL was its only effect.
-            '',
-            // seq_center: a name, or an empty value, for which STAR_ALIGN writes no CN field.
+            // Read group fields PL and CN. Both parameters are empty by default, and STAR_ALIGN
+            // writes no field for an empty value. `?: ''` keeps a null (a parameter left blank
+            // in a params file) from reaching the process, which Nextflow would refuse.
+            params.seq_platform ?: '',
             params.seq_center ?: ''
         )
 

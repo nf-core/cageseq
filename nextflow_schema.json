@@ -251,6 +251,12 @@
                     "format": "directory-path",
                     "description": "Directory with a prebuilt index of the aligner in use (STAR by default, Bowtie 2 with bowtie2)"
                 },
+                "seq_platform": {
+                    "type": "string",
+                    "default": "",
+                    "pattern": "^[^'\\t\\n]*$",
+                    "description": "Sequencing platform, for example illumina, written to the read group (PL) of the STAR alignments. Must not contain a single quote or a tab. If empty (the default), no PL field is written. STAR only."
+                },
                 "seq_center": {
                     "type": "string",
                     "default": "",
