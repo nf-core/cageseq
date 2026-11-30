@@ -35,12 +35,12 @@ workflow PARAMETER_CHECKS {
                 .groupTuple(by: [0])
                 .map{ meta, fastq -> [ meta, fastq.flatten() ] }
 
-        } else if (params.infolder) {
+        } else {
+            // validateReadSource() in subworkflows/local/utils_nfcore_cageseq_pipeline has checked
+            // at the start of the run that exactly one of --input and --infolder is given
             ch_fastq = INPUT_FROM_FOLDER(
                 params.infolder
             )
-        } else {
-            exit 1, 'Provide input by using the --input or the --infolder options.'
         }
 
         sample_meta = ch_fastq.map{ meta, _fastq ->

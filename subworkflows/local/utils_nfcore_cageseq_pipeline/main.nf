@@ -150,6 +150,11 @@ workflow PIPELINE_COMPLETION {
 //
 def validateInputParameters() {
     validateRunMode()
+    // after validateRunMode exactly one of the three mode flags is true
+    def runs_mapping_half = params.fullpipeline || params.maponly
+    if (runs_mapping_half) {
+        validateReadSource()
+    }
 }
 
 //
@@ -166,6 +171,21 @@ def validateRunMode() {
             "All three are false by default. Choose the mode with --fullpipeline (from reads to the CAGEr report), " +
             "--maponly (the mapping half only) or --cageronly (the CAGEr half only) on the command line, " +
             "or with 'fullpipeline: true', 'maponly: true' or 'cageronly: true' in a params file.")
+    }
+}
+
+//
+// Source of the reads for the mapping half: a sample sheet (--input) or a folder of
+// FASTQ files (--infolder), never both and never neither.
+//
+def validateReadSource() {
+    if (params.input && params.infolder) {
+        error("Both --input (${params.input}) and --infolder (${params.infolder}) are given. " +
+            "The reads are taken either from a sample sheet or from a folder of FASTQ files: give exactly one of the two.")
+    }
+    if (!params.input && !params.infolder) {
+        error("Neither --input nor --infolder is given. The fullpipeline and maponly modes map reads: " +
+            "give either a sample sheet with --input or a folder of FASTQ files with --infolder.")
     }
 }
 

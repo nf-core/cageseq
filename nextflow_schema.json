@@ -219,12 +219,12 @@
                     "schema": "assets/schema_input.json",
                     "mimetype": "text/csv",
                     "pattern": "^\\S+\\.csv$",
-                    "description": "Path to the comma-separated sample sheet with the columns sample, fastq_1, fastq_2 and single_end. If both input and infolder are given, input is used."
+                    "description": "Path to the comma-separated sample sheet with the columns sample, fastq_1, fastq_2 and single_end. The mapping half needs exactly one of input and infolder."
                 },
                 "infolder": {
                     "type": "string",
                     "format": "directory-path",
-                    "description": "Path to the folder with FASTQ files. Used only if input is not given; requires sample_name_fields."
+                    "description": "Path to the folder with FASTQ files. The mapping half needs exactly one of input and infolder. Requires sample_name_fields."
                 },
                 "save_merged_fastq": {
                     "type": "boolean",

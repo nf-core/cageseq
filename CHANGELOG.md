@@ -61,6 +61,8 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   was `true`), and the run stops at the start, before any task, unless exactly one of them is true. The message
   names the flags that are set. Before, `maponly: true` alone ran the full pipeline, `maponly` with `cageronly`
   ran both halves, and all three `false` finished without running CAGEr. A full run now needs `--fullpipeline`.
+- A `fullpipeline` or `maponly` run stops at the start unless exactly one of `input` and `infolder` is given. With
+  both, the sample sheet was used and the folder ignored without a message.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),

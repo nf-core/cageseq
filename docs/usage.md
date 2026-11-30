@@ -39,7 +39,7 @@ The parameters each mode needs:
 | Parameter                                         | `fullpipeline`     | `maponly`                   | `cageronly` |
 | ------------------------------------------------- | ------------------ | --------------------------- | ----------- |
 | `--gtf`                                           | required           | required                    | required    |
-| `--input` or `--infolder`                         | required           | required                    | not used    |
+| `--input` or `--infolder`                         | exactly one        | exactly one                 | not used    |
 | `--fasta` and/or `--index`                        | required           | required                    | not used    |
 | `--bsgenome`, or `--forgeseed` with `--sourcedir` | required           | required, although not used | required    |
 | `--cager_sample_file`                             | not allowed        | not allowed                 | required    |
@@ -116,7 +116,7 @@ Instead of a sample sheet, the mapping half can read all FastQ files of a folder
 --infolder '[path to folder with FastQ files]' --sample_name_fields 1
 ```
 
-`--input` and `--infolder` are alternatives. If both are given, the sample sheet is used and the folder is ignored without a warning.
+`--input` and `--infolder` are alternatives: a `fullpipeline` or `maponly` run needs exactly one of them and stops at the start if both or neither are given. The `cageronly` mode reads neither.
 
 The file names decide what is read and how the samples are named:
 
