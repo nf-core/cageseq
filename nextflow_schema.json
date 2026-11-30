@@ -313,7 +313,7 @@
                     "type": "string",
                     "format": "file-path",
                     "hidden": true,
-                    "description": "R Markdown template of the CAGEr report. Defaults to assets/cager_report.Rmd in the pipeline directory; only override it to render a customised report."
+                    "description": "R Markdown template for the CAGEr report. If not given, the template bundled with the pipeline (assets/cager_report.Rmd) is used; set it only to render a customised report."
                 },
                 "sort_samples": {
                     "type": "boolean",

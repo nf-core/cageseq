@@ -68,7 +68,11 @@ workflow CAGER {
         // enhancer calling plots
         enhancer_plots = CAGEFIGHTR_ENHANCER_CALLING.out.plots
 
-        ch_template = channel.fromPath(params.markdown_path)
+        // R Markdown template of the report: the one bundled with the pipeline, unless
+        // --markdown_path gives another
+        ch_template = channel.fromPath(
+            params.markdown_path ?: "${projectDir}/assets/cager_report.Rmd",
+            checkIfExists: true)
 
         CAGER_REPORT(
             ch_template,

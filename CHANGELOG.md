@@ -101,6 +101,8 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   stops the run at the start. `bowtie2` no longer changes the file type in the `cageronly` mode. A mismatch between
   `datatype` and the list used to fail in `CAGER_READIN` with a message about single-end and paired-end reads.
   The bracketed form with two bigWig files in one `path` field is no longer read.
+- `markdown_path` has no default value; without it the report is rendered from the bundled template,
+  `assets/cager_report.Rmd`, as before. The run summary no longer lists the parameter as changed in every run.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),
