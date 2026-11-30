@@ -144,7 +144,7 @@ In the `cageronly` mode the CAGEr half starts from mapped data that are listed i
 --cager_sample_file '[path to sample list file]'
 ```
 
-The mapping half writes such a list to `<outdir>/cager_sample_list/cager_sample_list.csv`, so the list of a `maponly` (or full) run can be passed to a later `cageronly` run as it is. The list has one of two layouts, and its columns tell the pipeline which file type CAGEr reads: a `path` column with one file per row means BAM files, the columns `path1` and `path2` mean bigWig files. There is no parameter for the file type.
+The mapping half writes such a list to `<outdir>/cager_sample_list/cager_sample_list.csv`, so the list of a `maponly` (or full) run can be passed to a later `cageronly` run as it is. The list has one of two layouts, and its columns tell the pipeline which file type CAGEr reads: a `path` column means BAM files, the columns `path1` and `path2` mean bigWig files. There is no parameter for the file type.
 
 BigWig files, two per sample:
 
@@ -167,10 +167,10 @@ S2,true,/path/to/bam/S2_sorted.bam,S2
 | `id`             | Sample name. See [Sample names](#sample-names).                                                                                                                                                                                              |
 | `single_end`     | `true` or `false`, in lower case. All rows must have the same value. For BAM files, `true` makes CAGEr read them as single-end and any other value as paired-end; for bigWig files the value is not used otherwise.                          |
 | `path1`, `path2` | Full paths or URLs of the two bigWig files of the sample, one per strand. The file names must contain `str1` and `str2`, as in the files that STAR writes.                                                                                   |
-| `path`           | Full path or URL of the BAM file of the sample. The older bigWig layout, with both bigWig files of the sample in this one field, in brackets and separated by a space (`[/path/to/a.str1.bw /path/to/a.str2.bw]`), is still read.            |
+| `path`           | Full path or URL of the BAM file of the sample.                                                                                                                                                                                              |
 | `new_name`       | Name under which the sample appears in the results. Give it the value of `id` to keep the name. Rows with the same `new_name` are merged into one sample after they are read in. A row with an empty `new_name` is left out of the analysis. |
 
-The layout is checked at the start of the run. A list that has neither layout, mixes the two, or lacks the `id`, `single_end` or `new_name` column stops the run before any task, with a message that shows its header. A list with a `path` column has to name one BAM file in every row, or a bracketed pair of bigWig files in every row (the older layout); a list that mixes the two stops the run in the same way. `--bowtie2` has no effect in the `cageronly` mode. In the `fullpipeline` mode the file type follows from the aligner: bigWig files after STAR, BAM files after Bowtie 2.
+The layout is checked at the start of the run. A list that has neither layout, mixes the two, or lacks the `id`, `single_end` or `new_name` column stops the run before any task, with a message that shows its header. The list is a plain comma-separated file, in the layout that the pipeline itself writes. The layout of earlier versions with both bigWig files of a sample in one bracketed `path` field (`[/path/to/a.str1.bw /path/to/a.str2.bw]`) is no longer read: it stops the run in the same way, with a message that shows the two layouts. To convert such a list, put the two files into the columns `path1` and `path2`, without brackets. `--bowtie2` has no effect in the `cageronly` mode. In the `fullpipeline` mode the file type follows from the aligner: bigWig files after STAR, BAM files after Bowtie 2.
 
 An [example sample list](examples/samplesheet_cager.csv) for the pipeline test data is provided with the pipeline.
 

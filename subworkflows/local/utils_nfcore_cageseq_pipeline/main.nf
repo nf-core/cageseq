@@ -303,36 +303,43 @@ def validateBsgenomeRoute() {
 }
 
 //
-// CAGEr sample list of a cageronly run (--cager_sample_file): it has to have one of the
-// layouts that cagerSampleListFileType() knows. Called at the start of the run, so that a
-// list with the wrong columns stops the run before any task.
+// CAGEr sample list of a cageronly run (--cager_sample_file): a plain comma-separated file
+// in one of the two layouts that cagerSampleListFileType() knows, the layouts the pipeline
+// itself writes to <outdir>/cager_sample_list/cager_sample_list.csv. Called at the start of
+// the run, so that a list in another form stops the run before any task. Earlier versions
+// also read both bigWig files of a sample from one bracketed 'path' field
+// ("[a.str1.bw a.str2.bw]"); that form is no longer read and is named in the message.
 //
 def validateCagerSampleList() {
     def list_file = file(params.cager_sample_file, checkIfExists: true)
     def header = list_file.readLines().find { line -> line.trim() }.split(',').collect { col -> col.trim() }
-    cagerSampleListFileType(header, list_file.splitCsv(header: true, sep: ','), params.cager_sample_file)
+    def file_type = cagerSampleListFileType(header, params.cager_sample_file)
+    if (file_type == 'bam') {
+        def bracketed = list_file.splitCsv(header: true, sep: ',')
+            .findAll { row -> row.path?.trim()?.startsWith('[') }
+            .collect { row -> row.id }
+        if (bracketed) {
+            error("In the CAGEr sample list '${params.cager_sample_file}', the path field of ${bracketed.join(', ')} " +
+                "holds a bracketed pair of files, a layout that is no longer read. " +
+                "Give the two bigWig files of a sample in two columns, without brackets:\n" +
+                "  id,single_end,path1,path2,new_name\n" +
+                "  S1,true,/path/to/S1.str1.bw,/path/to/S1.str2.bw,S1\n" +
+                "A path column holds one BAM file per sample:\n" +
+                "  id,single_end,path,new_name\n" +
+                "  S1,true,/path/to/S1.bam,S1")
+        }
+    }
 }
 
 //
-// The files named in the 'path' field of one row of a CAGEr sample list: one BAM file, or,
-// in the older layout, the two bigWig files of the sample in brackets, separated by a space
-// ("[a.str1.bw a.str2.bw]"). Used by cagerSampleListFileType() and by MAPPED_INPUTS.
-//
-def pathFieldFiles(String field) {
-    return field.replaceAll(/[\[\]]/, '').trim().split(/[ ,]+/).findAll { name -> name } as List
-}
-
-//
-// File type that the CAGEr half reads in a cageronly run, worked out from the CAGEr sample
-// list (there is no parameter for it):
-//   id,single_end,path1,path2,new_name            two bigWig files per sample  -> 'bigwig'
-//   id,single_end,path,new_name, one file a row    one BAM file per sample      -> 'bam'
-//   id,single_end,path,new_name, "[file1 file2]"   older bigWig layout          -> 'bigwig'
-// Stops with a message if a column is missing, if the list has both a path column and
-// path1/path2, or if its path fields do not all hold the same number of files (one or two).
+// File type that the CAGEr half reads in a cageronly run, from the header of the CAGEr
+// sample list (there is no parameter for it):
+//   id,single_end,path,new_name           one BAM file per sample      -> 'bam'
+//   id,single_end,path1,path2,new_name    two bigWig files per sample  -> 'bigwig'
+// Stops with a message if a column is missing or the two layouts are mixed.
 // Used by validateCagerSampleList() at the start of the run and by the main workflow.
 //
-def cagerSampleListFileType(List header, List rows, String list_name) {
+def cagerSampleListFileType(List header, String list_name) {
     def expected = "The list needs the columns id,single_end,path,new_name for BAM files " +
         "or id,single_end,path1,path2,new_name for bigWig files."
     def missing = ['id', 'single_end', 'new_name'].findAll { col -> !(col in header) }
@@ -340,31 +347,17 @@ def cagerSampleListFileType(List header, List rows, String list_name) {
         error("The CAGEr sample list '${list_name}' has no column ${missing.join(', ')} " +
             "(its header is: ${header.join(',')}). ${expected}")
     }
-    def has_path_column = 'path' in header
+    def has_bam_column = 'path' in header
     def has_bigwig_columns = 'path1' in header && 'path2' in header
-    if (has_path_column && ('path1' in header || 'path2' in header)) {
+    if (has_bam_column && ('path1' in header || 'path2' in header)) {
         error("The CAGEr sample list '${list_name}' mixes the BAM layout (column path) with the bigWig layout " +
             "(columns path1 and path2); its header is: ${header.join(',')}. ${expected}")
     }
-    if (!has_path_column && !has_bigwig_columns) {
+    if (!has_bam_column && !has_bigwig_columns) {
         error("The CAGEr sample list '${list_name}' has neither a column path (BAM files) nor both columns " +
             "path1 and path2 (bigWig files); its header is: ${header.join(',')}. ${expected}")
     }
-    if (has_bigwig_columns) {
-        return 'bigwig'
-    }
-    // a path column: one file in every row (BAM), or a bracketed pair in every row (older bigWig layout)
-    def files_per_row = rows.collect { row -> pathFieldFiles(row.path ?: '').size() }
-    if (files_per_row.every { n -> n == 1 }) {
-        return 'bam'
-    }
-    if (files_per_row.every { n -> n == 2 }) {
-        return 'bigwig'
-    }
-    def counts = [rows.collect { row -> row.id }, files_per_row].transpose().collect { id, n -> "${id}: ${n}" }.join(', ')
-    error("In the CAGEr sample list '${list_name}', the path fields do not all hold the same number of files " +
-        "(${counts}). Every row has to name one BAM file, or every row the two bigWig files of the sample " +
-        "(in the columns path1 and path2, or as a bracketed pair '[file1 file2]' in the path field).")
+    return has_bam_column ? 'bam' : 'bigwig'
 }
 
 //

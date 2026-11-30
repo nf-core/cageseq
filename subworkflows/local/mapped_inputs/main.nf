@@ -2,8 +2,6 @@
 // Create channel from mapping file content
 //
 
-include { pathFieldFiles } from '../utils_nfcore_cageseq_pipeline/main.nf'
-
 workflow MAPPED_INPUTS {
     take:
     sample_file
@@ -22,8 +20,7 @@ def create_sample_channel(LinkedHashMap row) {
     if (row.containsKey('path2')) {
         return [file(row.path1), file(row.path2)]
     }
-    // A path column: one BAM file, or the older bigWig layout with both files of the sample
-    // in one bracketed field. The list is checked at the start of the run
-    // (validateCagerSampleList), so every row holds one file or every row two.
-    return pathFieldFiles(row.path).collect { name -> file(name) }
+    // BAM layout: one file in the column path. The layout of the list is checked at the
+    // start of the run (validateCagerSampleList in utils_nfcore_cageseq_pipeline).
+    return [file(row.path)]
 }
