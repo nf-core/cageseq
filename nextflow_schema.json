@@ -252,13 +252,11 @@
                 },
                 "seq_platform": {
                     "type": "string",
-                    "default": "",
                     "pattern": "^[^'\\t\\n]*$",
                     "description": "Sequencing platform, for example illumina, written to the read group (PL) of the STAR alignments. Must not contain a single quote or a tab. If empty (the default), no PL field is written. STAR only."
                 },
                 "seq_center": {
                     "type": "string",
-                    "default": "",
                     "pattern": "^[^'\\t\\n]*$",
                     "description": "Name of the sequencing centre, written to the read group (CN) of the STAR alignments. Must not contain a single quote or a tab. If empty (the default), no CN field is written. STAR only."
                 },
