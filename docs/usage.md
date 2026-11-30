@@ -41,12 +41,12 @@ The parameters each mode needs:
 | `--gtf`                                           | required           | required                    | required    |
 | `--input` or `--infolder`                         | exactly one        | exactly one                 | not used    |
 | `--fasta` and/or `--index`                        | required           | required                    | not used    |
-| `--bsgenome`, or `--forgeseed` with `--sourcedir` | required           | required, although not used | required    |
+| `--bsgenome`, or `--forgeseed` with `--sourcedir` | required           | not used (warning if given) | required    |
 | `--cager_sample_file`                             | not allowed        | not allowed                 | required    |
 | Read preprocessing and alignment options          | used               | used                        | ignored     |
 | CAGEr options                                     | used               | ignored                     | used        |
 
-Options that a mode does not use are ignored without a warning, except `--cager_sample_file`, which stops a `fullpipeline` or `maponly` run at the start.
+Options that a mode does not use are ignored without a warning, with two exceptions: `--cager_sample_file` stops a `fullpipeline` or `maponly` run at the start, and a BSgenome option in a `maponly` run gives a warning.
 
 ## Samplesheet input
 
@@ -222,7 +222,7 @@ CAGEr needs the reference genome as a [BSgenome](https://bioconductor.org/packag
 
 The chromosome names of the BSgenome package have to be the same as in the FASTA and GTF files.
 
-In the `fullpipeline` and `maponly` modes the pipeline checks at the start that either `--bsgenome` or both `--forgeseed` and `--sourcedir` are given, and that the two routes are not mixed. This check is also made in the `maponly` mode, which does not use the package. In the `cageronly` mode the check is not made: without any of the three options the run stops at the start with `Access to 'FORGE_BSGENOME.out' is undefined`, with `--forgeseed` alone it stops with `Argument of file() function cannot be null`, and with `--bsgenome` together with the forging options the package is forged but the `--bsgenome` package is used.
+In the `fullpipeline` and `cageronly` modes the pipeline checks at the start that either `--bsgenome` or both `--forgeseed` and `--sourcedir` are given, and that the two routes are not mixed; otherwise the run stops before any task. The `maponly` mode does not use a BSgenome package: none of the three options is needed there, and if one is given the pipeline prints a warning that it is ignored.
 
 ## Read preprocessing options
 
@@ -376,7 +376,6 @@ input: "./samplesheet.csv"
 fasta: "./genome.fa"
 gtf: "./genes.gtf"
 bowtie2: true
-bsgenome: "BSgenome.Hsapiens.UCSC.hg38"
 ```
 
 A `cageronly` run on the sample list written by a `maponly` run with STAR:

@@ -155,6 +155,7 @@ def validateInputParameters() {
     if (runs_mapping_half) {
         validateReadSource()
     }
+    validateBsgenomeRoute()
 }
 
 //
@@ -186,6 +187,34 @@ def validateReadSource() {
     if (!params.input && !params.infolder) {
         error("Neither --input nor --infolder is given. The fullpipeline and maponly modes map reads: " +
             "give either a sample sheet with --input or a folder of FASTQ files with --infolder.")
+    }
+}
+
+//
+// BSgenome package for CAGEr: either --bsgenome (a Bioconductor package name or a package
+// file), or --forgeseed together with --sourcedir (the pipeline forges the package), never
+// a mix. Checked in the fullpipeline and cageronly modes. The maponly mode reads none of
+// the three options, so there they only produce a warning.
+//
+def validateBsgenomeRoute() {
+    def options_given = [bsgenome: params.bsgenome, forgeseed: params.forgeseed, sourcedir: params.sourcedir]
+        .findAll { _name, value -> value }
+        .collect { name, _value -> "--${name}" }
+    if (params.maponly) {
+        if (options_given) {
+            log.warn "The maponly mode does not use a BSgenome package, so ${options_given.join(', ')} " +
+                "${options_given.size() == 1 ? 'is' : 'are'} ignored in this run."
+        }
+        return
+    }
+    def forging_given = params.forgeseed || params.sourcedir
+    if (params.bsgenome && forging_given) {
+        error("${options_given.join(', ')} are given, but --bsgenome and the two forging options --forgeseed and --sourcedir " +
+            "are mutually exclusive: give either --bsgenome, or both --forgeseed and --sourcedir.")
+    }
+    if (!params.bsgenome && !(params.forgeseed && params.sourcedir)) {
+        def found = options_given ? "only ${options_given.join(', ')} is given" : "none of the three is given"
+        error("CAGEr needs a BSgenome package: give either --bsgenome, or both --forgeseed and --sourcedir (${found}).")
     }
 }
 

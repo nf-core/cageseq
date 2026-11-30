@@ -76,11 +76,8 @@ workflow PARAMETER_CHECKS {
             }
         }
 
-        if (!params.bsgenome && (!params.forgeseed || !params.sourcedir)) {
-            exit 1, 'Either the --bsgenome option or the following two options must be specified: --forgeseed, --sourcerdir.'
-        } else if (params.bsgenome && (params.forgeseed || params.sourcedir)) {
-            exit 1, 'The --bsgenome option and the following two options are mutually exclusive: --forgeseed, --sourcerdir.'
-        }
+        // The BSgenome options are checked at the start of the run by validateBsgenomeRoute()
+        // in subworkflows/local/utils_nfcore_cageseq_pipeline, for the modes that use them.
 
 
     emit:
