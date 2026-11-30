@@ -41,15 +41,15 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 
 Which directories are written depends on the run mode and the aligner:
 
-| Directory                                                                                          | `fullpipeline` | `maponly` | `cageronly` |
-| -------------------------------------------------------------------------------------------------- | -------------- | --------- | ----------- |
-| `cat_fastq/`, `fastqc/`, `trimgalore/`, `cutadapt/`                                                | yes            | yes       | no          |
-| `star_genomegenerate/`, `star_align/`, `bigwig/` (STAR)                                            | yes            | yes       | no          |
-| `bowtie2_build/`, `bowtie2_align/`, `samtools_view_mapq/` (Bowtie 2)                               | yes            | yes       | no          |
-| `samtools_sort/`, `samtools_index/`, `samtools_stats/`, `samtools_flagstat/`, `samtools_idxstats/` | yes            | yes       | no          |
-| `cager_sample_list/`                                                                               | yes            | yes       | yes         |
-| `txdb/`, `cager/`, and `bsgenome/` when a BSgenome package is forged                               | yes            | no        | yes         |
-| `multiqc/`, `pipeline_info/`                                                                       | yes            | yes       | yes         |
+| Directory                                                                       | `fullpipeline` | `maponly` | `cageronly` |
+| ------------------------------------------------------------------------------- | -------------- | --------- | ----------- |
+| `cat_fastq/`, `fastqc/`, `trimgalore/`, `cutadapt/`                             | yes            | yes       | no          |
+| `star_genomegenerate/`, `star_align/`, `bigwig/` (STAR)                         | yes            | yes       | no          |
+| `bowtie2_build/`, `bowtie2_align/`, `samtools_view_mapq/` (Bowtie 2)            | yes            | yes       | no          |
+| `samtools_sort/`, `samtools_stats/`, `samtools_flagstat/`, `samtools_idxstats/` | yes            | yes       | no          |
+| `cager_sample_list/`                                                            | yes            | yes       | yes         |
+| `txdb/`, `cager/`, and `bsgenome/` when a BSgenome package is forged            | yes            | no        | yes         |
+| `multiqc/`, `pipeline_info/`                                                    | yes            | yes       | yes         |
 
 ## Preprocessing
 
@@ -161,8 +161,7 @@ With `--bowtie2 true`, reads are aligned with [Bowtie 2](http://bowtie-bio.sourc
 
 - `samtools_sort/`
   - `*_sorted.bam`: Alignments sorted by coordinate. With Bowtie 2 and without `--dedup`, these are the files that CAGEr reads.
-- `samtools_index/`
-  - `*_sorted.bam.bai`: Index of the sorted alignments in `samtools_sort/`.
+  - `*_sorted.bam.bai`: Index of the sorted alignments.
 - `samtools_stats/`
   - `*.stats`: Output of `samtools stats`.
 - `samtools_flagstat/`
@@ -185,10 +184,9 @@ The alignments of both aligners are sorted and indexed with [SAMtools](http://ww
   - `*_fixed.bam`: Alignments with mate scores added by `samtools fixmate -m`.
 - `samtools_sort/`
   - `*_sorted.bam`: The fixed alignments sorted by coordinate.
-  - `*_dedup.bam`: Alignments after removal of duplicates. These are the files that CAGEr reads.
+  - `*_sorted.bam.bai`: Index of the fixed, sorted alignments.
+  - `*_dedup.bam`, `*_dedup.bam.bai`: Alignments after removal of duplicates, and their index. These are the files that CAGEr reads.
   - `*_dedup_stats.txt`: Statistics written by `samtools markdup`.
-- `samtools_index/`
-  - `*_dedup.bam.bai`: Index of the deduplicated alignments, beside the index of the `*_sorted.bam` files.
 
 </details>
 

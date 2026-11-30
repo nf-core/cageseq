@@ -87,9 +87,8 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   `names`. It was space-separated, with a header row one field shorter than the data rows.
 - With `dedup`, the statistics file of `samtools markdup` is `samtools_sort/<sample>_dedup_stats.txt` instead of
   `<sample>_dedup_dedup_stats.txt`.
-- Each BAM index is published once, in `samtools_index/`. `samtools_sort/` no longer holds a second copy of
-  `<sample>_sorted.bam.bai`, and with `dedup` the index of the deduplicated BAM, `<sample>_dedup.bam.bai`, moved
-  from `samtools_sort/` to `samtools_index/`.
+- Each BAM index is published once, in `samtools_sort/` beside its BAM. The `samtools_index/` directory, which held
+  a second copy of `<sample>_sorted.bam.bai`, is no longer written.
 - Mapping runs no longer print the warning about the operator `first` being useless on the value channel `ch_fasta`:
   the two subworkflows that sort the alignments received a value channel and applied `first` to it again.
 - `.nf-core.yml` and the README badge both give the nf-core template version as 3.3.2, the last template update
