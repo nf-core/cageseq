@@ -65,9 +65,9 @@ S2,/path/to/fastq/S2.fastq.gz,,true
 | Column       | Description                                                                                                                                                                                        |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `sample`     | Custom sample name. This entry will be identical for multiple sequencing libraries/runs from the same sample. See [Sample names](#sample-names) for the characters that are amended automatically. |
-| `fastq_1`    | Full path or URL to the gzipped FastQ file for read 1. The file has to exist; this is checked at the start of the run.                                                                             |
-| `fastq_2`    | Full path or URL to the gzipped FastQ file for read 2. Leave empty for single-end data. It is read only when `single_end` is not `true`.                                                           |
-| `single_end` | `true` for single-end data, `false` for paired-end data (upper or lower case). The column must be present. All samples of a run must have the same value.                                          |
+| `fastq_1`    | Full path or URL to the gzipped FastQ file for read 1. The file has to exist, and its name has to end in `.fastq.gz` or `.fq.gz` and must not contain spaces. |
+| `fastq_2`    | Full path or URL to the gzipped FastQ file for read 2, with the same rules. Leave empty for single-end data; required when `single_end` is `false`. |
+| `single_end` | `true` for single-end data, `false` for paired-end data (upper or lower case). The column must be present and filled in every row. All samples of a run must have the same value. |
 
 The columns are found by their names in the header row, so their order does not matter and additional columns are ignored. The sample sheet is validated at the start of the run against `assets/schema_input.json`. A sheet that does not fit stops the run before any task with a message that names the row and the column, for example `Entry 2: Missing required field(s): single_end`. The validation is skipped with `--validate_params false`.
 

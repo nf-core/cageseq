@@ -71,6 +71,10 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   `bowtie2`. The message says which kind was found. A STAR index given to Bowtie 2 failed in the alignment step.
 - `gtf` is no longer required in a `maponly` run with `bowtie2`, which never read it. In every other case a missing
   `gtf` stops the run at the start with a message from the pipeline instead of the schema's.
+- The sample sheet given with `input` is validated at the start against `assets/schema_input.json`; a sheet that
+  does not fit stops the run with a message naming the row and the column. The schema now requires `fastq_2` in a
+  paired-end row. A sheet without the `single_end` column used to stop with `Cannot invoke method toBoolean() on
+  null object`.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),
