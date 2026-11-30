@@ -23,11 +23,11 @@ workflow DEDUPLICATION {
         // indexing is handled by the dedicated INDEX_* processes below.
         ch_no_index = channel.value([])
 
-        // ch_fasta is a single-element queue channel; convert it to a value
-        // channel with .first() so the same reference is broadcast to every
-        // BAM. Without this, SAMTOOLS_SORT consumes the lone fasta on the
-        // first sample and drops all the others.
-        ch_fasta_value = ch_fasta.first()
+        // ch_fasta has to be a value channel, so that the same reference is used for
+        // every BAM; with a queue channel the sort steps would run for the first sample
+        // only. The main workflow passes a value channel on every route
+        // (ch_fasta_for_samtools: ch_fasta.first(), or channel.value(...) without --fasta).
+        ch_fasta_value = ch_fasta
 
         SORT_FOR_FIXMATE (
             ch_aligned,
