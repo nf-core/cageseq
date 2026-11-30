@@ -85,6 +85,8 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   `SAMTOOLS_DEDUP` no longer write a `versions.yml` file into `samtools_view_mapq/` and `samtools_sort/`.
 - `cager/tables/consensus_clusters_tpm.csv` is comma-separated, with the cluster identifiers in a column called
   `names`. It was space-separated, with a header row one field shorter than the data rows.
+- With `dedup`, the statistics file of `samtools markdup` is `samtools_sort/<sample>_dedup_stats.txt` instead of
+  `<sample>_dedup_dedup_stats.txt`.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),

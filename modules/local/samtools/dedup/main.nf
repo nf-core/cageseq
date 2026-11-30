@@ -14,11 +14,13 @@ process SAMTOOLS_DEDUP {
     def args = task.ext.args ?: ''
     args = params.dist ? "${args} -d ${params.dist}" : args
     def prefix = task.ext.prefix ?: "${meta.id}"
+    // The statistics file is named after the sample, not after the prefix of the BAM file:
+    // conf/modules.config sets that prefix to <sample>_dedup, which gave <sample>_dedup_dedup_stats.txt.
     """
     samtools \\
         markdup \\
         $args \\
-        -s -f ${prefix}_dedup_stats.txt \\
+        -s -f ${meta.id}_dedup_stats.txt \\
         -@ $task.cpus \\
         $bam \\
         ${prefix}.bam
@@ -28,6 +30,6 @@ process SAMTOOLS_DEDUP {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}.bam
-    touch ${prefix}_dedup_stats.txt
+    touch ${meta.id}_dedup_stats.txt
     """
 }

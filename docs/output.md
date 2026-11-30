@@ -187,7 +187,7 @@ The alignments of both aligners are sorted and indexed with [SAMtools](http://ww
 - `samtools_sort/`
   - `*_sorted.bam`: The fixed alignments sorted by coordinate.
   - `*_dedup.bam`, `*_dedup.bam.bai`: Alignments after removal of duplicates, and their index. These are the files that CAGEr reads.
-  - `*_dedup_dedup_stats.txt`: Statistics written by `samtools markdup`.
+  - `*_dedup_stats.txt`: Statistics written by `samtools markdup`.
 
 </details>
 
