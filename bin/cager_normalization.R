@@ -52,6 +52,19 @@ cager_normalization <- function(
         }
         message("; alpha used for power-law normalization: ", slope_to_calc)
     } else if (method == "simpleTpm" | method == "none") {
+        # No power law is fitted for these methods, so the reverse-cumulative plot
+        # of the raw tag counts is drawn without a fitting range and without a
+        # reference distribution (fitInRange = NULL). The report reads this plot
+        # for every method.
+        revcum_plots <- CAGEr::plotReverseCumulatives(
+            object = ce,
+            values = "raw",
+            fitInRange = NULL)
+
+        save_plot(
+            "reverse_cumulative_plot.pdf",
+            revcum_plots)
+
         # these parameters ignored for these methods
         slope_to_calc = 0
         t_norm = 0
@@ -78,6 +91,18 @@ cager_normalization <- function(
             object = ce,
             values = "normalized",
             fitInRange = c(rangeMin, rangeMax))
+
+        save_plot(
+            "reverse_cumulative_normalized_plot.pdf",
+            revcum_norm_plots)
+    } else if (method == "simpleTpm") {
+        # The same plot on the tags-per-million values, again without a fit.
+        # With method "none" the normalised values are the raw tag counts, so the
+        # plot would repeat the one above and is not written.
+        revcum_norm_plots <- CAGEr::plotReverseCumulatives(
+            object = ce,
+            values = "normalized",
+            fitInRange = NULL)
 
         save_plot(
             "reverse_cumulative_normalized_plot.pdf",

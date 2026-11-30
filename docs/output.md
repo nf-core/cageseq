@@ -236,7 +236,7 @@ The samples are listed in the order in which they appear in the results; see [Sa
 The report follows the analysis from the raw tag counts to the enhancers. Each section explains what is shown, prints the values of the parameters that the step used, and shows the plots listed under [Plots](#plots):
 
 1. **Raw reads**: annotation of the raw tags by genomic region and the correlation of the samples by raw tag counts.
-2. **Normalization**: reverse cumulative distributions of the tag counts before and after normalisation, with the fitted power law, the correlation of the samples by normalised tag counts and a PCA of the samples.
+2. **Normalization**: reverse cumulative distributions of the tag counts before and after normalisation, the correlation of the samples by normalised tag counts and a PCA of the samples. The text and the distributions depend on `--norm_method`: with `powerLaw`, both distributions with the fitted power law and the parameters of the fit; with `simpleTpm`, both distributions without a fit; with `none`, the distribution of the raw tag counts only, and a note that all later steps use raw tag counts.
 3. **Tag clustering**: interquantile width of the tag clusters, their number per sample, their annotation by genomic region, the dinucleotide frequencies at the TSSs and the sequence logos around the dominant TSSs.
 4. **Consensus clustering**: number of consensus clusters with signal per sample and a PCA of the samples.
 5. **Enhancer calling**: number of enhancers per sample, their annotation by genomic region and a PCA of the samples.
@@ -273,8 +273,8 @@ The objects can be read with `readRDS()` in an R session that has [CAGEr](https:
 - `cager/plots/`
   - `tag_region_annotation_plot.pdf`: Proportion of raw tags in promoters, exons, introns and intergenic regions, per sample.
   - `CTSS_correlations_plot.pdf`: Pairwise correlation of the samples by raw tag counts per TSS.
-  - `reverse_cumulative_plot.pdf`: Reverse cumulative distribution of the raw tag counts, with the range and the result of the power-law fit.
-  - `reverse_cumulative_normalized_plot.pdf`: The same for the normalised tag counts.
+  - `reverse_cumulative_plot.pdf`: Reverse cumulative distribution of the raw tag counts. With `--norm_method powerLaw` it shows the range and the result of the power-law fit.
+  - `reverse_cumulative_normalized_plot.pdf`: The same for the normalised tag counts. Not written with `--norm_method none`, where it would repeat the plot of the raw tag counts.
   - `norm_CTSS_correlations_plot.pdf`: Pairwise correlation of the samples by normalised tag counts per TSS.
   - `CTSS_pca_plot.pdf`: PCA of the samples on the 500 most variable TSSs.
   - `interquantile_width_tagclusters_plot.pdf`: Distribution of the interquantile width of the tag clusters, per sample.
@@ -294,8 +294,6 @@ The objects can be read with `readRDS()` in an R session that has [CAGEr](https:
   - `*_error.txt`: Error message of a plot that could not be produced. Only written in that case.
 
 </details>
-
-The two reverse cumulative plots are only written with `--norm_method powerLaw`.
 
 ### Tables
 

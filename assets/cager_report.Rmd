@@ -47,6 +47,15 @@ order_samples <- function(x) {
     x <- as.character(x)
     if (sort_samples_on) natural_sort(x) else x
 }
+
+# Normalization method (norm_method): the Normalization section has one variant
+# of its text and plots per method. bin/cager_normalization.R writes the
+# reverse-cumulative plot of the raw tag counts for every method, with the
+# power-law fit only for powerLaw, and the plot of the normalized values for
+# powerLaw and simpleTpm (with none they are the raw tag counts).
+norm_is_power_law <- norm_method == "powerLaw"
+norm_is_simple_tpm <- norm_method == "simpleTpm"
+norm_is_none <- norm_method == "none"
 ```
 
 # Results of CAGEr analysis
@@ -92,6 +101,8 @@ eval(hm_plot$call)
 ```
 
 ## Normalization
+
+```{asis, echo=norm_is_power_law}
 Next, tag counts are normalized.
 
 ### Power-law distributions
@@ -105,8 +116,9 @@ CAGEr fits a power law to each sample within the fitting range and shows the res
 Both values can be set by the user. If the `alpha` parameter is provided, it is used for normalization instead of the fitted median (the plot still shows the fitted one). `T` is always taken from the `t_norm` parameter: the `T` suggested on the plot only positions the dashed reference line and is not used for normalization.
 
 The reverse-cumulative plot below is generated on raw (un-normalized) tag counts.
+```
 
-```{r eval=TRUE, include=TRUE, echo=FALSE}
+```{r eval=norm_is_power_law, include=norm_is_power_law, echo=FALSE}
 print(paste0("The current norm_range_min value is: ", norm_range_min))
 print(paste0("The current norm_range_max value is: ", norm_range_max))
 print(paste0("The current normalization method (norm_method) is: ", norm_method))
@@ -117,9 +129,49 @@ revc_plot <- readRDS("reverse_cumulative_plot.rds")
 revc_plot
 ```
 
+```{asis, echo=norm_is_power_law}
 The reverse-cumulative plot below is generated on the power-law-normalized tag counts.
+```
 
-```{r eval=TRUE, include=TRUE, echo=FALSE}
+```{r eval=norm_is_power_law, include=norm_is_power_law, echo=FALSE}
+revc_norm_plot <- readRDS("reverse_cumulative_normalized_plot.rds")
+revc_norm_plot
+```
+
+```{asis, echo=norm_is_simple_tpm}
+Next, tag counts are normalized.
+
+### Tags per million
+The tag counts of each sample are divided by the total number of tags of the sample and multiplied by one million (`norm_method` *simpleTpm*), which gives tags per million (TPM).
+No power-law distribution is fitted, so the `norm_range_min`, `norm_range_max`, `t_norm` and `alpha` parameters are not used.
+
+Number of CAGE tags versus number of TSSs supported by at least as many tags.
+The reverse-cumulative plot below is generated on raw (un-normalized) tag counts.
+```
+
+```{asis, echo=norm_is_none}
+Tag counts are not normalized (`norm_method` *none*).
+
+### Raw tag counts
+All later steps use the raw tag counts in place of normalized values: the plots and tables labelled as normalized or as TPM show raw tag counts, and the thresholds given in TPM (`ctss_thr` when `threshold_is_tpm` is *true*, `keepSingletonsAbove`, `consensus_thr`, `iqw_tpm_threshold`) are applied to raw tag counts.
+The `norm_range_min`, `norm_range_max`, `t_norm` and `alpha` parameters are not used.
+
+Number of CAGE tags versus number of TSSs supported by at least as many tags.
+The reverse-cumulative plot below is generated on the raw tag counts.
+```
+
+```{r eval=!norm_is_power_law, include=!norm_is_power_law, echo=FALSE}
+print(paste0("The current normalization method (norm_method) is: ", norm_method))
+
+revc_plot <- readRDS("reverse_cumulative_plot.rds")
+revc_plot
+```
+
+```{asis, echo=norm_is_simple_tpm}
+The reverse-cumulative plot below is generated on the TPM values.
+```
+
+```{r eval=norm_is_simple_tpm, include=norm_is_simple_tpm, echo=FALSE}
 revc_norm_plot <- readRDS("reverse_cumulative_normalized_plot.rds")
 revc_norm_plot
 ```

@@ -75,6 +75,11 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   does not fit stops the run with a message naming the row and the column. The schema now requires `fastq_2` in a
   paired-end row. A sheet without the `single_end` column used to stop with `Cannot invoke method toBoolean() on
   null object`.
+- `norm_method: simpleTpm` and `norm_method: none` run to the end of the report. The normalisation script wrote
+  the reverse cumulative plots for `powerLaw` only and the report read them for every method, so `CAGER_REPORT`
+  failed. The plot of the raw tag counts is now written for every method (without a power-law fit unless the
+  method is `powerLaw`), the plot of the normalised values for `powerLaw` and `simpleTpm`, and the Normalization
+  section of the report has a text for each method.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),
