@@ -67,6 +67,8 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   both `forgeseed` and `sourcedir`, never mixed. In `cageronly` they were not checked (the run stopped with an
   unrelated message, or forged a package it did not use). The `maponly` mode no longer requires a BSgenome option
   and warns if one is given. The misspelling `--sourcerdir` in the message is gone.
+- The directory given with `index` is checked at the start: it has to hold a STAR index, or a Bowtie 2 index with
+  `bowtie2`. The message says which kind was found. A STAR index given to Bowtie 2 failed in the alignment step.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),

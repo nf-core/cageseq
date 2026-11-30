@@ -154,6 +154,7 @@ def validateInputParameters() {
     def runs_mapping_half = params.fullpipeline || params.maponly
     if (runs_mapping_half) {
         validateReadSource()
+        validateIndexKind()
     }
     validateBsgenomeRoute()
 }
@@ -187,6 +188,37 @@ def validateReadSource() {
     if (!params.input && !params.infolder) {
         error("Neither --input nor --infolder is given. The fullpipeline and maponly modes map reads: " +
             "give either a sample sheet with --input or a folder of FASTQ files with --infolder.")
+    }
+}
+
+//
+// Kind of the prebuilt index given with --index: it has to belong to the aligner of this
+// run. A STAR index has its files directly in the directory (STAR reads --genomeDir, and
+// the pipeline reads chrNameLength.txt from it). A Bowtie 2 index is found by its
+// *.rev.1.bt2 or *.rev.1.bt2l file anywhere below the directory, as BOWTIE2_ALIGN does.
+//
+def validateIndexKind() {
+    if (!params.index) {
+        return
+    }
+    def index_dir = file(params.index, checkIfExists: true)
+    if (!index_dir.isDirectory()) {
+        error("--index (${params.index}) is not a directory. Give the directory that holds the STAR or Bowtie 2 index files.")
+    }
+    def is_star_index = ['Genome', 'SA', 'SAindex', 'genomeParameters.txt'].every { name -> index_dir.resolve(name).exists() }
+    def is_bowtie2_index = files("${params.index}/**.rev.1.{bt2,bt2l}").size() > 0
+    def found = is_star_index && is_bowtie2_index ? "both a STAR index and a Bowtie 2 index"
+        : is_star_index ? "a STAR index"
+        : is_bowtie2_index ? "a Bowtie 2 index"
+        : "neither a STAR index (Genome, SA, SAindex and genomeParameters.txt directly in the directory) " +
+          "nor a Bowtie 2 index (*.bt2 or *.bt2l files)"
+    if (params.bowtie2 && !is_bowtie2_index) {
+        error("The directory given with --index (${params.index}) contains ${found}, " +
+            "but this run aligns with Bowtie 2 (--bowtie2 is true) and needs a Bowtie 2 index.")
+    }
+    if (!params.bowtie2 && !is_star_index) {
+        error("The directory given with --index (${params.index}) contains ${found}, " +
+            "but this run aligns with STAR (the default; --bowtie2 is false) and needs a STAR index.")
     }
 }
 

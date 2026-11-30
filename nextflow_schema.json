@@ -248,7 +248,7 @@
                 "index": {
                     "type": "string",
                     "format": "directory-path",
-                    "description": "Directory with a prebuilt index of the aligner in use (STAR by default, Bowtie 2 with bowtie2)"
+                    "description": "Directory with a prebuilt index of the aligner in use (STAR by default, Bowtie 2 with bowtie2). The kind of index is checked at the start of the run."
                 },
                 "seq_platform": {
                     "type": "string",
