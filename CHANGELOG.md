@@ -106,6 +106,9 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - `READ_REMOVAL`, `WRITE_SAMPLE_LIST` and `RELATIVISATION` run in a container, `docker.io/sviatsidorov/cageseq-utils:1.0.0`
   (Python 3.13, bash, ps; `modules/local/read_removal/Dockerfile`). They had none and ran on the host under
   Singularity.
+- A `cageronly` or `maponly` run prints one warning at the start that lists the parameters of the other half that are
+  set to a value other than their default, and carries on. `cager_sample_file` in a `maponly` run is part of that
+  warning instead of an error; in a `fullpipeline` run it still stops the run.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),
