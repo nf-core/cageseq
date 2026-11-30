@@ -16,20 +16,11 @@ workflow MAPPED_INPUTS {
 }
 
 def create_sample_channel(LinkedHashMap row) {
-    // New format: bigWigs live in separate path1/path2 columns.
+    // bigWig layout: the two files of a sample in the columns path1 and path2.
     if (row.containsKey('path2')) {
         return [file(row.path1), file(row.path2)]
     }
-    // Single "path" column. Accept both the new plain form and the legacy
-    // "[str1 str2]" bracketed/space-separated form for backwards compatibility
-    // with pre-existing sample lists.
-    def files = row.path.replaceAll(/[\[\]]/, '').split(/[ ,]+/)
-    if (files.size() == 2){
-        return [file(files[0]), file(files[1])]
-    } else if (files.size() == 1){
-        return [file(files[0])]
-    } else {
-        throw new IllegalArgumentException(
-            "Only 1 (bam) or 2 (bigwig) files are supported")
-    }
+    // BAM layout: one file in the column path. The layout of the list is checked at the
+    // start of the run (validateCagerSampleList in utils_nfcore_cageseq_pipeline).
+    return [file(row.path)]
 }

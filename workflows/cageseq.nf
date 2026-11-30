@@ -7,6 +7,7 @@
 include { paramsSummaryMap          } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc      } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText    } from '../subworkflows/local/utils_nfcore_cageseq_pipeline'
+include { cagerSampleListFileType   } from '../subworkflows/local/utils_nfcore_cageseq_pipeline'
 include { softwareVersionsToYAML      } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 
 // input readers
@@ -61,6 +62,9 @@ workflow CAGESEQ {
         def list_file = file(params.cager_sample_file, checkIfExists: true)
         def list_header = list_file.readLines().find { line -> line.trim() }.split(',').collect { col -> col.trim() }
         def list_rows = list_file.splitCsv(header: true, sep: ',')
+        // The file type that CAGEr reads follows from the columns of the list:
+        // path (BAM) or path1 and path2 (bigWig)
+        cager_file_type = cagerSampleListFileType(list_header, params.cager_sample_file)
         def list_name_map = amendSampleNames(
             (list_rows.collect { row -> row.id?.trim() } + list_rows.collect { row -> row.new_name?.trim() }).findAll { n -> n },
             "CAGEr sample list '${params.cager_sample_file}' (columns 'id' and 'new_name')")
@@ -161,6 +165,10 @@ workflow CAGESEQ {
         }
 
 
+        // The file type that CAGEr reads follows from the aligner: STAR hands on a pair of
+        // bigWig files per sample, Bowtie 2 one BAM file
+        cager_file_type = params.bowtie2 ? 'bam' : 'bigwig'
+
         ch_sample_files = WRITE_SAMPLE_LIST(ch_for_cager)
         // bowtie2 emits a single BAM path per sample (4 columns); STAR emits a
         // pair of bigWigs, now written as two comma-separated columns (path1,
@@ -219,6 +227,7 @@ workflow CAGESEQ {
             ch_bsgenome_name,
             merged_sample_file,
             mapped_files_ch,
+            cager_file_type,
             ch_txdb_file,
             ch_versions
         )

@@ -158,6 +158,9 @@ def validateInputParameters() {
     }
     validateGtf()
     validateBsgenomeRoute()
+    if (params.cageronly && params.cager_sample_file) {
+        validateCagerSampleList()
+    }
 }
 
 //
@@ -262,6 +265,56 @@ def validateBsgenomeRoute() {
         def found = options_given ? "only ${options_given.join(', ')} is given" : "none of the three is given"
         error("CAGEr needs a BSgenome package: give either --bsgenome, or both --forgeseed and --sourcedir (${found}).")
     }
+}
+
+//
+// CAGEr sample list of a cageronly run (--cager_sample_file): the header has to have one of
+// the two layouts that cagerSampleListFileType() knows, and a 'path' field has to hold one
+// file. Earlier versions also read both bigWig files of a sample from one bracketed 'path'
+// field ("[a.str1.bw a.str2.bw]"); that form would now be taken for a BAM file.
+//
+def validateCagerSampleList() {
+    def list_file = file(params.cager_sample_file, checkIfExists: true)
+    def header = list_file.readLines().find { line -> line.trim() }.split(',').collect { col -> col.trim() }
+    def file_type = cagerSampleListFileType(header, params.cager_sample_file)
+    if (file_type == 'bam') {
+        def bracketed_rows = list_file.splitCsv(header: true, sep: ',')
+            .findAll { row -> row.path?.trim()?.startsWith('[') }
+            .collect { row -> row.id }
+        if (bracketed_rows) {
+            error("In the CAGEr sample list '${params.cager_sample_file}', the 'path' field of ${bracketed_rows.join(', ')} " +
+                "holds a bracketed pair of files. A 'path' column is read as one BAM file per sample: " +
+                "give the two bigWig files of a sample in the columns 'path1' and 'path2'.")
+        }
+    }
+}
+
+//
+// File type that the CAGEr half reads in a cageronly run, from the header of the CAGEr
+// sample list: 'bam' for the layout id,single_end,path,new_name (one BAM file per sample),
+// 'bigwig' for id,single_end,path1,path2,new_name (two bigWig files per sample, one per
+// strand). Stops with a message if a column is missing or the two layouts are mixed.
+// Used by validateCagerSampleList() at the start of the run and by the main workflow.
+//
+def cagerSampleListFileType(List header, String list_name) {
+    def expected = "The list needs the columns id,single_end,path,new_name for BAM files " +
+        "or id,single_end,path1,path2,new_name for bigWig files."
+    def missing = ['id', 'single_end', 'new_name'].findAll { col -> !(col in header) }
+    if (missing) {
+        error("The CAGEr sample list '${list_name}' has no column ${missing.join(', ')} " +
+            "(its header is: ${header.join(',')}). ${expected}")
+    }
+    def has_bam_column = 'path' in header
+    def has_bigwig_columns = 'path1' in header && 'path2' in header
+    if (has_bam_column && ('path1' in header || 'path2' in header)) {
+        error("The CAGEr sample list '${list_name}' mixes the BAM layout (column path) with the bigWig layout " +
+            "(columns path1 and path2); its header is: ${header.join(',')}. ${expected}")
+    }
+    if (!has_bam_column && !has_bigwig_columns) {
+        error("The CAGEr sample list '${list_name}' has neither a column path (BAM files) nor both columns " +
+            "path1 and path2 (bigWig files); its header is: ${header.join(',')}. ${expected}")
+    }
+    return has_bam_column ? 'bam' : 'bigwig'
 }
 
 

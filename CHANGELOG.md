@@ -95,6 +95,12 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - `.nf-core.yml` and the README badge both give the nf-core template version as 3.3.2, the last template update
   merged into the pipeline (`4021821`) and the version most template files are identical to. They said 3.2.0 and
   3.5.1.
+- The `datatype` parameter is removed. The CAGEr half works out the file type itself: from the aligner in the
+  `fullpipeline` mode (bigWig after STAR, BAM after Bowtie 2), and from the columns of `cager_sample_file` in the
+  `cageronly` mode (`path`: BAM; `path1` and `path2`: bigWig). A sample list with neither layout, or with both,
+  stops the run at the start. `bowtie2` no longer changes the file type in the `cageronly` mode. A mismatch between
+  `datatype` and the list used to fail in `CAGER_READIN` with a message about single-end and paired-end reads.
+  The bracketed form with two bigWig files in one `path` field is no longer read.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),

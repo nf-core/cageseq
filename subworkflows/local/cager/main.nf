@@ -16,17 +16,14 @@ workflow CAGER {
         ch_bsgenome_name
         ch_sample_file
         ch_collected
+        file_type       // 'bam' or 'bigwig': what the sample list holds, decided by the main workflow
         ch_txdb
         ch_versions
 
     main:
 
         // CAGEr analysis steps
-        if (params.bowtie2) {
-            ch_data_type = channel.of("bam")
-        } else {
-            ch_data_type = channel.of(params.datatype)
-        }
+        ch_data_type = channel.value(file_type)
 
         sample_table = ch_sample_file
             .splitCsv( header:true , sep:',')

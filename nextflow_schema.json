@@ -294,13 +294,7 @@
                 },
                 "cager_sample_file": {
                     "type": "string",
-                    "description": "The input CSV samplesheet including the name of the samples, their pairedness status, and the location of bigwig or bam files. Required when cageronly is true, and only allowed in that mode: in the fullpipeline and maponly modes the pipeline generates this sample list itself, and providing it is an error."
-                },
-                "datatype": {
-                    "type": "string",
-                    "enum": ["bigwig", "bam"],
-                    "description": "Format of the mapped files read by CAGEr: 'bigwig' (two files per sample, as written after STAR) or 'bam'. Has to match the files of the sample list. Set to 'bam' automatically when bowtie2 is true.",
-                    "default": "bigwig"
+                    "description": "The input CSV sample list with the names of the samples, their pairedness and the location of their mapped files: the columns id,single_end,path,new_name for BAM files, or id,single_end,path1,path2,new_name for bigWig files. The columns decide which file type CAGEr reads. Required when cageronly is true, and only allowed in that mode: in the fullpipeline and maponly modes the pipeline generates this sample list itself, and providing it is an error."
                 },
                 "forgeseed": {
                     "type": "string",
