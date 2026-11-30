@@ -294,7 +294,7 @@
                 },
                 "cager_sample_file": {
                     "type": "string",
-                    "description": "The input CSV sample list with the names of the samples, their pairedness and the location of their mapped files: the columns id,single_end,path,new_name for BAM files, or id,single_end,path1,path2,new_name for bigWig files. The columns decide which file type CAGEr reads. Required when cageronly is true, and only allowed in that mode: in the fullpipeline and maponly modes the pipeline generates this sample list itself, and providing it is an error."
+                    "description": "The input CSV sample list with the names of the samples, their pairedness and the location of their mapped files: the columns id,single_end,path,new_name for BAM files, or id,single_end,path1,path2,new_name for bigWig files. The columns decide which file type CAGEr reads. Required when cageronly is true. The fullpipeline mode generates this sample list itself and stops if one is given; the maponly mode ignores it with a warning."
                 },
                 "forgeseed": {
                     "type": "string",

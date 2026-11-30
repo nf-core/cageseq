@@ -40,13 +40,13 @@ workflow CAGESEQ {
     // validateGtf() in subworkflows/local/utils_nfcore_cageseq_pipeline has checked that.
     ch_gtf = params.gtf ? channel.fromPath(params.gtf, checkIfExists: true) : channel.empty()
 
-    // --cager_sample_file only makes sense when the pipeline does not map the reads
-    // itself: in the fullpipeline and maponly modes the CAGEr sample list is generated
-    // from the mapping results, so a user-provided one would be silently ignored.
-    if ((params.maponly || params.fullpipeline) && params.cager_sample_file) {
-        exit 1, "The --cager_sample_file option is only valid in the cageronly mode " +
-            "(--cageronly). In the fullpipeline and maponly modes " +
-            "the pipeline generates the CAGEr sample list itself from the mapping results " +
+    // --cager_sample_file belongs to the cageronly mode. The full pipeline writes the CAGEr
+    // sample list itself from the mapping results and would silently ignore a list given by
+    // the user, so that is an error. (In the maponly mode the parameter is one of those the
+    // mode does not use: warnIgnoredParameters() lists it in a warning and the run goes on.)
+    if (params.fullpipeline && params.cager_sample_file) {
+        exit 1, "The --cager_sample_file option is only valid in the cageronly mode (--cageronly). " +
+            "In the fullpipeline mode the pipeline generates the CAGEr sample list itself from the mapping results " +
             "(<outdir>/cager_sample_list/cager_sample_list.csv). Please remove " +
             "--cager_sample_file (currently '${params.cager_sample_file}') or switch to the cageronly mode."
     }

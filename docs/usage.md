@@ -41,12 +41,12 @@ The parameters each mode needs:
 | `--gtf`                                           | required           | required with STAR          | required    |
 | `--input` or `--infolder`                         | exactly one        | exactly one                 | not used    |
 | `--fasta` and/or `--index`                        | required           | required                    | not used    |
-| `--bsgenome`, or `--forgeseed` with `--sourcedir` | required           | not used (warning if given) | required    |
-| `--cager_sample_file`                             | not allowed        | not allowed                 | required    |
-| Read preprocessing and alignment options          | used               | used                        | ignored     |
-| CAGEr options                                     | used               | ignored                     | used        |
+| `--bsgenome`, or `--forgeseed` with `--sourcedir` | required           | ignored (warning)           | required    |
+| `--cager_sample_file`                             | not allowed        | ignored (warning)           | required    |
+| Read preprocessing and alignment options          | used               | used                        | ignored (warning) |
+| CAGEr options                                     | used               | ignored (warning)           | used        |
 
-Options that a mode does not use are ignored without a warning, with two exceptions: `--cager_sample_file` stops a `fullpipeline` or `maponly` run at the start, and a BSgenome option in a `maponly` run gives a warning.
+A `cageronly` or `maponly` run ignores the parameters of the half it does not run. If any of them is set to a value other than its default, the run prints one warning at the start that lists them, for example `The maponly mode does not use these parameters, which are set and are ignored in this run: --bsgenome, --ctss_thr.`, and carries on. In `cageronly` these are the parameters of the mapping half (`--input`, `--infolder`, `--sample_name_fields`, `--genome_name`, `--fasta`, `--index`, `--save_merged_fastq`, `--seq_platform`, `--seq_center`, `--unique_only`, `--remove_non_g`, `--params_trimgalore`, `--nogtrim`, `--bowtie2`, `--dedup`, `--dist`); in `maponly` they are `--cager_sample_file`, `--markdown_path`, the three BSgenome options and all [CAGEr options](#cager-options) except `--sort_samples`. `--cager_sample_file` in a `fullpipeline` run is an error and stops the run at the start, because the full pipeline writes that list itself.
 
 ## Samplesheet input
 
@@ -222,7 +222,7 @@ CAGEr needs the reference genome as a [BSgenome](https://bioconductor.org/packag
 
 The chromosome names of the BSgenome package have to be the same as in the FASTA and GTF files.
 
-In the `fullpipeline` and `cageronly` modes the pipeline checks at the start that either `--bsgenome` or both `--forgeseed` and `--sourcedir` are given, and that the two routes are not mixed; otherwise the run stops before any task. The `maponly` mode does not use a BSgenome package: none of the three options is needed there, and if one is given the pipeline prints a warning that it is ignored.
+In the `fullpipeline` and `cageronly` modes the pipeline checks at the start that either `--bsgenome` or both `--forgeseed` and `--sourcedir` are given, and that the two routes are not mixed; otherwise the run stops before any task. The `maponly` mode does not use a BSgenome package: none of the three options is needed there, and one that is given is listed in the warning about [ignored parameters](#run-modes).
 
 ## Read preprocessing options
 

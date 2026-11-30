@@ -150,6 +150,7 @@ workflow PIPELINE_COMPLETION {
 //
 def validateInputParameters() {
     validateRunMode()
+    warnIgnoredParameters()
     // after validateRunMode exactly one of the three mode flags is true
     def runs_mapping_half = params.fullpipeline || params.maponly
     if (runs_mapping_half) {
@@ -177,6 +178,44 @@ def validateRunMode() {
             "All three are false by default. Choose the mode with --fullpipeline (from reads to the CAGEr report), " +
             "--maponly (the mapping half only) or --cageronly (the CAGEr half only) on the command line, " +
             "or with 'fullpipeline: true', 'maponly: true' or 'cageronly: true' in a params file.")
+    }
+}
+
+//
+// Parameters that the run mode does not use. The cageronly mode runs only the CAGEr half and
+// reads none of the parameters of the mapping half; the maponly mode runs only the mapping
+// half and reads none of the parameters of the CAGEr half. If the user set any of them to a
+// value other than its default, one warning lists them and the run carries on. Parameters that
+// act in every mode (gtf, sort_samples, the nf-core template's parameters) are in neither list.
+//
+def warnIgnoredParameters() {
+    def mapping_half_parameters = [
+        'input', 'infolder', 'sample_name_fields', 'genome_name', 'fasta', 'index', 'save_merged_fastq',
+        'seq_platform', 'seq_center', 'unique_only', 'remove_non_g', 'params_trimgalore', 'nogtrim',
+        'bowtie2', 'dedup', 'dist',
+    ]
+    def cager_half_parameters = [
+        'cager_sample_file', 'markdown_path', 'bsgenome', 'forgeseed', 'sourcedir',
+        'corrplot_tagCountThreshold', 'norm_range_min', 'norm_range_max', 'norm_method', 'alpha', 't_norm',
+        'sample_num_thr', 'ctss_thr', 'threshold_is_tpm', 'distclu_maxDist', 'keepSingletonsAbove',
+        'iq_low', 'iq_high', 'iqw_tpm_threshold', 'tssregion_up', 'tssregion_down', 'tsslogo_upstream',
+        'consensus_thr', 'consensus_dist', 'cons_full_span', 'cfBalanceThreshold', 'unexpressed', 'minSamples',
+    ]
+    def mode = params.cageronly ? 'cageronly' : params.maponly ? 'maponly' : 'fullpipeline'
+    def not_used = mode == 'cageronly' ? mapping_half_parameters : mode == 'maponly' ? cager_half_parameters : []
+    if (!not_used) {
+        return
+    }
+    // The parameters whose value differs from the default: nf-schema works them out from the
+    // schema for the run summary, grouped by schema section.
+    def set_by_user = paramsSummaryMap(workflow, parameters_schema: "nextflow_schema.json")
+        .values()
+        .collectMany { group -> group.keySet() }
+    def set_and_not_used = not_used.findAll { name -> name in set_by_user }.collect { name -> "--${name}" }
+    if (set_and_not_used) {
+        log.warn "The ${mode} mode does not use " +
+            (set_and_not_used.size() == 1 ? "the parameter ${set_and_not_used[0]}, which is set and is ignored in this run."
+                : "these parameters, which are set and are ignored in this run: ${set_and_not_used.join(', ')}.")
     }
 }
 
@@ -243,19 +282,15 @@ def validateGtf() {
 // BSgenome package for CAGEr: either --bsgenome (a Bioconductor package name or a package
 // file), or --forgeseed together with --sourcedir (the pipeline forges the package), never
 // a mix. Checked in the fullpipeline and cageronly modes. The maponly mode reads none of
-// the three options, so there they only produce a warning.
+// the three options; warnIgnoredParameters() lists them there if they are set.
 //
 def validateBsgenomeRoute() {
+    if (params.maponly) {
+        return
+    }
     def options_given = [bsgenome: params.bsgenome, forgeseed: params.forgeseed, sourcedir: params.sourcedir]
         .findAll { _name, value -> value }
         .collect { name, _value -> "--${name}" }
-    if (params.maponly) {
-        if (options_given) {
-            log.warn "The maponly mode does not use a BSgenome package, so ${options_given.join(', ')} " +
-                "${options_given.size() == 1 ? 'is' : 'are'} ignored in this run."
-        }
-        return
-    }
     def forging_given = params.forgeseed || params.sourcedir
     if (params.bsgenome && forging_given) {
         error("${options_given.join(', ')} are given, but --bsgenome and the two forging options --forgeseed and --sourcedir " +
