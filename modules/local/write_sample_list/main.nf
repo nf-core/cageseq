@@ -4,6 +4,11 @@
 
 process WRITE_SAMPLE_LIST {
 
+    // Python 3, bash and ps only; built from modules/local/read_removal/Dockerfile and shared by
+    // READ_REMOVAL, RELATIVISATION and WRITE_SAMPLE_LIST. The registry is written out because
+    // nextflow.config sets quay.io as the default registry.
+    container "docker.io/sviatsidorov/cageseq-utils:1.0.0"
+
     input:
     tuple val(meta), path(bw_or_bam)
 

@@ -103,6 +103,9 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   The bracketed form with two bigWig files in one `path` field is no longer read.
 - `markdown_path` has no default value; without it the report is rendered from the bundled template,
   `assets/cager_report.Rmd`, as before. The run summary no longer lists the parameter as changed in every run.
+- `READ_REMOVAL`, `WRITE_SAMPLE_LIST` and `RELATIVISATION` run in a container, `docker.io/sviatsidorov/cageseq-utils:1.0.0`
+  (Python 3.13, bash, ps; `modules/local/read_removal/Dockerfile`). They had none and ran on the host under
+  Singularity.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),

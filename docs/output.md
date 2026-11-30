@@ -82,7 +82,7 @@ The FastQC reports in this directory are for the raw reads. The reports for the 
 
 ### Removal of reads without a 5' G
 
-With `--remove_non_g true`, reads whose read 1 does not start with a G are removed before trimming (for paired-end data, the whole pair). The filtered reads are passed on to Trim Galore! and are not saved in the results directory.
+With `--remove_non_g true`, reads whose read 1 does not start with a G are removed before trimming (for paired-end data, the whole pair). The filtered reads are passed on to Trim Galore! and are not saved in the results directory. The step runs a Python script of the pipeline in the container `sviatsidorov/cageseq-utils`, which also serves the two steps that write the CAGEr sample list.
 
 ### Trim Galore!
 
