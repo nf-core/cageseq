@@ -106,6 +106,9 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - `READ_REMOVAL`, `WRITE_SAMPLE_LIST` and `RELATIVISATION` run in a container, `docker.io/sviatsidorov/cageseq-utils:1.0.0`
   (Python 3.13, bash, ps; `modules/local/read_removal/Dockerfile`). They had none and ran on the host under
   Singularity.
+- `-profile test` runs the full pipeline to the end on the cageseq test data in nf-core/test-datasets
+  (`conf/test.config` pointed at viralrecon sample sheets and set no reference). `conf/test_full.config` and the
+  `test_full` profile are removed: there is no full-size test dataset.
 - A `cageronly` or `maponly` run prints one warning at the start that lists the parameters of the other half that are
   set to a value other than their default, and carries on. `cager_sample_file` in a `maponly` run is part of that
   warning instead of an error; in a `fullpipeline` run it still stops the run.

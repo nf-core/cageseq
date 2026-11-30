@@ -461,7 +461,7 @@ They are loaded in sequence, so later profiles can overwrite earlier profiles.
 If `-profile` is not specified, the pipeline will run locally and expect all software to be installed and available on the `PATH`. This is _not_ recommended, since it can lead to different results on different machines dependent on the computer environment.
 
 - `test`
-  - A profile intended for automated testing. In this version it does not set the reference files that the pipeline requires, and a run with `-profile test` alone stops at the start with `Missing required parameter(s): gtf`. To try the pipeline on the test data, use the [example params file](examples/params.yaml) instead. The same holds for `test_full`.
+  - A profile with a complete configuration for automated testing. It runs the full pipeline on a small test dataset from nf-core/test-datasets (two single-end samples, chromosome III of yeast) and needs no other parameter than `--outdir`: `nextflow run nf-core/cageseq -profile test,docker --outdir <OUTDIR>`. The run takes a few minutes and needs internet access.
 - `docker`
   - A generic configuration profile to be used with [Docker](https://docker.com/)
 - `singularity`
