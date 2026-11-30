@@ -261,7 +261,7 @@ process {
 
 ### Duplicate removal
 
-`--dedup true` removes duplicate reads with `samtools markdup -r` after the alignment. It is available with Bowtie 2 only: `--dedup true` without `--bowtie2 true` stops the run at the start. `--dist <integer>` sets the optical duplicate distance (`samtools markdup -d`) and requires `--dedup true`. `--dist 0` is treated as not set.
+`--dedup true` removes duplicate reads with `samtools markdup -r` after the alignment. It is available with Bowtie 2 only: `--dedup true` without `--bowtie2 true` stops the run at the start. `--dist <integer>` sets the optical duplicate distance (`samtools markdup -d`) and requires `--dedup true`. It has to be 1 or greater.
 
 CAGE reads that start at the same position are expected for a strongly used TSS, so removing duplicates is generally not recommended for CAGE data.
 
@@ -277,23 +277,21 @@ All options of the CAGEr half have defaults. The CAGEr report prints the value o
 | `--norm_range_min` | `5`        | Lower end of the range of tag counts in which the power-law distribution is fitted.                                                                                                                                                                                                                                                                                 |
 | `--norm_range_max` | `10000`    | Upper end of that range.                                                                                                                                                                                                                                                                                                                                            |
 | `--t_norm`         | `1000000`  | Total number of tags of the reference power-law distribution. One million gives normalised values in tags per million (TPM).                                                                                                                                                                                                                                        |
-| `--alpha`          | not set    | Slope of the reference power-law distribution, taken with the opposite sign. If not set, the median of the per-sample fitted values is used. A value below 1.05 is replaced by 1.05. In this version a value is rejected by the parameter validation; see the note below.                                                                                           |
+| `--alpha`          | not set    | Slope of the reference power-law distribution, taken with the opposite sign (a number, for example `--alpha 1.2`). If not set, the median of the per-sample fitted values is used. A value below 1.05 is replaced by 1.05.                                                                                                                                          |
 
-:::note
-`--alpha` is declared as text in the parameter schema, and the validation rejects any number given for it (`Value is [number] but should be [string]`), whether on the command line or in a params file. A value can only be passed with the validation switched off (`validate_params: false`), which switches off the validation of all other parameters too.
-:::
+The schema checks these values at the start of the run: a `--norm_method` other than the three above, or a value outside the stated range of another option, stops the run before any task.
 
 ### Tag clustering
 
 | Parameter               | Default | Description                                                                                                                                                     |
 | ----------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--ctss_thr`            | `1`     | Threshold for the low-expression filter before clustering. A TSS is kept if its value is strictly greater than `ctss_thr` in at least `sample_num_thr` samples. |
-| `--sample_num_thr`      | `1`     | Number of samples in which `ctss_thr` has to be exceeded. If it is larger than the number of samples, all samples are required.                                 |
+| `--sample_num_thr`      | `1`     | Number of samples in which `ctss_thr` has to be exceeded, 1 or greater. If it is larger than the number of samples, all samples are required.                   |
 | `--threshold_is_tpm`    | `true`  | Whether `ctss_thr` is in normalised TPM (`true`) or in raw tag counts (`false`).                                                                                |
 | `--distclu_maxDist`     | `20`    | Maximum distance in bp between two TSSs of the same tag cluster (`CAGEr::distclu`).                                                                             |
 | `--keepSingletonsAbove` | `5`     | TPM at or above which a tag cluster that consists of a single TSS is kept.                                                                                      |
-| `--iq_low`              | `0.1`   | Lower quantile of the interquantile range of a tag cluster.                                                                                                     |
-| `--iq_high`             | `0.9`   | Upper quantile of the interquantile range of a tag cluster.                                                                                                     |
+| `--iq_low`              | `0.1`   | Lower quantile of the interquantile range of a tag cluster, between 0 and 1.                                                                                    |
+| `--iq_high`             | `0.9`   | Upper quantile of the interquantile range of a tag cluster, between 0 and 1.                                                                                    |
 
 ### Consensus clusters
 
@@ -305,24 +303,24 @@ All options of the CAGEr half have defaults. The CAGEr report prints the value o
 
 ### Annotation and plots
 
-| Parameter                      | Default | Description                                                                                                                                                     |
-| ------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--corrplot_tagCountThreshold` | `1`     | A TSS enters the correlation between two samples if its value reaches this threshold in at least one of the two. Used for raw and for normalised values.        |
-| `--iqw_tpm_threshold`          | `3`     | Minimum TPM of the tag clusters shown in the interquantile width plot.                                                                                          |
-| `--tssregion_up`               | `-3000` | Upstream end of the promoter region around annotated TSSs for the ChIPseeker annotation of tag clusters and enhancers. Has to be negative; this is not checked. |
-| `--tssregion_down`             | `3000`  | Downstream end of that region. Has to be positive; this is not checked.                                                                                         |
-| `--tsslogo_upstream`           | `35`    | Number of bases upstream of the dominant TSS in the TSS sequence logos.                                                                                         |
-| `--sort_samples`               | `false` | See [Sample order](#sample-order).                                                                                                                              |
+| Parameter                      | Default | Description                                                                                                                                              |
+| ------------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--corrplot_tagCountThreshold` | `1`     | A TSS enters the correlation between two samples if its value reaches this threshold in at least one of the two. Used for raw and for normalised values. |
+| `--iqw_tpm_threshold`          | `3`     | Minimum TPM of the tag clusters shown in the interquantile width plot.                                                                                   |
+| `--tssregion_up`               | `-3000` | Upstream end of the promoter region around annotated TSSs for the ChIPseeker annotation of tag clusters and enhancers. Zero or negative.                 |
+| `--tssregion_down`             | `3000`  | Downstream end of that region. Zero or positive.                                                                                                         |
+| `--tsslogo_upstream`           | `35`    | Number of bases upstream of the dominant TSS in the TSS sequence logos.                                                                                  |
+| `--sort_samples`               | `false` | See [Sample order](#sample-order).                                                                                                                       |
 
 ### Enhancers
 
 Enhancers are called with [CAGEfightR](https://bioconductor.org/packages/CAGEfightR/) as sites of balanced bidirectional transcription that do not overlap a consensus cluster.
 
-| Parameter              | Default | Description                                                                           |
-| ---------------------- | ------- | ------------------------------------------------------------------------------------- |
-| `--cfBalanceThreshold` | `0.95`  | A site is bidirectional if its balance score is strictly greater than this value.     |
-| `--unexpressed`        | `0`     | A TSS counts as expressed in a sample if its TPM is strictly greater than this value. |
-| `--minSamples`         | `1`     | Minimum number of samples in which an enhancer has expressed TSSs on both strands.    |
+| Parameter              | Default | Description                                                                                                   |
+| ---------------------- | ------- | ------------------------------------------------------------------------------------------------------------- |
+| `--cfBalanceThreshold` | `0.95`  | A site is bidirectional if its balance score is strictly greater than this value, which lies between 0 and 1. |
+| `--unexpressed`        | `0`     | A TSS counts as expressed in a sample if its TPM is strictly greater than this value.                         |
+| `--minSamples`         | `1`     | Minimum number of samples in which an enhancer has expressed TSSs on both strands.                            |
 
 ### Report
 
