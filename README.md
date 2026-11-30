@@ -18,7 +18,7 @@
 
 The pipeline has two halves that can be run together or separately:
 
-- `fullpipeline` (default): from FASTQ files to the CAGEr report.
+- `fullpipeline`: from FASTQ files to the CAGEr report.
 - `maponly`: the mapping half, from FASTQ files to strand-specific bigWig files (STAR) or BAM files (Bowtie 2).
 - `cageronly`: the CAGEr half, from the bigWig or BAM files of an earlier run to the CAGEr report.
 
@@ -73,6 +73,7 @@ Each row represents a fastq file (single-end) or a pair of fastq files (paired e
 Then put the parameters of the run in a params file:
 
 ```yaml title="params.yaml"
+fullpipeline: true
 input: "samplesheet.csv"
 outdir: "results"
 fasta: "genome.fa"
@@ -88,7 +89,7 @@ nextflow run nf-core/cageseq \
    -params-file params.yaml
 ```
 
-The BSgenome package can be given by its Bioconductor name, as a package file, or be forged by the pipeline from the genome sequence. To run only the mapping half or only the CAGEr half, set `fullpipeline: false` together with `maponly: true` or `cageronly: true` in the params file. An [example params file](docs/examples/params.yaml) runs the full pipeline on the test data.
+The BSgenome package can be given by its Bioconductor name, as a package file, or be forged by the pipeline from the genome sequence. The run mode has to be chosen: exactly one of `fullpipeline`, `maponly` and `cageronly` is set to `true`. To run only the mapping half or only the CAGEr half, set `maponly: true` or `cageronly: true` instead of `fullpipeline: true`. An [example params file](docs/examples/params.yaml) runs the full pipeline on the test data.
 
 > [!WARNING]
 > Please provide pipeline parameters via the Nextflow `-params-file` option or the CLI. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/usage/getting_started/configuration#custom-configuration-files).

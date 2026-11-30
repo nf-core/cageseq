@@ -46,7 +46,7 @@ workflow CAGESEQ {
     // from the mapping results, so a user-provided one would be silently ignored.
     if ((params.maponly || params.fullpipeline) && params.cager_sample_file) {
         exit 1, "The --cager_sample_file option is only valid in the cageronly mode " +
-            "(--cageronly true --fullpipeline false). In the fullpipeline and maponly modes " +
+            "(--cageronly). In the fullpipeline and maponly modes " +
             "the pipeline generates the CAGEr sample list itself from the mapping results " +
             "(<outdir>/cager_sample_list/cager_sample_list.csv). Please remove " +
             "--cager_sample_file (currently '${params.cager_sample_file}') or switch to the cageronly mode."

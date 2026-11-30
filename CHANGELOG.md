@@ -57,6 +57,10 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - `seq_center` is the name of the sequencing centre (a string, empty by default) instead of a boolean. It is
   written to the `CN` field of the read group in the STAR BAM files; an empty value writes no `CN` field.
   `seq_center: false` in an existing params file is now rejected by the parameter validation: remove the line.
+- The run mode has to be chosen: `fullpipeline`, `maponly` and `cageronly` are all `false` by default (`fullpipeline`
+  was `true`), and the run stops at the start, before any task, unless exactly one of them is true. The message
+  names the flags that are set. Before, `maponly: true` alone ran the full pipeline, `maponly` with `cageronly`
+  ran both halves, and all three `false` finished without running CAGEr. A full run now needs `--fullpipeline`.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),

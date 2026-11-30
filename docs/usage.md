@@ -8,34 +8,31 @@
 
 nf-core/cageseq has two halves. The **mapping half** takes CAGE reads in FASTQ format, trims them, aligns them to the reference genome and writes one pair of strand-specific bigWig files (STAR) or one BAM file (Bowtie 2) per sample, together with a sample list that describes these files. The **CAGEr half** reads the bigWig or BAM files into [CAGEr](https://bioconductor.org/packages/CAGEr/), normalises the tag counts, calls tag clusters, consensus clusters and enhancers, and renders an HTML report.
 
-The [run mode](#run-modes) decides which half runs: both (`fullpipeline`, the default), the mapping half only (`maponly`) or the CAGEr half only (`cageronly`).
+The [run mode](#run-modes) decides which half runs: both (`fullpipeline`), the mapping half only (`maponly`) or the CAGEr half only (`cageronly`). Every run has to name its mode.
 
 ## Pipeline parameters
 
 Please provide pipeline parameters via the Nextflow `-params-file` option or the CLI. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration except for parameters; see [docs](https://nf-co.re/usage/configuration#custom-configuration-files). In this pipeline, the default output directory is derived from the run mode before a `-c` file is read, so a run mode set with `-c` gives an output directory named after the wrong mode.
 
-The pipeline requires Nextflow 26.04.0 or later. Switches can be set in a params file (`maponly: true`) or on the command line, where `--maponly` and `--maponly true` switch an option on and `--fullpipeline false` switches it off.
+The pipeline requires Nextflow 26.04.0 or later. Switches can be set in a params file (`maponly: true`) or on the command line, where `--maponly` and `--maponly true` switch an option on and `--unique_only false` switches one off.
 
 ## Run modes
 
-The run mode is set with three boolean parameters. `fullpipeline` is `true` by default and takes precedence over the other two, so it has to be set to `false` to select another mode.
+The run mode is set with three boolean parameters, `fullpipeline`, `maponly` and `cageronly`. All three are `false` by default, and exactly one of them has to be set to `true`.
 
-| Mode           | Parameters                               | What runs                   | Reads from                | Default `--outdir`  |
-| -------------- | ---------------------------------------- | --------------------------- | ------------------------- | ------------------- |
-| `fullpipeline` | none (default)                           | mapping half and CAGEr half | `--input` or `--infolder` | `results_full`      |
-| `maponly`      | `fullpipeline: false`, `maponly: true`   | mapping half                | `--input` or `--infolder` | `results_maponly`   |
-| `cageronly`    | `fullpipeline: false`, `cageronly: true` | CAGEr half                  | `--cager_sample_file`     | `results_cageronly` |
+| Mode           | Parameter            | What runs                   | Reads from                | Default `--outdir`  |
+| -------------- | -------------------- | --------------------------- | ------------------------- | ------------------- |
+| `fullpipeline` | `fullpipeline: true` | mapping half and CAGEr half | `--input` or `--infolder` | `results_full`      |
+| `maponly`      | `maponly: true`      | mapping half                | `--input` or `--infolder` | `results_maponly`   |
+| `cageronly`    | `cageronly: true`    | CAGEr half                  | `--cager_sample_file`     | `results_cageronly` |
 
 ```yaml title="params.yaml"
-fullpipeline: false
 maponly: true
 ```
 
-Combinations other than the three in the table are not rejected:
+On the command line the same mode is chosen with `--maponly`.
 
-- `maponly: true` or `cageronly: true` without `fullpipeline: false` runs the full pipeline. With `cageronly: true` and `--cager_sample_file` the run stops at the start with a message that asks for `fullpipeline: false`.
-- `maponly: true` together with `cageronly: true` (and `fullpipeline: false`) runs both halves, like the full pipeline, and writes to `results_maponly` by default.
-- With all three set to `false` the pipeline reads the CAGEr sample list, runs MultiQC and finishes without running CAGEr.
+If none of the three is true, or more than one, the run stops at the start, before any task, with a message that names the flags that are set, for example `Exactly one of the run mode flags --fullpipeline, --maponly and --cageronly has to be true, but --fullpipeline and --maponly are true.`
 
 The parameters each mode needs:
 
@@ -324,6 +321,7 @@ The typical command for running the full pipeline is as follows:
 
 ```bash
 nextflow run nf-core/cageseq \
+    --fullpipeline \
     --input ./samplesheet.csv \
     --outdir ./results \
     --fasta ./genome.fa \
@@ -362,6 +360,7 @@ nextflow run nf-core/cageseq -profile docker -params-file params.yaml
 with `params.yaml` containing:
 
 ```yaml title="params.yaml"
+fullpipeline: true
 input: "./samplesheet.csv"
 outdir: "./results/"
 fasta: "./genome.fa"
@@ -372,7 +371,6 @@ bsgenome: "BSgenome.Hsapiens.UCSC.hg38"
 A `maponly` run, here with Bowtie 2:
 
 ```yaml title="params.yaml"
-fullpipeline: false
 maponly: true
 input: "./samplesheet.csv"
 fasta: "./genome.fa"
@@ -384,7 +382,6 @@ bsgenome: "BSgenome.Hsapiens.UCSC.hg38"
 A `cageronly` run on the sample list written by a `maponly` run with STAR:
 
 ```yaml title="params.yaml"
-fullpipeline: false
 cageronly: true
 cager_sample_file: "./results_maponly/cager_sample_list/cager_sample_list.csv"
 gtf: "./genes.gtf"
@@ -394,6 +391,7 @@ bsgenome: "BSgenome.Hsapiens.UCSC.hg38"
 CAGEscan libraries, which need 9 nt removed from the 5' end of read 1 and 6 nt from the 5' end of read 2 and no separate G trimming ([Bertin et al., 2017](https://doi.org/10.1038/sdata.2017.147)):
 
 ```yaml title="params.yaml"
+fullpipeline: true
 input: "./samplesheet.csv"
 index: "./star_index/"
 gtf: "./genes.gtf"

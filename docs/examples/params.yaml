@@ -5,8 +5,7 @@
 #
 # Every parameter not listed here keeps its default; see docs/usage.md.
 
-# Run mode: fullpipeline is the default. For the other two modes set
-# fullpipeline to false together with maponly or cageronly set to true.
+# Run mode: exactly one of fullpipeline, maponly and cageronly has to be true.
 fullpipeline: true
 
 # Input reads

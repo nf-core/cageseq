@@ -78,6 +78,11 @@ workflow PIPELINE_INITIALISATION {
         nextflow_cli_args
     )
 
+    //
+    // Check the parameter combinations that the schema cannot express
+    //
+    validateInputParameters()
+
     emit:
     versions    = ch_versions
 }
@@ -137,6 +142,32 @@ workflow PIPELINE_COMPLETION {
     FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
+
+//
+// Check the parameter combinations that the schema cannot express. Called at the end of
+// PIPELINE_INITIALISATION, so a wrong combination stops the run before any task starts,
+// with a message that names the parameters to change.
+//
+def validateInputParameters() {
+    validateRunMode()
+}
+
+//
+// Run mode: exactly one of fullpipeline, maponly and cageronly has to be true. All three
+// are false by default, so every run names its mode.
+//
+def validateRunMode() {
+    def flags_set = [fullpipeline: params.fullpipeline, maponly: params.maponly, cageronly: params.cageronly]
+        .findAll { _name, value -> value }
+        .collect { name, _value -> "--${name}" }
+    if (flags_set.size() != 1) {
+        def found = flags_set ? "${flags_set.join(' and ')} are true" : "none of them is true"
+        error("Exactly one of the run mode flags --fullpipeline, --maponly and --cageronly has to be true, but ${found}. " +
+            "All three are false by default. Choose the mode with --fullpipeline (from reads to the CAGEr report), " +
+            "--maponly (the mapping half only) or --cageronly (the CAGEr half only) on the command line, " +
+            "or with 'fullpipeline: true', 'maponly: true' or 'cageronly: true' in a params file.")
+    }
+}
 
 
 //

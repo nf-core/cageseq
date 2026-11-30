@@ -197,16 +197,15 @@
             "properties": {
                 "fullpipeline": {
                     "type": "boolean",
-                    "default": true,
-                    "description": "Run the whole pipeline. Takes precedence over maponly and cageronly, so set it to false to use either."
+                    "description": "Run mode: the whole pipeline, from reads to the CAGEr report. Exactly one of fullpipeline, maponly and cageronly has to be true."
                 },
                 "maponly": {
                     "type": "boolean",
-                    "description": "Run only the mapping part, up to bigWig or BAM files. Requires fullpipeline to be false."
+                    "description": "Run mode: only the mapping half, up to bigWig or BAM files. Exactly one of fullpipeline, maponly and cageronly has to be true."
                 },
                 "cageronly": {
                     "type": "boolean",
-                    "description": "Run only the CAGEr part, from bigWig or BAM files listed in cager_sample_file. Requires fullpipeline to be false."
+                    "description": "Run mode: only the CAGEr half, from the bigWig or BAM files listed in cager_sample_file. Exactly one of fullpipeline, maponly and cageronly has to be true."
                 },
                 "gtf": {
                     "type": "string",
