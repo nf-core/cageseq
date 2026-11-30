@@ -10,7 +10,8 @@ process READ_REMOVAL {
     tuple val(meta), path(input_fastq)
 
     output:
-    tuple val(meta), path("filtered_output.fastq*.gz")
+    tuple val(meta), path("filtered_output.fastq*.gz"), emit: reads
+    tuple val("${task.process}"), val('python'), eval("python3 --version | sed 's/Python //'"), emit: versions_python, topic: versions
 
     script:
     if (meta.single_end) {

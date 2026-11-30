@@ -73,10 +73,9 @@ output:
       type: file
       description: optional CRAM file index
       pattern: "*.{crai}"
-  - versions:
-      type: file
-      description: File containing software versions
-      pattern: "versions.yml"
+  - versions_samtools:
+      type: string
+      description: Process name, tool name (samtools) and samtools version, sent to the versions topic
 authors:
   - "@drpatelh"
   - "@joseespinosa"

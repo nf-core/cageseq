@@ -15,7 +15,9 @@ process CAGER_REPORT {
     path cageexp_object
 
     output:
-    path "*.html"
+    path "*.html", emit: html
+    tuple val("${task.process}"), val('R'), eval("R --version | sed -n '1s/R version \\([0-9.]*\\).*/\\1/p'"), emit: versions_r, topic: versions
+    tuple val("${task.process}"), val('R_rmarkdown'), eval('Rscript -e "cat(as.character(packageVersion(\'rmarkdown\')))"'), emit: versions_rmarkdown, topic: versions
 
     script:
     """

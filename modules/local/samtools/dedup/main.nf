@@ -8,7 +8,7 @@ process SAMTOOLS_DEDUP {
     output:
     tuple val(meta), path("*.bam"), emit: bam
     path "*_dedup_stats.txt"      , emit: txt
-    path "versions.yml"           , emit: versions
+    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), emit: versions_samtools, topic: versions
 
     script:
     def args = task.ext.args ?: ''
@@ -22,11 +22,6 @@ process SAMTOOLS_DEDUP {
         -@ $task.cpus \\
         $bam \\
         ${prefix}.bam
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        samtools_dedup: \$(samtools --version |& sed '1!d ; s/samtools //')
-    END_VERSIONS
     """
 
     stub:
@@ -34,10 +29,5 @@ process SAMTOOLS_DEDUP {
     """
     touch ${prefix}.bam
     touch ${prefix}_dedup_stats.txt
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        samtools_dedup: \$(samtools --version |& sed '1!d ; s/samtools //')
-    END_VERSIONS
     """
 }

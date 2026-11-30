@@ -114,6 +114,7 @@ workflow CAGESEQ {
             ch_for_cager = STAR.out.bigwig_ch_for_cager
             ch_aligned = STAR.out.ch_aligned
             ch_multiqc_files = STAR.out.ch_multiqc_files
+            ch_versions = ch_versions.mix(STAR.out.ch_versions)
         }
 
         // The samtools steps below (sort/index/dedup and stats/flagstat/idxstats)
@@ -245,10 +246,13 @@ workflow CAGESEQ {
             tool_versions.unique().sort()
             "${process}:\n${tool_versions.join('\n')}"
         }
-    ch_collated_versions = softwareVersionsToYAML(ch_versions.mix(topic_versions.versions_file))
+    // The collated versions are one of the input files of MultiQC, which shows them in its
+    // report. That file therefore cannot hold the version of MultiQC itself, which is known
+    // only once MULTIQC has run; the copy saved in pipeline_info (below, after MULTIQC) adds it.
+    ch_versions_yaml = softwareVersionsToYAML(ch_versions.mix(topic_versions.versions_file))
         .mix(topic_versions_string)
+    ch_collated_versions = ch_versions_yaml
         .collectFile(
-            storeDir: "${params.outdir}/pipeline_info",
             name:  'cageseq_software_'  + 'mqc_'  + 'versions.yml',
             sort: true,
             newLine: true
@@ -294,6 +298,22 @@ workflow CAGESEQ {
         [],
         []
     )
+
+    //
+    // Save the software versions, with that of MultiQC, in pipeline_info
+    //
+    ch_multiqc_version = MULTIQC.out.versions
+        .map { process, tool, version ->
+            "${process[process.lastIndexOf(':')+1..-1]}:\n  ${tool}: ${version}"
+        }
+    ch_versions_yaml
+        .mix(ch_multiqc_version)
+        .collectFile(
+            storeDir: "${params.outdir}/pipeline_info",
+            name:  'cageseq_software_'  + 'mqc_'  + 'versions.yml',
+            sort: true,
+            newLine: true
+        )
 
     emit:
     report   = MULTIQC.out.report // channel: /path/to/multiqc_report.html

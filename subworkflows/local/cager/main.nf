@@ -73,7 +73,7 @@ workflow CAGER {
 
         ch_template = channel.fromPath(params.markdown_path)
 
-        ch_html = CAGER_REPORT(
+        CAGER_REPORT(
             ch_template,
             tra_ch_tss,
             tag_corr_data,
@@ -82,6 +82,7 @@ workflow CAGER {
             tc_corr_data,
             enhancer_plots,
             cager_rds)
+        ch_html = CAGER_REPORT.out.html
 
     emit:
         ch_html

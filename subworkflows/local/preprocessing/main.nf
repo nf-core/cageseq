@@ -24,7 +24,8 @@ workflow PREPROCESSING {
         )
 
         if (params.remove_non_g){
-            ch_cat_fastq = READ_REMOVAL (ch_cat_fastq)
+            READ_REMOVAL (ch_cat_fastq)
+            ch_cat_fastq = READ_REMOVAL.out.reads
         }
 
         TRIMGALORE (

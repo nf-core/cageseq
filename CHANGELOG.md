@@ -80,6 +80,9 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   failed. The plot of the raw tag counts is now written for every method (without a power-law fit unless the
   method is `powerLaw`), the plot of the normalised values for `powerLaw` and `simpleTpm`, and the Normalization
   section of the report has a text for each method.
+- `pipeline_info/cageseq_software_mqc_versions.yml` also lists `MULTIQC`, `UCSC_WIGTOBIGWIG`, `SAMTOOLS_VIEW_MAPQ`,
+  `SAMTOOLS_DEDUP`, `READ_REMOVAL` (Python) and `CAGER_REPORT` (R, rmarkdown). `SAMTOOLS_VIEW_MAPQ` and
+  `SAMTOOLS_DEDUP` no longer write a `versions.yml` file into `samtools_view_mapq/` and `samtools_sort/`.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),

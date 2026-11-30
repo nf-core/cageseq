@@ -12,7 +12,7 @@ process SAMTOOLS_VIEW_MAPQ {
 
     output:
     tuple val(meta), path("*.bam"),  emit: bam
-    path  "versions.yml",            emit: versions
+    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), emit: versions_samtools, topic: versions
 
     script:
     def args = task.ext.args ?: ''
@@ -26,11 +26,6 @@ process SAMTOOLS_VIEW_MAPQ {
         $args \\
         -o ${prefix}.${file_type} \\
         $input
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        samtools: \$(echo \$(samtools --version 2>&1) | sed 's/^.*samtools //; s/Using.*\$//')
-    END_VERSIONS
     """
 
     stub:
@@ -38,10 +33,5 @@ process SAMTOOLS_VIEW_MAPQ {
     def file_type = "bam"
     """
     touch ${prefix}.${file_type}
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        samtools: \$(echo \$(samtools --version 2>&1) | sed 's/^.*samtools //; s/Using.*\$//')
-    END_VERSIONS
     """
 }

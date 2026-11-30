@@ -71,8 +71,13 @@ workflow STAR {
 
         bigwig_ch_for_cager = UCSC_WIGTOBIGWIG.out.bw
 
+        // UCSC_WIGTOBIGWIG writes its version to a versions.yml file and not to the versions
+        // topic, so the file is handed to the main workflow, which collates the versions.
+        ch_versions = UCSC_WIGTOBIGWIG.out.versions
+
     emit:
         bigwig_ch_for_cager
         ch_aligned
         ch_multiqc_files
+        ch_versions
 }
