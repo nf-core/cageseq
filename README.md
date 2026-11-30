@@ -77,7 +77,6 @@ input: "samplesheet.csv"
 outdir: "results"
 fasta: "genome.fa"
 gtf: "genes.gtf"
-seq_platform: "illumina"
 bsgenome: "BSgenome.Hsapiens.UCSC.hg38"
 ```
 
@@ -89,7 +88,7 @@ nextflow run nf-core/cageseq \
    -params-file params.yaml
 ```
 
-`--seq_platform` has to be set when STAR, the default aligner, is used. The BSgenome package can be given by its Bioconductor name, as a package file, or be forged by the pipeline from the genome sequence. To run only the mapping half or only the CAGEr half, set `fullpipeline: false` together with `maponly: true` or `cageronly: true` in the params file. An [example params file](docs/examples/params.yaml) runs the full pipeline on the test data.
+The BSgenome package can be given by its Bioconductor name, as a package file, or be forged by the pipeline from the genome sequence. To run only the mapping half or only the CAGEr half, set `fullpipeline: false` together with `maponly: true` or `cageronly: true` in the params file. An [example params file](docs/examples/params.yaml) runs the full pipeline on the test data.
 
 > [!WARNING]
 > Please provide pipeline parameters via the Nextflow `-params-file` option or the CLI. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/usage/getting_started/configuration#custom-configuration-files).

@@ -49,6 +49,13 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   right with an absolute `--outdir`, which previously made `CAGER_READIN` fail.
 - `move` is no longer an allowed value of `--publish_dir_mode`. Outputs that later processes use must stay in
   the work directory, and Nextflow documents `move` only for terminal processes.
+- The `seq_platform` parameter is removed. Its only effect was the `PL` field of the read group in the STAR
+  BAM files, and without a value every STAR run stopped at the start. The read group now has no `PL` field.
+  A params file or command line that still sets `seq_platform` stops at the start with a message naming it,
+  because Nextflow rejects a parameter that is not declared once a typed `params` block exists.
+- `seq_center` is the name of the sequencing centre (a string, empty by default) instead of a boolean. It is
+  written to the `CN` field of the read group in the STAR BAM files; an empty value writes no `CN` field.
+  `seq_center: false` in an existing params file is now rejected by the parameter validation: remove the line.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),
   `norm_method` and `datatype` have enums, `iq_low`, `iq_high`, `cfBalanceThreshold`, `tssregion_up`,
   `tssregion_down`, `dist`, `sample_name_fields` and `sample_num_thr` have ranges, and several descriptions

@@ -36,8 +36,11 @@ workflow STAR {
             ch_index,
             sample_meta.combine(ch_gtf),
             false,
-            params.seq_platform,
-            params.seq_center
+            // seq_platform: an empty value, so STAR_ALIGN writes no PL field into the read group.
+            // The pipeline has no parameter for it: PL was its only effect.
+            '',
+            // seq_center: a name, or an empty value, for which STAR_ALIGN writes no CN field.
+            params.seq_center ?: ''
         )
 
         ch_aligned = STAR_ALIGN.out.bam_sorted_aligned

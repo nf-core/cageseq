@@ -256,13 +256,11 @@
                     "format": "directory-path",
                     "description": "Directory with a prebuilt index of the aligner in use (STAR by default, Bowtie 2 with bowtie2)"
                 },
-                "seq_platform": {
-                    "type": "string",
-                    "description": "Sequencing platform, written to the read group (PL) of the STAR alignments. Has to be set when STAR is used."
-                },
                 "seq_center": {
-                    "type": "boolean",
-                    "description": "If true, the read group of the STAR alignments gets the field CN:true. A centre name cannot be given."
+                    "type": "string",
+                    "default": "",
+                    "pattern": "^[^'\\t\\n]*$",
+                    "description": "Name of the sequencing centre, written to the read group (CN) of the STAR alignments. Must not contain a single quote or a tab. If empty (the default), no CN field is written. STAR only."
                 },
                 "unique_only": {
                     "type": "boolean",

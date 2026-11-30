@@ -44,7 +44,6 @@ The parameters each mode needs:
 | `--gtf`                                           | required           | required                    | required    |
 | `--input` or `--infolder`                         | required           | required                    | not used    |
 | `--fasta` and/or `--index`                        | required           | required                    | not used    |
-| `--seq_platform`                                  | required with STAR | required with STAR          | not used    |
 | `--bsgenome`, or `--forgeseed` with `--sourcedir` | required           | required, although not used | required    |
 | `--cager_sample_file`                             | not allowed        | not allowed                 | required    |
 | Read preprocessing and alignment options          | used               | used                        | ignored     |
@@ -195,8 +194,7 @@ A `cageronly` run also writes `<outdir>/cager_sample_list/cager_sample_list.csv`
 | `--index`        | Directory with a prebuilt index for the aligner in use: a STAR index by default, a Bowtie 2 index with `--bowtie2`. The index type is not checked; a STAR index given to Bowtie 2 fails in the alignment step. With a STAR index and no `--fasta`, the chromosome sizes are read from `chrNameLength.txt` in the index directory.        |
 | `--gtf`          | Gene annotation in GTF format. Required in every mode. STAR uses it for the splice junctions, and the CAGEr half builds from it the transcript database (TxDb) for the annotation of TSSs, tag clusters and enhancers.                                                                                                                   |
 | `--genome_name`  | Label for the reference. Optional; it has no effect on the results.                                                                                                                                                                                                                                                                      |
-| `--seq_platform` | Sequencing platform, written to the read group of the STAR alignments (`PL`). It has no default and has to be set whenever STAR is used, for example `--seq_platform illumina`; without it a STAR run stops at the start with `A process input channel evaluates to null -- Invalid declaration val seq_platform`. Not used by Bowtie 2. |
-| `--seq_center`   | Boolean, default `false`. With `true`, the STAR read group gets the sequencing centre field `CN:true`. A centre name cannot be given: the parameter is validated as a boolean.                                                                                                                                                           |
+| `--seq_center`   | Name of the sequencing centre, for example `--seq_center MRC_LMS`. It is written to the read group of the STAR alignments (`CN`). Empty by default, and then no `CN` field is written. The name must not contain a single quote or a tab. Not used by Bowtie 2. |
 
 At least one of `--fasta` and `--index` has to be given for the mapping half; both can be given together. The index built by the pipeline is saved in `star_genomegenerate/` or `bowtie2_build/` and can be passed to later runs with `--index`.
 
@@ -331,7 +329,6 @@ nextflow run nf-core/cageseq \
     --outdir ./results \
     --fasta ./genome.fa \
     --gtf ./genes.gtf \
-    --seq_platform illumina \
     --bsgenome BSgenome.Hsapiens.UCSC.hg38 \
     -profile docker
 ```
@@ -370,7 +367,6 @@ input: "./samplesheet.csv"
 outdir: "./results/"
 fasta: "./genome.fa"
 gtf: "./genes.gtf"
-seq_platform: "illumina"
 bsgenome: "BSgenome.Hsapiens.UCSC.hg38"
 ```
 
@@ -402,7 +398,6 @@ CAGEscan libraries, which need 9 nt removed from the 5' end of read 1 and 6 nt f
 input: "./samplesheet.csv"
 index: "./star_index/"
 gtf: "./genes.gtf"
-seq_platform: "illumina"
 bsgenome: "BSgenome.Hsapiens.NCBI.T2T.CHM13v2.0"
 params_trimgalore: "--clip_R1 9 --clip_R2 6"
 nogtrim: true

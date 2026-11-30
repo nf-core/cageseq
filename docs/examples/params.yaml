@@ -17,9 +17,6 @@ fasta: "https://raw.githubusercontent.com/nf-core/test-datasets/cageseq/referenc
 gtf: "https://raw.githubusercontent.com/nf-core/test-datasets/cageseq/reference/v2/sacCer3chrIII.gtf"
 genome_name: "sacCer3chrIII"
 
-# Read group fields for STAR. seq_platform has to be set when STAR is used.
-seq_platform: "illumina"
-
 # BSgenome package for CAGEr: here a forged package given as a .tar.gz file.
 bsgenome: "https://raw.githubusercontent.com/nf-core/test-datasets/cageseq/reference/v2/BSgenome.sacCer3ChrIII.Test.sacCer3ChrIII_1.0.tar.gz"
 
