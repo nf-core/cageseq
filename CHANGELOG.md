@@ -92,6 +92,9 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   from `samtools_sort/` to `samtools_index/`.
 - Mapping runs no longer print the warning `The operator first is useless when applied to a value channel ...
   ch_fasta`: the two subworkflows that sort the alignments received a value channel and applied `first` to it again.
+- `.nf-core.yml` and the README badge both give the nf-core template version as 3.3.2, the last template update
+  merged into the pipeline (`4021821`) and the version most template files are identical to. They said 3.2.0 and
+  3.5.1.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),
