@@ -100,7 +100,7 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   `cageronly` mode (`path`: BAM; `path1` and `path2`: bigWig). A sample list with neither layout, or with both,
   stops the run at the start. `bowtie2` no longer changes the file type in the `cageronly` mode. A mismatch between
   `datatype` and the list used to fail in `CAGER_READIN` with a message about single-end and paired-end reads.
-  The bracketed form with two bigWig files in one `path` field is no longer read.
+  The older bigWig layout with a bracketed pair of files in the `path` field is still read.
 - `markdown_path` has no default value; without it the report is rendered from the bundled template,
   `assets/cager_report.Rmd`, as before. The run summary no longer lists the parameter as changed in every run.
 - `READ_REMOVAL`, `WRITE_SAMPLE_LIST` and `RELATIVISATION` run in a container, `docker.io/sviatsidorov/cageseq-utils:1.0.0`

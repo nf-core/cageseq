@@ -62,9 +62,9 @@ workflow CAGESEQ {
         def list_file = file(params.cager_sample_file, checkIfExists: true)
         def list_header = list_file.readLines().find { line -> line.trim() }.split(',').collect { col -> col.trim() }
         def list_rows = list_file.splitCsv(header: true, sep: ',')
-        // The file type that CAGEr reads follows from the columns of the list:
-        // path (BAM) or path1 and path2 (bigWig)
-        cager_file_type = cagerSampleListFileType(list_header, params.cager_sample_file)
+        // The file type that CAGEr reads follows from the list: one BAM file per row, or
+        // two bigWig files per row
+        cager_file_type = cagerSampleListFileType(list_header, list_rows, params.cager_sample_file)
         def list_name_map = amendSampleNames(
             (list_rows.collect { row -> row.id?.trim() } + list_rows.collect { row -> row.new_name?.trim() }).findAll { n -> n },
             "CAGEr sample list '${params.cager_sample_file}' (columns 'id' and 'new_name')")
