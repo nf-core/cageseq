@@ -122,6 +122,8 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - When `alpha` is not set, the normalisation script no longer receives the text `null` for it: the `--alpha` option
   is left out, alpha is fitted from the data, and the warning `double expected, got "null"` is gone. The script
   prints whether alpha was given by the user or fitted, and the report says the same.
+- `INPUT_FROM_FOLDER` finds paired-end files with `files()` instead of `file()` with a glob pattern, which removes the
+  warning `The file() function was called with a glob pattern`. The samples and files it emits are the same.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),

@@ -17,13 +17,17 @@ workflow INPUT_FROM_FOLDER {
             "(S1, S2, ..., S10), so the --sort_samples option is ignored."
     }
 
-    any_R2_file = file("$infolder/**_R2*fastq.gz")
-    singleEnd = true
+    // The folder holds paired-end data if any file name marks a second read: _R2 (Illumina
+    // naming) or, failing that, _2. files() always returns the list of matching files, so
+    // its size is their number. (file() returns a list only when several files match, and
+    // Nextflow warns when it is called with a glob pattern.)
+    def any_R2_file = files("$infolder/**_R2*fastq.gz")
+    def singleEnd = true
     if (any_R2_file.size() > 0){
         singleEnd = false
     }
     if (singleEnd){
-        any_2_file = file("$infolder/**_2*fastq.gz")
+        def any_2_file = files("$infolder/**_2*fastq.gz")
         if (any_2_file.size() > 0){
             singleEnd = false
         }
