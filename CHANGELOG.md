@@ -161,6 +161,8 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - An input folder is read with one naming scheme: the files with `_R1`/`_R2` if there are any, otherwise those with
   `_1`/`_2`. A single-end folder whose file names held `_2` elsewhere, such as a date, was read as paired-end and its
   samples were paired with each other.
+- `ro-crate-metadata.json` is regenerated with nf-core tools 3.5.1 (`nf-core pipelines rocrate`); its description is
+  the current README.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),
