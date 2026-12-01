@@ -194,7 +194,7 @@ A `cageronly` run writes the list it read to `<outdir>/cager_sample_list/cager_s
 | `--seq_platform` | Sequencing platform, for example `--seq_platform illumina`. It is written to the read group of the STAR alignments (`PL`) and has no other effect. Empty by default, and then no `PL` field is written. Must not contain a single quote or a tab. Not used by Bowtie 2.                                                                                                                                                                                                                                                                                |
 | `--seq_center`   | Name of the sequencing centre, for example `--seq_center MRC_LMS`. It is written to the read group of the STAR alignments (`CN`). Empty by default, and then no `CN` field is written. The name must not contain a single quote or a tab. Not used by Bowtie 2.                                                                                                                                                                                                                                                                                        |
 
-At least one of `--fasta` and `--index` has to be given for the mapping half; both can be given together. The index built by the pipeline is saved in `star_genomegenerate/` or `bowtie2_build/` and can be passed to later runs with `--index`.
+At least one of `--fasta` and `--index` has to be given for the mapping half; both can be given together. The index built by the pipeline is saved in `star_genomegenerate/star/` (STAR) or `bowtie2_build/` (Bowtie 2) and can be passed to later runs with `--index`, giving that directory.
 
 ## BSgenome package
 
@@ -384,6 +384,7 @@ A `maponly` run, here with Bowtie 2:
 ```yaml title="params.yaml"
 maponly: true
 input: "./samplesheet.csv"
+outdir: "./results_maponly"
 fasta: "./genome.fa"
 bowtie2: true
 ```
@@ -393,6 +394,7 @@ A `cageronly` run on the sample list written by a `maponly` run with STAR:
 ```yaml title="params.yaml"
 cageronly: true
 cager_sample_file: "./results_maponly/cager_sample_list/cager_sample_list.csv"
+outdir: "./results_cageronly"
 gtf: "./genes.gtf"
 bsgenome: "BSgenome.Hsapiens.UCSC.hg38"
 ```
@@ -402,6 +404,7 @@ CAGEscan libraries, which need 9 nt removed from the 5' end of read 1 and 6 nt f
 ```yaml title="params.yaml"
 fullpipeline: true
 input: "./samplesheet.csv"
+outdir: "./results"
 index: "./star_index/"
 gtf: "./genes.gtf"
 bsgenome: "BSgenome.Hsapiens.NCBI.T2T.CHM13v2.0"
