@@ -14,12 +14,16 @@ process RELATIVISATION {
     input:
     path sample_file
 
+    // Published as cager_sample_list/cager_sample_list_cageronly.csv: a name of its own, so that it never
+    // overwrites the cager_sample_list.csv that a maponly or fullpipeline run writes to the same directory
+    // (a run that shares an output directory with a maponly run would otherwise replace that list, which
+    // holds full paths, with this one, which holds file names only and cannot be used as an input).
     output:
-    path "cager_sample_list.csv"
+    path "cager_sample_list_cageronly.csv"
 
     script:
     """
     make_paths_relative.py -f "${sample_file}"
-    mv sample_list_relativepath.csv cager_sample_list.csv
+    mv sample_list_relativepath.csv cager_sample_list_cageronly.csv
     """
 }

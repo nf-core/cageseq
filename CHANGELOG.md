@@ -127,6 +127,9 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   warning `The file() function was called with a glob pattern`. The samples and files it emits are the same.
 - `tests/default.nf.test` snapshots the versions file as lines of text, so a version such as `2.30` is recorded as
   `2.30`, not as the number `2.3`. No tool version changed; the snapshot was refreshed for the new form.
+- A `cageronly` run publishes its sample list as `cager_sample_list/cager_sample_list_cageronly.csv` instead of
+  `cager_sample_list.csv`, so it no longer replaces the list of a `maponly` run in the same results directory, after
+  which a second `cageronly` run on that list failed in `CAGER_READIN`.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),

@@ -181,7 +181,7 @@ ls /path/to/bigwig_folder/*.bw > bigwigs.txt
 bin/sample_list_from_bigwig_list.py --filepath bigwigs.txt --singleend true
 ```
 
-A `cageronly` run also writes `<outdir>/cager_sample_list/cager_sample_list.csv`. That copy contains the file names without their directories and cannot be used as an input.
+A `cageronly` run writes the list it read to `<outdir>/cager_sample_list/cager_sample_list_cageronly.csv`. That copy contains the file names without their directories and cannot be used as an input.
 
 ## Reference genome files
 
