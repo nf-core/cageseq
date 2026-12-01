@@ -147,6 +147,9 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - `unique_only` acts on the Bowtie 2 route: `true` (the default) keeps the alignments with a mapping quality of 20 or
   more, as before; `false` keeps every aligned read once at its primary alignment (`samtools view -F 0x904`), with no
   mapping quality filter. Before, the Bowtie 2 route applied the MAPQ 20 filter whatever `unique_only` said.
+- `versions.yml` is no longer published into `bigwig/`, `txdb/`, `bsgenome/` and `cager/`. The `cager/` copy held the
+  versions of whichever of five CAGEr steps finished last; the versions of all steps are in
+  `pipeline_info/cageseq_software_mqc_versions.yml`.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),

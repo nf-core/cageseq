@@ -260,8 +260,6 @@ If a part of the analysis cannot produce its plot (for example the sequence logo
   - `normalized_clustered_cagexp.rds`: The object after normalisation, tag clustering and consensus clustering. This is the object to load for further analysis in R.
   - `supported_enhancers.rds`: Bidirectional clusters called by CAGEfightR that have support in at least `--minSamples` samples.
   - `nonTSS_enhancers.rds`: The enhancers: the bidirectional clusters that do not overlap a consensus cluster.
-- `cager/`
-  - `versions.yml`: Software versions of one of the CAGEr steps. The versions of all steps are in `pipeline_info/cageseq_software_mqc_versions.yml`.
 
 </details>
 
