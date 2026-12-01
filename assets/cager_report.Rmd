@@ -446,7 +446,7 @@ cat(needs_two_samples)
 ```
 
 ## Enhancer calling
-Enahncers are defined as sites with balanced bidirectional transcription.
+Enhancers are defined as sites with balanced bidirectional transcription.
 The balance threshold is a user-defined parameter `cfBalanceThreshold`: a site is called bidirectional if its balance score is strictly greater than `cfBalanceThreshold`.
 The normalized TPM values of TSSs are used as input for enhancer calling.
 The threshold for these TPM values is set by the user with the `unexpressed` parameter: only the TSSs with TPM values strictly greater than `unexpressed` count as expressed.
@@ -495,7 +495,7 @@ cat(needs_consensus)
 
 ### PCA plot of samples, based on enhancer expression
 PCA of samples, calculated on the TPM values of the top 500 most variable enhancers across samples. 
-If fewer than 500 enahncers are available, all enhancers are used.
+If fewer than 500 enhancers are available, all enhancers are used.
 The variance explained by each principal component is shown in parentheses.
 
 ```{r eval=several_samples, include=TRUE, echo=FALSE}

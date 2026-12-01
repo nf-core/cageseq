@@ -327,12 +327,12 @@
                 "norm_range_min": {
                     "type": "integer",
                     "default": 5,
-                    "description": "Defines the lower thresold for fitting the power-law distribution"
+                    "description": "Defines the lower threshold for fitting the power-law distribution"
                 },
                 "norm_range_max": {
                     "type": "integer",
                     "default": 10000,
-                    "description": "Defines the upper thresold for fitting the power-law distribution"
+                    "description": "Defines the upper threshold for fitting the power-law distribution"
                 },
                 "norm_method": {
                     "type": "string",
@@ -409,7 +409,7 @@
                 "tsslogo_upstream": {
                     "type": "integer",
                     "default": 35,
-                    "description": "The number of bases to inlcude upstream of the TSS for TSS logos"
+                    "description": "The number of bases to include upstream of the TSS for TSS logos"
                 },
                 "consensus_thr": {
                     "type": "integer",
