@@ -156,6 +156,11 @@ def validateInputParameters() {
     if (runs_mapping_half) {
         validateReadSource()
         validateIndexKind()
+        if (params.input) {
+            validateSampleSheetReadType()
+        } else {
+            validateFolderReadType()
+        }
     }
     validateGtf()
     validateBsgenomeRoute()
@@ -232,6 +237,64 @@ def validateReadSource() {
         error("Neither --input nor --infolder is given. The fullpipeline and maponly modes map reads: " +
             "give either a sample sheet with --input or a folder of FASTQ files with --infolder.")
     }
+}
+
+//
+// One run takes either single-end or paired-end reads, not both. The mapping steps work per
+// sample, but the CAGEr half reads all samples in one call with one file type, and stopped in
+// CAGER_READIN, after all of the mapping, on a mix. A folder with a mix lost its single-end
+// samples without a message. These checks stop the run at the start instead.
+//
+// The sample sheet (--input): the single_end column, read as create_fastq_channel() reads it.
+// The sheet has been validated against assets/schema_input.json before this check.
+//
+def validateSampleSheetReadType() {
+    def rows = file(params.input, checkIfExists: true).splitCsv(header: true, sep: ',')
+    stopOnMixedReadTypes(
+        "The sample sheet '${params.input}'",
+        rows.findAll { row -> row.single_end?.trim()?.toBoolean() }.collect { row -> row.sample }.unique(),
+        rows.findAll { row -> !row.single_end?.trim()?.toBoolean() }.collect { row -> row.sample }.unique())
+}
+
+//
+// The folder (--infolder): the files that INPUT_FROM_FOLDER reads (the same two patterns),
+// grouped by their name without the read marker (_R1 or _R2, or else _1 or _2, the last one
+// in the name) and directory. A group with a read 2 file is paired-end, one without is
+// single-end. The groups are named by the part of the file name before the read marker.
+//
+def validateFolderReadType() {
+    def fastq_files = (files("${params.infolder}/**_R{1,2}*fastq.gz") + files("${params.infolder}/**_{1,2}*fastq.gz")).unique()
+    def read_groups = [:]
+    fastq_files.each { fastq ->
+        def marker = (fastq.name =~ /^(.*)_R([12])(.*)$/)
+        if (!marker.matches()) {
+            marker = (fastq.name =~ /^(.*)_([12])(.*)$/)
+        }
+        if (marker.matches()) {
+            def key = "${fastq.parent}/${marker.group(1)}|${marker.group(3)}"
+            def group = read_groups.get(key, [name: marker.group(1), has_read_2: false])
+            group.has_read_2 = group.has_read_2 || marker.group(2) == '2'
+        }
+    }
+    stopOnMixedReadTypes(
+        "The input folder '${params.infolder}' (--infolder)",
+        read_groups.values().findAll { group -> !group.has_read_2 }.collect { group -> group.name }.unique().sort(),
+        read_groups.values().findAll { group -> group.has_read_2 }.collect { group -> group.name }.unique().sort())
+}
+
+//
+// The message of the three checks above, naming the samples (up to five) of each kind
+//
+def stopOnMixedReadTypes(String source, List single_end_samples, List paired_end_samples) {
+    if (single_end_samples && paired_end_samples) {
+        error("${source} has both single-end and paired-end reads, but one run takes either single-end or " +
+            "paired-end reads, not both. Single-end: ${firstFewNames(single_end_samples)}. " +
+            "Paired-end: ${firstFewNames(paired_end_samples)}. Run the two kinds separately.")
+    }
+}
+
+def firstFewNames(List names) {
+    return names.size() > 5 ? "${names.take(5).join(', ')} and ${names.size() - 5} more" : names.join(', ')
 }
 
 //
@@ -314,6 +377,12 @@ def validateCagerSampleList() {
     def list_file = file(params.cager_sample_file, checkIfExists: true)
     def header = list_file.readLines().find { line -> line.trim() }.split(',').collect { col -> col.trim() }
     def file_type = cagerSampleListFileType(header, params.cager_sample_file)
+    // one run reads either single-end or paired-end samples (CAGER_READIN stops on a list with both)
+    def list_rows = list_file.splitCsv(header: true, sep: ',')
+    stopOnMixedReadTypes(
+        "The CAGEr sample list '${params.cager_sample_file}'",
+        list_rows.findAll { row -> row.single_end?.trim()?.toBoolean() }.collect { row -> row.id }.unique(),
+        list_rows.findAll { row -> !row.single_end?.trim()?.toBoolean() }.collect { row -> row.id }.unique())
     if (file_type == 'bam') {
         def bracketed = list_file.splitCsv(header: true, sep: ',')
             .findAll { row -> row.path?.trim()?.startsWith('[') }

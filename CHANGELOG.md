@@ -138,6 +138,11 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   normalized tag counts, consensus clusters and enhancer expression. A warning at the start names them, and their
   sections in the report say that the step needs two or more samples. With one sample the run failed in
   `CAGER_TAG_QC` (`Error in combn(ncol(object), 2) : n < m`).
+- A run stops at the start when its reads mix single-end and paired-end samples: a sample sheet with both values of
+  `single_end`, an input folder in which some read 1 files have a read 2 file and others do not, or a CAGEr sample list
+  with both values of `single_end`. The message names the samples of each kind. A mixed sample sheet failed in
+  `CAGER_READIN` after all of the mapping, a mixed `maponly` run finished without a message, and a mixed folder lost its
+  single-end samples without a message.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),
