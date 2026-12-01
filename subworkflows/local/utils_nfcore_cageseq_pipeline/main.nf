@@ -68,7 +68,7 @@ workflow PIPELINE_INITIALISATION {
         show_hidden,
         "",
         "",
-        "nextflow run nf-core/cageseq -profile <docker/singularity/.../institute> --input samplesheet.csv --outdir <OUTDIR>",
+        "nextflow run nf-core/cageseq -profile <docker/singularity/.../institute> --fullpipeline --input samplesheet.csv --outdir <OUTDIR> --fasta genome.fa --gtf genes.gtf --bsgenome <BSgenome package>",
         null
     )
 
