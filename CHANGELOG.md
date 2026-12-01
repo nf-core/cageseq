@@ -112,6 +112,9 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - A `cageronly` or `maponly` run prints one warning at the start that lists the parameters of the other half that are
   set to a value other than their default, and carries on. `cager_sample_file` in a `maponly` run is part of that
   warning instead of an error; in a `fullpipeline` run it still stops the run.
+- The default output directory is `results_full` unless `maponly` or `cageronly` is set on the command line or in a
+  params file. `-profile test` without `--outdir` therefore writes to `results_full`; it wrote to `results_cageronly`,
+  because the profile sets the mode after the default has been derived.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),

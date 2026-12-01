@@ -12,7 +12,7 @@ The [run mode](#run-modes) decides which half runs: both (`fullpipeline`), the m
 
 ## Pipeline parameters
 
-Please provide pipeline parameters via the Nextflow `-params-file` option or the CLI. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration except for parameters; see [docs](https://nf-co.re/usage/configuration#custom-configuration-files). In this pipeline, the default output directory is derived from the run mode before a `-c` file is read, so a run mode set with `-c` gives an output directory named after the wrong mode.
+Please provide pipeline parameters via the Nextflow `-params-file` option or the CLI. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration except for parameters; see [docs](https://nf-co.re/usage/configuration#custom-configuration-files). In this pipeline, the default output directory is derived from the run mode before a profile or a `-c` file is read. A mode that is set only there is not seen, and the default is then `results_full`: right for `-profile test`, which runs the full pipeline, and named after the wrong mode for a `maponly` or `cageronly` run configured with `-c`.
 
 The pipeline requires Nextflow 26.04.0 or later. Switches can be set in a params file (`maponly: true`) or on the command line, where `--maponly` and `--maponly true` switch an option on and `--unique_only false` switches one off.
 
