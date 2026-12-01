@@ -315,7 +315,7 @@ def validateIndexKind() {
         : is_star_index ? "a STAR index"
         : is_bowtie2_index ? "a Bowtie 2 index"
         : "neither a STAR index (Genome, SA, SAindex and genomeParameters.txt directly in the directory) " +
-          "nor a Bowtie 2 index (*.bt2 or *.bt2l files)"
+          "nor a Bowtie 2 index (a *.rev.1.bt2 or *.rev.1.bt2l file in the directory or below it)"
     if (params.bowtie2 && !is_bowtie2_index) {
         error("The directory given with --index (${params.index}) contains ${found}, " +
             "but this run aligns with Bowtie 2 (--bowtie2 is true) and needs a Bowtie 2 index.")
