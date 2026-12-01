@@ -63,8 +63,9 @@ workflow CAGESEQ {
         def list_file = file(params.cager_sample_file, checkIfExists: true)
         def list_header = list_file.readLines().find { line -> line.trim() }.split(',').collect { col -> col.trim() }
         def list_rows = list_file.splitCsv(header: true, sep: ',')
-        // one row per sample; with one sample, the steps that compare samples are skipped
-        warnStepsSkippedWithOneSample(list_rows.size())
+        // CAGEr merges the rows with the same new_name into one sample (rows with a blank new_name
+        // are left out); with one sample, the steps that need two or more are skipped
+        warnStepsSkippedWithOneSample(list_rows.collect { row -> row.new_name?.trim() }.findAll { name -> name }.unique().size())
         // The file type that CAGEr reads follows from the columns of the list:
         // path (BAM) or path1 and path2 (bigWig)
         cager_file_type = cagerSampleListFileType(list_header, params.cager_sample_file)
@@ -197,7 +198,7 @@ workflow CAGESEQ {
                 .map { meta, _fastq -> meta.id }
                 .toSortedList { a, b -> naturalKey(a) <=> naturalKey(b) }
         }
-        // in the fullpipeline mode, with one sample the CAGEr steps that compare samples are skipped
+        // in the fullpipeline mode, with one sample the CAGEr steps that need two or more are skipped
         if (params.fullpipeline) {
             ordered_ids.subscribe { ids -> warnStepsSkippedWithOneSample(ids.size()) }
         }

@@ -68,7 +68,8 @@ workflow CAGER {
             ch_txdb)
         ch_versions = ch_versions.mix(CAGEFIGHTR_ENHANCER_CALLING.out.versions)
         // enhancer calling plots
-        enhancer_plots = CAGEFIGHTR_ENHANCER_CALLING.out.plots
+        // with one sample enhancer calling writes no plots; the report then gets empty inputs in their place
+        enhancer_plots = CAGEFIGHTR_ENHANCER_CALLING.out.plots.ifEmpty([[], []])
 
         // R Markdown template of the report: the one bundled with the pipeline, unless
         // --markdown_path gives another

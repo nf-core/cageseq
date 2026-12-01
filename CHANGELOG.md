@@ -133,10 +133,11 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - A `maponly` or `fullpipeline` run that stops before every sample is mapped no longer writes
   `cager_sample_list/cager_sample_list.csv` with the samples that got through; it writes no list and prints a warning
   naming the samples without mapped files.
-- The CAGEr half runs with one sample. The steps that compare samples, which need two or more, are skipped: the
-  correlations of samples at the raw and the normalized tag count level and the PCA plots of samples based on
-  normalized tag counts, consensus clusters and enhancer expression. A warning at the start names them, and their
-  sections in the report say that the step needs two or more samples. With one sample the run failed in
+- The CAGEr half runs with one sample. The steps that need two or more samples are skipped: the correlations of
+  samples at the raw and the normalized tag count level, the PCA of samples based on normalized tag counts, consensus
+  clustering (CAGEr 2.19.2's `aggregateTagClusters()` fails with one sample) with its table, plots and track, and
+  enhancer calling, which needs the consensus clusters. A warning at the start names them, and their sections in the
+  report say why. With one sample the run failed in
   `CAGER_TAG_QC` (`Error in combn(ncol(object), 2) : n < m`).
 - A run stops at the start when its reads mix single-end and paired-end samples: a sample sheet with both values of
   `single_end`, an input folder in which some read 1 files have a read 2 file and others do not, or a CAGEr sample list
