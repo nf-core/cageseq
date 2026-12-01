@@ -256,6 +256,10 @@ def validateReadSource() {
 //
 def validateSampleSheetReadType() {
     def rows = file(params.input, checkIfExists: true).splitCsv(header: true, sep: ',')
+    // a sheet with a header and no row gives no sample, and the run would go on without any
+    if (!rows) {
+        error("The sample sheet '${params.input}' has no sample: it holds a header line and no row.")
+    }
     stopOnMixedReadTypes(
         "The sample sheet '${params.input}'",
         rows.findAll { row -> row.single_end?.trim()?.toBoolean() }.collect { row -> row.sample }.unique(),
@@ -269,7 +273,16 @@ def validateSampleSheetReadType() {
 // part of the file name before the read marker.
 //
 def validateFolderReadType() {
+    // a missing folder, or one without a file that INPUT_FROM_FOLDER reads, gives no sample, and the run
+    // would go on without any
+    if (!file(params.infolder).isDirectory()) {
+        error("The input folder '${params.infolder}' (--infolder) does not exist or is not a directory.")
+    }
     def naming = folderReadNaming(params.infolder)
+    if (!files(naming.pattern)) {
+        error("The input folder '${params.infolder}' (--infolder) has no FASTQ file that the pipeline reads: " +
+            "the names have to end in fastq.gz and contain _R1 or _R2 (or _1 or _2), for example S1_R1.fastq.gz.")
+    }
     def read_groups = [:]
     files(naming.pattern).each { fastq ->
         def marker = (fastq.name =~ naming.marker)
@@ -383,6 +396,9 @@ def validateCagerSampleList() {
     // single_end has to be true or false in lower case: bin/cager_readin.R reads BAM files as single-end only
     // for the exact value true, so TRUE or True would make it read single-end BAM files as paired-end
     def list_rows = list_file.splitCsv(header: true, sep: ',')
+    if (!list_rows) {
+        error("The CAGEr sample list '${params.cager_sample_file}' has no sample: it holds a header line and no row.")
+    }
     def bad_single_end = list_rows.findAll { row -> !(row.single_end?.trim() in ['true', 'false']) }
         .collect { row -> "${row.id} (${row.single_end})" }
     if (bad_single_end) {

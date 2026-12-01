@@ -155,6 +155,9 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - The `single_end` field of a CAGEr sample list has to be `true` or `false` in lower case; another value stops the run at
   the start. `CAGER_READIN` reads BAM files as single-end only for the exact value `true`, so `TRUE` read them as
   paired-end.
+- A sample sheet or CAGEr sample list with no row, and an input folder that is missing or holds no FASTQ file that the
+  pipeline reads, stop the run at the start. Such a run used to start without a sample and write a sample list with
+  only its header.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),
