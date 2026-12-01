@@ -203,7 +203,7 @@ With `--bowtie2 true --dedup true`, duplicate reads are removed with `samtools m
 
 </details>
 
-In the `fullpipeline` and `maponly` modes the list contains one row per sample with the full paths of the files in the results directory: two bigWig files (`id,single_end,path1,path2,new_name`) after STAR, or one BAM file (`id,single_end,path,new_name`) after Bowtie 2. The file is written before the CAGEr half starts and can be given to a later `cageronly` run with `--cager_sample_file`. The paths are those of the run; if the results directory is moved, the list has to be edited before it is used.
+In the `fullpipeline` and `maponly` modes the list contains one row per sample with the full paths of the files in the results directory: two bigWig files (`id,single_end,path1,path2,new_name`) after STAR, or one BAM file (`id,single_end,path,new_name`) after Bowtie 2. The file is written before the CAGEr half starts, once every sample has been mapped, and can be given to a later `cageronly` run with `--cager_sample_file`. A run that stops before every sample is mapped writes no list and says so in a warning. The paths are those of the run; if the results directory is moved, the list has to be edited before it is used.
 
 In the `cageronly` mode the directory contains `cager_sample_list_cageronly.csv`: the list that was given with `--cager_sample_file` after the automatic amendment of sample names, with the file names without their directories. It has a name of its own so that it does not replace the list of a `maponly` run in the same results directory.
 

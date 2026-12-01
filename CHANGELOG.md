@@ -130,6 +130,9 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - A `cageronly` run publishes its sample list as `cager_sample_list/cager_sample_list_cageronly.csv` instead of
   `cager_sample_list.csv`, so it no longer replaces the list of a `maponly` run in the same results directory, after
   which a second `cageronly` run on that list failed in `CAGER_READIN`.
+- A `maponly` or `fullpipeline` run that stops before every sample is mapped no longer writes
+  `cager_sample_list/cager_sample_list.csv` with the samples that got through; it writes no list and prints a warning
+  naming the samples without mapped files.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),

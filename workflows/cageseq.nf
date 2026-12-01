@@ -199,6 +199,20 @@ workflow CAGESEQ {
             .toList()
             .map { lines -> [lines] }
             .combine(ordered_ids.map { ids -> [ids] })
+            // Only a complete list is written. When a task of one sample fails, the run stops and its
+            // channels close with the samples that got through, so the list would hold only those, with
+            // nothing to show that a sample is missing, and a later cageronly run would read it as it is.
+            // Every sample of the sheet (or of the folder) has to be in it; otherwise no list is written
+            // (and in the fullpipeline mode the CAGEr half, which reads it, does not start).
+            .filter { lines, ids ->
+                def listed_ids = lines.collect { line -> line.split(',')[0] }.toSet()
+                def missing_ids = ids.findAll { id -> !listed_ids.contains(id) }
+                if (missing_ids) {
+                    log.warn "The CAGEr sample list is not written: ${missing_ids.size()} of ${ids.size()} samples " +
+                        "have no mapped files (${missing_ids.join(', ')}), because the run stopped before they were mapped."
+                }
+                return !missing_ids
+            }
             .map { lines, ids ->
                 def sorted_lines = lines.toSorted { a, b ->
                     def id_a = a.split(',')[0]
