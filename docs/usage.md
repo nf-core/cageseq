@@ -134,7 +134,7 @@ The file names decide what is read and how the samples are named:
 | `WT_rep1_L001_R1.fastq.gz`    | 2                      | `WT_rep1`   |
 | `WT_rep1_R1.fastq.gz`         | 2                      | run stops   |
 
-`--sample_name_fields` has no default and has to be given whenever `--infolder` is used; without it the run stops at the start with `For input string: "null"`.
+`--sample_name_fields` has no default and has to be given whenever `--infolder` is used; without it the run stops at the start with a message that asks for it.
 
 ## CAGEr sample list
 

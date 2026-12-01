@@ -238,6 +238,11 @@ def validateReadSource() {
         error("Neither --input nor --infolder is given. The fullpipeline and maponly modes map reads: " +
             "give either a sample sheet with --input or a folder of FASTQ files with --infolder.")
     }
+    // INPUT_FROM_FOLDER takes the sample names from the file names, cut to --sample_name_fields fields
+    if (params.infolder && !params.sample_name_fields) {
+        error("--infolder (${params.infolder}) needs --sample_name_fields: the number of underscore-separated fields " +
+            "at the start of the file names that form the sample name (1 for S1_R1.fastq.gz).")
+    }
 }
 
 //

@@ -150,6 +150,8 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - `versions.yml` is no longer published into `bigwig/`, `txdb/`, `bsgenome/` and `cager/`. The `cager/` copy held the
   versions of whichever of five CAGEr steps finished last; the versions of all steps are in
   `pipeline_info/cageseq_software_mqc_versions.yml`.
+- `--infolder` without `--sample_name_fields` stops at the start with a message that asks for it, instead of
+  `For input string: "null"`.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),
