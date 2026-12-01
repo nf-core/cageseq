@@ -240,13 +240,20 @@ The mapping half processes the reads of each sample in this order:
 
 Reads are aligned with [STAR](https://github.com/alexdobin/STAR) using `--alignEndsType Extend5pOfRead1`, which forces the 5' end of read 1, the position of the TSS, to be aligned. STAR writes a coordinate-sorted BAM file and strand-specific wiggle files with the number of read 5' ends per position (`--outWigType wiggle read1_5p`, not normalised). The wiggle files are converted to bigWig and passed to CAGEr.
 
-By default only uniquely mapped reads are counted (`Signal.Unique` files). With `--unique_only false` the counts of uniquely and multiply mapped reads are used (`Signal.UniqueMultiple` files). STAR divides the count of a multiply mapped read between its alignments, so these files contain non-integer counts. The number of alignments allowed per read is the STAR default (10); it and the other STAR options are set in `conf/modules.config`. The option has no effect with Bowtie 2.
+By default only uniquely mapped reads are counted (`Signal.Unique` files). With `--unique_only false` the counts of uniquely and multiply mapped reads are used (`Signal.UniqueMultiple` files). STAR divides the count of a multiply mapped read between its alignments, so these files contain non-integer counts. The number of alignments allowed per read is the STAR default (10); it and the other STAR options are set in `conf/modules.config`. With Bowtie 2 the option chooses between a mapping quality filter and none; see [Bowtie 2](#bowtie-2).
 
 ### Bowtie 2
 
-`--bowtie2 true` aligns the reads with [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml) in end-to-end mode instead. Alignments with a mapping quality below 20 are removed, and the sorted BAM files are passed to CAGEr, which reads BAM files more slowly than bigWig files. Bowtie 2 does not align reads across splice junctions.
+`--bowtie2 true` aligns the reads with [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml) in end-to-end mode instead. Bowtie 2 reports one alignment per read (its best; among equally good ones, one it chooses), and the sorted BAM files are passed to CAGEr, which reads BAM files more slowly than bigWig files. Bowtie 2 does not align reads across splice junctions.
 
-The mapping quality filter is applied twice, and both thresholds are set in `conf/modules.config`: first inside the alignment step (`ext.args2 = '-b -q 20'` of `BOWTIE2_ALIGN`, passed to `samtools view`), then in a separate step (`ext.args = '-q 20'` of `SAMTOOLS_VIEW_MAPQ`). The stricter of the two decides. If you change only `ext.args2` of `BOWTIE2_ALIGN` in a custom config, a threshold below 20 has no effect on the final alignments, because `SAMTOOLS_VIEW_MAPQ` still removes everything below 20, and a threshold above 20 stays in effect. To lower the threshold, change `ext.args` of `SAMTOOLS_VIEW_MAPQ` as well:
+`--unique_only` decides which alignments are kept, and it acts differently from STAR:
+
+- `--unique_only true` (the default): the alignments with a mapping quality (MAPQ) of 20 or more (`samtools view -q 20`). This is a filter on MAPQ, not a test for a second alignment. Bowtie 2's MAPQ falls when a second alignment scores close to the best one and also when the best alignment scores close to the lowest score Bowtie 2 accepts (a read with many mismatches), so the filter removes both multi-mapped reads and reads with a poor single alignment. With STAR, `true` keeps the uniquely mapped reads whatever their quality.
+- `--unique_only false`: every aligned read once, at the alignment Bowtie 2 reports (`samtools view -F 0x904`: no unmapped, secondary or supplementary records), with no MAPQ filter. A read with several equally good alignments sits at one of them, chosen by Bowtie 2, and counts fully there. With STAR, `false` divides such a read between its alignments instead.
+
+For paired-end reads Bowtie 2 gives each mate the mapping quality of the pair, so a mate whose own best alignment is tied can still have a high MAPQ when its partner places the pair uniquely.
+
+The filter is applied twice, and both are set in `conf/modules.config`: first inside the alignment step (`ext.args2` of `BOWTIE2_ALIGN`, passed to `samtools view`: `-b -q 20` or `-b -F 0x904`), then in a separate step (`ext.args` of `SAMTOOLS_VIEW_MAPQ`: `-q 20` or `-F 0x904`). The stricter of the two decides. If you change only `ext.args2` of `BOWTIE2_ALIGN` in a custom config, a threshold below 20 has no effect on the final alignments, because `SAMTOOLS_VIEW_MAPQ` still removes everything below 20, and a threshold above 20 stays in effect. To lower the threshold, change `ext.args` of `SAMTOOLS_VIEW_MAPQ` as well:
 
 ```groovy
 process {

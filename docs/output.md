@@ -143,10 +143,10 @@ CAGE protocols add a G to the 5' end of most reads, which does not come from the
 - `bowtie2_build/bowtie2/`
   - Bowtie 2 genome index built from `--fasta`. Not written when `--index` is given. The directory can be passed to later runs with `--index`.
 - `bowtie2_align/`
-  - `*.bam`: Alignments with a mapping quality of at least 20 (first filter, inside the alignment step).
+  - `*.bam`: The alignments kept by the first filter, inside the alignment step: with `--unique_only true` (the default) those with a mapping quality of at least 20, with `--unique_only false` every aligned read once at its primary alignment.
   - `*.bowtie2.log`: Bowtie 2 alignment summary.
 - `samtools_view_mapq/`
-  - `*_mapq.bam`: The alignments after a second filter for a mapping quality of at least 20. These files are sorted in the next step. See the [usage documentation](https://nf-co.re/cageseq/usage#bowtie-2) for how the two filters combine when one of them is changed.
+  - `*_mapq.bam`: The alignments after the same filter applied a second time. These files are sorted in the next step. See the [usage documentation](https://nf-co.re/cageseq/usage#bowtie-2) for how the two filters combine when one of them is changed.
 
 </details>
 

@@ -263,7 +263,8 @@
                 "unique_only": {
                     "type": "boolean",
                     "default": true,
-                    "description": "Whether only uniquely mapped reads should be considered for downstream analysis. STAR only."
+                    "description": "Keep only reliably placed reads: with STAR the uniquely mapped reads, with Bowtie 2 the alignments with a mapping quality (MAPQ) of 20 or more.",
+                    "help_text": "STAR: true uses the Signal.Unique wiggle files (uniquely mapped reads), false the Signal.UniqueMultiple files (uniquely and multiply mapped reads, the count of a multiply mapped read divided between its alignments). Bowtie 2: true keeps the alignments with MAPQ 20 or more (samtools view -q 20), which removes both multi-mapped reads and reads whose single alignment is poor; false keeps every aligned read once, at the primary alignment Bowtie 2 reports, with no MAPQ filter (samtools view -F 0x904), so a read with several equally good alignments sits at the one Bowtie 2 chose."
                 },
                 "remove_non_g": {
                     "type": "boolean",
