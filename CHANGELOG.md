@@ -158,6 +158,9 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - A sample sheet or CAGEr sample list with no row, and an input folder that is missing or holds no FASTQ file that the
   pipeline reads, stop the run at the start. Such a run used to start without a sample and write a sample list with
   only its header.
+- An input folder is read with one naming scheme: the files with `_R1`/`_R2` if there are any, otherwise those with
+  `_1`/`_2`. A single-end folder whose file names held `_2` elsewhere, such as a date, was read as paired-end and its
+  samples were paired with each other.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),
