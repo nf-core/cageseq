@@ -5,7 +5,9 @@
 #' @param rangeMax range max within which the slope is calculated
 #' @param method method of normalizing tag counts
 #' @param t_norm total number of tags
-#' @param user_alpha alpha value provided by the user to overwrite calculated from fitting reverse cumulative
+#' @param user_alpha alpha value provided by the user (the slope of the reference power-law distribution taken
+#'   with the opposite sign, so a positive number), used instead of the one fitted from the data. NULL or NA when
+#'   the user gave none: alpha is then fitted from the data and no user value enters any calculation.
 #' @return ce normalized CAGEexp object
 #' @examples
 #' cager_normalization(
@@ -14,7 +16,7 @@
 #' rangeMax=10000,
 #' method="powerLaw",
 #' t_norm=1*10^6,
-#' user_alpha=-1.05)
+#' user_alpha=NULL)
 
 cager_normalization <- function(
     ce,
@@ -34,10 +36,18 @@ cager_normalization <- function(
             "reverse_cumulative_plot.pdf",
             revcum_plots)
 
-        if (user_alpha == "null"){
-            slope_to_calc = -revcum_plots@meta$reference.slope
-        } else{
+        # Alpha comes from the user when --alpha was given, and from the data otherwise:
+        # CAGEr fits a power law to each sample and takes the median of the fitted slopes
+        # as the reference slope, which is alpha with the opposite sign.
+        user_alpha_given <- !is.null(user_alpha) && !is.na(user_alpha)
+        if (user_alpha_given){
             slope_to_calc = as.numeric(user_alpha)
+            message("; alpha given by the user (--alpha): ", slope_to_calc)
+        } else{
+            slope_to_calc = -revcum_plots@meta$reference.slope
+            message(
+                "; no alpha given (--alpha), so it is fitted from the data: ",
+                "the median of the per-sample fitted alphas is ", slope_to_calc)
         }
         # Alpha, whether fitted from the data or provided by the user, is never
         # allowed to be less than 1.05: a smaller value is replaced by 1.05.

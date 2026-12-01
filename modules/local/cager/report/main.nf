@@ -24,6 +24,7 @@ process CAGER_REPORT {
     // Rscript shebang: Nextflow evaluates the two version outputs above (type eval) only for
     // Bash scripts. The delimiter is quoted, so Bash leaves the R code as it is.
     """
+    # alpha is an empty string when the user did not set it; the template tells the two cases apart
     cat <<'END_R_CODE' > render_report.R
     library(rmarkdown)
 
@@ -32,7 +33,7 @@ process CAGER_REPORT {
     norm_range_max <- '${params.norm_range_max}'
     norm_method <- '${params.norm_method}'
     t_norm <- '${params.t_norm}'
-    alpha <- '${params.alpha}'
+    alpha <- '${params.alpha != null ? params.alpha : ''}'
     sample_num_thr <- '${params.sample_num_thr}'
     ctss_thr <- '${params.ctss_thr}'
     threshold_is_tpm <- '${params.threshold_is_tpm}'

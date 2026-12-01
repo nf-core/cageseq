@@ -19,6 +19,9 @@ process CAGER_PROCESSING {
     path "versions.yml", emit: versions
 
     script:
+    // --alpha reaches the R script only when the user set it. Unset, the option is left out
+    // (not passed as the text 'null'), and the script fits alpha from the data.
+    def alpha_option = params.alpha != null ? "--alpha ${params.alpha}" : ''
     """
     if [ -z ${bsgenome_name} ]
     then
@@ -33,7 +36,7 @@ process CAGER_PROCESSING {
         --range_max ${params.norm_range_max} \
         --method ${params.norm_method} \
         --t_norm ${params.t_norm} \
-        --alpha ${params.alpha} \
+        ${alpha_option} \
         --sample_num_thr ${params.sample_num_thr} \
         --ctss_thr ${params.ctss_thr} \
         --threshold_is_tpm ${params.threshold_is_tpm} \

@@ -53,7 +53,7 @@ option_list = list(
     make_option(
         c("-a", "--alpha"),
         type = "double",
-        help = "Alpha values from the reverse cumulative distribution fitting (Optional)"),
+        help = "Alpha of the reference power-law distribution: the slope on the log-log plot taken with the opposite sign, for example 1.2. If the option is not given, alpha is fitted from the data (Optional)"),
     make_option(
         c("-s", "--sample_num_thr"),
         type = "integer",

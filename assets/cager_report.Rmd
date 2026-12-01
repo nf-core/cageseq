@@ -123,7 +123,11 @@ print(paste0("The current norm_range_min value is: ", norm_range_min))
 print(paste0("The current norm_range_max value is: ", norm_range_max))
 print(paste0("The current normalization method (norm_method) is: ", norm_method))
 print(paste0("The current t_norm value is: ", t_norm))
-print(paste0("The user-provided alpha value is: ", alpha, ". If this value is null, the calculated value shown on the plot is used for normalization: it is the median of the per-sample fitted alphas. Whether fitted or provided by the user, alpha is never allowed to be less than 1.05: a smaller value is replaced by 1.05."))
+if (alpha == "") {
+    print("No alpha value was provided (the alpha parameter is not set), so the calculated value shown on the plot is used for normalization: it is the median of the per-sample fitted alphas, which CAGEr never lets fall below 1.05.")
+} else {
+    print(paste0("The user-provided alpha value is: ", alpha, ". It is used for normalization instead of the calculated value shown on the plot. Alpha is never allowed to be less than 1.05: a smaller value is replaced by 1.05."))
+}
 
 revc_plot <- readRDS("reverse_cumulative_plot.rds")
 revc_plot
