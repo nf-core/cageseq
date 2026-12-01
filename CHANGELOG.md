@@ -112,9 +112,10 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - A `cageronly` or `maponly` run prints one warning at the start that lists the parameters of the other half that are
   set to a value other than their default, and carries on. `cager_sample_file` in a `maponly` run is part of that
   warning instead of an error; in a `fullpipeline` run it still stops the run.
-- The default output directory is `results_full` unless `maponly` or `cageronly` is set on the command line or in a
-  params file. `-profile test` without `--outdir` therefore writes to `results_full`; it wrote to `results_cageronly`,
-  because the profile sets the mode after the default has been derived.
+- `outdir` is required and has no default, as in the nf-core template; a run without `--outdir` stops at the start
+  with the parameter validation's message. The default was derived from the run mode (`results_full`,
+  `results_maponly` or `results_cageronly`) when the config was read, before a profile or a `-c` file could set the
+  mode, so `-profile test` wrote a full run to `results_cageronly`.
 - The custom containers of the CAGEr half are named `docker.io/nikitinpavel/bsgenomeforge:1.12.0`,
   `docker.io/nikitinpavel/cager:0.7.1` and `docker.io/sviatsidorov/rmarkdowner:1.5.3`. With the former `docker://`
   prefix Docker rejected the names (`invalid reference format`), so the CAGEr half could not run under

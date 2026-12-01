@@ -12,7 +12,7 @@ The [run mode](#run-modes) decides which half runs: both (`fullpipeline`), the m
 
 ## Pipeline parameters
 
-Please provide pipeline parameters via the Nextflow `-params-file` option or the CLI. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration except for parameters; see [docs](https://nf-co.re/usage/configuration#custom-configuration-files). In this pipeline, the default output directory is derived from the run mode before a profile or a `-c` file is read. A mode that is set only there is not seen, and the default is then `results_full`: right for `-profile test`, which runs the full pipeline, and named after the wrong mode for a `maponly` or `cageronly` run configured with `-c`.
+Please provide pipeline parameters via the Nextflow `-params-file` option or the CLI. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration except for parameters; see [docs](https://nf-co.re/usage/configuration#custom-configuration-files).
 
 The pipeline requires Nextflow 26.04.0 or later. Switches can be set in a params file (`maponly: true`) or on the command line, where `--maponly` and `--maponly true` switch an option on and `--unique_only false` switches one off.
 
@@ -20,11 +20,11 @@ The pipeline requires Nextflow 26.04.0 or later. Switches can be set in a params
 
 The run mode is set with three boolean parameters, `fullpipeline`, `maponly` and `cageronly`. All three are `false` by default, and exactly one of them has to be set to `true`.
 
-| Mode           | Parameter            | What runs                   | Reads from                | Default `--outdir`  |
-| -------------- | -------------------- | --------------------------- | ------------------------- | ------------------- |
-| `fullpipeline` | `fullpipeline: true` | mapping half and CAGEr half | `--input` or `--infolder` | `results_full`      |
-| `maponly`      | `maponly: true`      | mapping half                | `--input` or `--infolder` | `results_maponly`   |
-| `cageronly`    | `cageronly: true`    | CAGEr half                  | `--cager_sample_file`     | `results_cageronly` |
+| Mode           | Parameter            | What runs                   | Reads from                |
+| -------------- | -------------------- | --------------------------- | ------------------------- |
+| `fullpipeline` | `fullpipeline: true` | mapping half and CAGEr half | `--input` or `--infolder` |
+| `maponly`      | `maponly: true`      | mapping half                | `--input` or `--infolder` |
+| `cageronly`    | `cageronly: true`    | CAGEr half                  | `--cager_sample_file`     |
 
 ```yaml title="params.yaml"
 maponly: true
@@ -352,7 +352,7 @@ work                # Directory containing the nextflow working files
 # Other nextflow hidden files, eg. history of pipeline runs and old logs.
 ```
 
-If `--outdir` is not given, the results are written to `results_full`, `results_maponly` or `results_cageronly` in the launch directory, depending on the [run mode](#run-modes).
+`--outdir` has no default and has to be given in every run; a run without it stops at the start. Give each run its own output directory: a run overwrites the files of an earlier run in the same directory without a message.
 
 If you wish to repeatedly use the same parameters for multiple runs, rather than specifying each flag in the command, you can specify these in a params file.
 

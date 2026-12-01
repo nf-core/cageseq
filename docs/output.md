@@ -8,7 +8,7 @@ This document describes the output produced by the pipeline. The file names in t
 nextflow run nf-core/cageseq -profile <docker/singularity/institute> -params-file docs/examples/params.yaml
 ```
 
-The directories listed below will be created in the results directory after the pipeline has finished. All paths are relative to the top-level results directory, which is `--outdir` or, if that is not given, `results_full`, `results_maponly` or `results_cageronly` depending on the run mode.
+The directories listed below will be created in the results directory after the pipeline has finished. All paths are relative to the top-level results directory given with `--outdir`.
 
 ## Pipeline overview
 
