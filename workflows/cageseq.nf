@@ -54,7 +54,8 @@ workflow CAGESEQ {
 
     if (!params.maponly && !params.fullpipeline){
         if (!params.cager_sample_file ) {
-            exit 1, 'Sample list file is mandatory if mapping is not done within the pipeline.'
+            exit 1, 'The cageronly mode needs --cager_sample_file: the CAGEr sample list that names the bigWig or BAM files ' +
+                'to read, for example <outdir>/cager_sample_list/cager_sample_list.csv of a maponly run.'
         }
 
         // Amend the sample names of the user's list ('id' and 'new_name' columns)
