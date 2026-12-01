@@ -380,12 +380,20 @@ def validateCagerSampleList() {
     def list_file = file(params.cager_sample_file, checkIfExists: true)
     def header = list_file.readLines().find { line -> line.trim() }.split(',').collect { col -> col.trim() }
     def file_type = cagerSampleListFileType(header, params.cager_sample_file)
-    // one run reads either single-end or paired-end samples (CAGER_READIN stops on a list with both)
+    // single_end has to be true or false in lower case: bin/cager_readin.R reads BAM files as single-end only
+    // for the exact value true, so TRUE or True would make it read single-end BAM files as paired-end
     def list_rows = list_file.splitCsv(header: true, sep: ',')
+    def bad_single_end = list_rows.findAll { row -> !(row.single_end?.trim() in ['true', 'false']) }
+        .collect { row -> "${row.id} (${row.single_end})" }
+    if (bad_single_end) {
+        error("In the CAGEr sample list '${params.cager_sample_file}', the single_end field has to be true or false, " +
+            "in lower case; it is not for ${firstFewNames(bad_single_end)}.")
+    }
+    // one run reads either single-end or paired-end samples (CAGER_READIN stops on a list with both)
     stopOnMixedReadTypes(
         "The CAGEr sample list '${params.cager_sample_file}'",
-        list_rows.findAll { row -> row.single_end?.trim()?.toBoolean() }.collect { row -> row.id }.unique(),
-        list_rows.findAll { row -> !row.single_end?.trim()?.toBoolean() }.collect { row -> row.id }.unique())
+        list_rows.findAll { row -> row.single_end.trim() == 'true' }.collect { row -> row.id }.unique(),
+        list_rows.findAll { row -> row.single_end.trim() == 'false' }.collect { row -> row.id }.unique())
     if (file_type == 'bam') {
         def bracketed = list_file.splitCsv(header: true, sep: ',')
             .findAll { row -> row.path?.trim()?.startsWith('[') }
