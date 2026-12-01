@@ -163,6 +163,9 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   samples were paired with each other.
 - `ro-crate-metadata.json` is regenerated with nf-core tools 3.5.1 (`nf-core pipelines rocrate`); its description is
   the current README.
+- `CAGER_READIN` reads every alignment of the BAM files: CAGEr's own MAPQ threshold of 20 (`getCTSS()`'s default) is
+  switched off. With `unique_only: false` on the Bowtie 2 route it removed the reads below MAPQ 20 again, so the CAGEr
+  results were those of `unique_only: true`. A `cageronly` run on BAM files reads all their alignments.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),

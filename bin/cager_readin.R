@@ -178,9 +178,13 @@ if (tolower(data_type) == "bam"){
     stop("Either bigwig or bam files should be provided")
 }
 
-# Read in samples
+# Read in samples. mappingQualityThreshold = 0: CAGEr's default (20) would remove the alignments below MAPQ 20
+# from BAM files again, so that unique_only false on the Bowtie 2 route (every aligned read, no MAPQ filter)
+# would change the BAM files but not the CAGEr results. The mapping half decides which alignments are kept;
+# with unique_only true its BAM files hold MAPQ >= 20 only, so nothing changes there. bigWig files have no MAPQ.
 ce <- CAGEr::getCTSS(
     ce,
+    mappingQualityThreshold = 0,
     removeFirstG = F,
     correctSystematicG = F,
     useMulticore = multicore,
