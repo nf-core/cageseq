@@ -124,6 +124,8 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   prints whether alpha was given by the user or fitted, and the report says the same.
 - `INPUT_FROM_FOLDER` finds paired-end files with `files()` instead of `file()` with a glob pattern, which removes the
   warning `The file() function was called with a glob pattern`. The samples and files it emits are the same.
+- `tests/default.nf.test` snapshots the versions file as lines of text, so a version such as `2.30` is recorded as
+  `2.30`, not as the number `2.3`. No tool version changed; the snapshot was refreshed for the new form.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),

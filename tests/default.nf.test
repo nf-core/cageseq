@@ -22,8 +22,10 @@ nextflow_pipeline {
                 { assert snapshot(
                     // Number of successful tasks
                     workflow.trace.succeeded().size(),
-                    // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
-                    removeNextflowVersion("$outputDir/pipeline_info/cageseq_software_mqc_versions.yml"),
+                    // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions.
+                    // Read as lines of text, not with removeNextflowVersion(): nft-utils up to 1.3.0 parses the YAML, which turns a
+                    // version such as 2.30 into the number 2.3. The file is written sorted, so the order of its lines is stable.
+                    new File("$outputDir/pipeline_info/cageseq_software_mqc_versions.yml").readLines().findAll { line -> !line.contains('Nextflow:') },
                     // All stable path name, with a relative path
                     stable_name,
                     // All files with stable contents
