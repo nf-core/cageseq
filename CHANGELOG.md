@@ -115,6 +115,10 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - The default output directory is `results_full` unless `maponly` or `cageronly` is set on the command line or in a
   params file. `-profile test` without `--outdir` therefore writes to `results_full`; it wrote to `results_cageronly`,
   because the profile sets the mode after the default has been derived.
+- The custom containers of the CAGEr half are named `docker.io/nikitinpavel/bsgenomeforge:1.12.0`,
+  `docker.io/nikitinpavel/cager:0.7.1` and `docker.io/sviatsidorov/rmarkdowner:1.5.3`. With the former `docker://`
+  prefix Docker rejected the names (`invalid reference format`), so the CAGEr half could not run under
+  `-profile docker`. Singularity pulls the same images as before.
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),
