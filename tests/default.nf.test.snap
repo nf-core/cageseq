@@ -73,7 +73,6 @@
                 "bigwig/S1.Signal.Unique.str2.out.wig.bw",
                 "bigwig/S2.Signal.Unique.str1.out.wig.bw",
                 "bigwig/S2.Signal.Unique.str2.out.wig.bw",
-                "bigwig/versions.yml",
                 "cager",
                 "cager/cager_report.html",
                 "cager/intermediate_cagerobj",
@@ -139,7 +138,6 @@
                 "cager/tracks/S2_tagClusters.bed",
                 "cager/tracks/consensusClusters.bed",
                 "cager/tracks/enhancers.bed",
-                "cager/versions.yml",
                 "cager_sample_list",
                 "cager_sample_list/cager_sample_list.csv",
                 "cat_fastq",
@@ -405,15 +403,13 @@
                 "trimgalore/S2_trimmed_fastqc.html",
                 "trimgalore/S2_trimmed_fastqc.zip",
                 "txdb",
-                "txdb/annotation_from_gtf.sqlite",
-                "txdb/versions.yml"
+                "txdb/annotation_from_gtf.sqlite"
             ],
             [
                 "S1.Signal.Unique.str1.out.wig.bw:md5,a6308273725810f93923a91fb650b63c",
                 "S1.Signal.Unique.str2.out.wig.bw:md5,dab36ec296042d3e4811a759de30de6d",
                 "S2.Signal.Unique.str1.out.wig.bw:md5,0ebe571f3acd190577705f74c33bb841",
                 "S2.Signal.Unique.str2.out.wig.bw:md5,f6ff9018619e8a5e1d8a43d1000d6d6c",
-                "versions.yml:md5,e0b3ed022d7932600a8504327c7c7741",
                 "sample_tag_cluster_count.txt:md5,c97fe9680a676d075cb366bbeab385a2",
                 "consensus_cluster_per_sample_ctss.csv:md5,6cb84b84940ef5b4761e066f075e732f",
                 "consensus_clusters_tpm.csv:md5,31bccedcd9040873245c6dc3141ef641",
@@ -430,7 +426,6 @@
                 "S2_tagClusters.bed:md5,d67acc922e264d41a5dac4e245dcc12b",
                 "consensusClusters.bed:md5,6b9473895cb28146d5966c1bd81b6f48",
                 "enhancers.bed:md5,5de25dd997f1a3a015ef75884a46e47e",
-                "versions.yml:md5,7db41f38d79f8ff7cc4e7657b608b7c7",
                 "S1.merged.fastq.gz:md5,ca18b4fa628ed44503b8460127a09b21",
                 "S2.merged.fastq.gz:md5,06441d516d826d0a2e3be66f5a66c97b",
                 "S1.trim.fastq.gz:md5,08f3ce69b949ce6eaeeb52b4cbc83c22",
@@ -515,14 +510,13 @@
                 "sjdbInfo.txt:md5,5c12a529a6f59acf6df30ab50ea141c8",
                 "sjdbList.fromGTF.out.tab:md5,5d877fe7997f52c923fce336180e9266",
                 "sjdbList.out.tab:md5,b25aa849b287bd34d41dc8880a8b2509",
-                "transcriptInfo.tab:md5,536e5bfbfb6f23e55ad2ab874ffccb0e",
-                "versions.yml:md5,58cf352c2dda451f443dda1a338b8b5c"
+                "transcriptInfo.tab:md5,536e5bfbfb6f23e55ad2ab874ffccb0e"
             ]
         ],
         "meta": {
             "nf-test": "0.9.2",
             "nextflow": "26.10.6"
         },
-        "timestamp": "2026-12-01T12:27:47.696805505"
+        "timestamp": "2026-12-01T17:27:14.938970302"
     }
 }
