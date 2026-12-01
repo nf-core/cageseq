@@ -241,7 +241,7 @@ The report follows the analysis from the raw tag counts to the enhancers. Each s
 4. **Consensus clustering**: number of consensus clusters with signal per sample and a PCA of the samples.
 5. **Enhancer calling**: number of enhancers per sample, their annotation by genomic region and a PCA of the samples.
 6. **Genome browser tracks**: description of the track files.
-7. **Session info**: versions of the R packages.
+7. **Session info**: versions of R and the R packages in the container that rendered the report; the analysis steps ran in another container, whose versions are in `pipeline_info/cageseq_software_mqc_versions.yml`.
 
 Where the samples are not clustered, they are shown in the order described under [Sample order](https://nf-co.re/cageseq/usage#sample-order). The sequence logos are shown in the report for up to 60 samples; with more samples they are only saved as files. The dinucleotide frequencies are drawn as bar plots for up to 10 samples and as heatmaps for more.
 

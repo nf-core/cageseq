@@ -97,7 +97,7 @@ For each pair of samples, a TSS is included in the correlation calculation if it
 The sample correlation plot is for diagnostic purposes, such as highlighting batch effects.
 The self-correlation diagonal runs from the top-right to the bottom-left cell.
 The `corrplot_tagCountThreshold` is shared with correlation plots further below.
-For a higher-resolution plot, check the PDF file saved in the `results/cager/plots` folder.
+For a higher-resolution plot, check the PDF file saved in the `cager/plots` folder of the results directory (`--outdir`).
 
 ```{r eval=several_samples, include=TRUE, echo=FALSE}
 print(paste0("The current corrplot_tagCountThreshold value is: ", corrplot_tagCountThreshold))
@@ -199,7 +199,7 @@ For each pair of samples, a TSS is included in the correlation calculation if it
 The plot is for diagnostic purposes, such as highlighting batch effects.
 Normalization should have removed batch effects to some extent.
 The self-correlation diagonal runs from the top-right to the bottom-left cell.
-For a higher-resolution plot, check the PDF file saved in the `results/cager/plots` folder.
+For a higher-resolution plot, check the PDF file saved in the `cager/plots` folder of the results directory (`--outdir`).
 
 ```{r eval=several_samples, include=TRUE, echo=FALSE}
 print(paste0("The current corrplot_tagCountThreshold value is: ", corrplot_tagCountThreshold))
@@ -290,7 +290,7 @@ tag_clusters_count_plot
 ### Tag cluster annotation
 ChIPseeker annotation of genomic regions where tag clusters reside.
 The region labels are extracted from a TxDb object generated from the GTF file provided by the user.
-You can find this file in the `results/txdb` folder.
+You can find this file in the `txdb` folder of the results directory (`--outdir`).
 Two parameters should be defined for the annotation: `tssregion_up` and `tssregion_down`.
 They correspond to the upstream and downstream distance from the TSS of *an annotated* transcript to include into the TSS region for the ChIPseeker annotation.
 `tssregion_up` should be negative, `tssregion_down` should be positive.
@@ -388,7 +388,7 @@ if (show_logos) {
         "the dominant TSS region logos in this report. Instead, the per-sample ", 
         "dominant TSS region logos of ",
         "the tag clusters that are annotated as promoters are ",
-        "saved separately in the results/cager/plots folder, where they can be ",
+        "saved separately in the cager/plots folder of the results directory (--outdir), where they can be ",
         "viewed individually. The number of bases included upstream of the ",
         "dominant TSS is set by the user with the tsslogo_upstream parameter."))
 }
@@ -508,7 +508,7 @@ cat(needs_consensus)
 ```
 
 ## Genome browser tracks
-All tracks are saved in the `results/cager/tracks` folder. They are written without `track` header lines, so when a BED file is loaded as a UCSC custom track, a header line can be added as needed (for example to switch the strand colouring of the consensus clusters on).
+All tracks are saved in the `cager/tracks` folder of the results directory (`--outdir`). They are written without `track` header lines, so when a BED file is loaded as a UCSC custom track, a header line can be added as needed (for example to switch the strand colouring of the consensus clusters on).
 
 ### TSS signal (bigWig)
 For each sample, four bigWig files hold the signal of the individual TSSs (CTSSs), one per strand: `<sample>_raw_plus.bw` and `<sample>_raw_minus.bw` contain the raw tag counts, `<sample>_normalized_plus.bw` and `<sample>_normalized_minus.bw` the normalized values (TPM).
@@ -526,7 +526,7 @@ cat(needs_two_samples, "The file is not written.")
 
 `consensusClusters.bed` contains one feature per consensus cluster spanning the whole cluster.
 No dominant TSS or interquantile range is drawn, because these differ between the samples that contribute to a consensus cluster.
-The name of each feature is the identifier of the cluster, which ends in its strand (for example `chrIII:17250-17274:+`) and is the same identifier as in the `names` column of `results/cager/tables/consensus_clusters_tpm.csv`.
+The name of each feature is the identifier of the cluster, which ends in its strand (for example `chrIII:17250-17274:+`) and is the same identifier as in the `names` column of `cager/tables/consensus_clusters_tpm.csv`.
 The score column holds the expression of the consensus cluster summed over all samples (TPM), and the features are coloured by strand: red for the plus strand and blue for the minus strand.
 IGV applies these colours directly; in the UCSC Genome Browser they are shown when the track line contains `itemRgb="On"`.
 
@@ -541,6 +541,7 @@ Enhancers are bidirectional, so their strand is `.`.
 The file is empty when no enhancers were called.
 
 ## Session info
+The R session that rendered this report, in the container of the report step. The analysis steps ran in another container, with other versions of R and CAGEr; the versions of every step are in `pipeline_info/cageseq_software_mqc_versions.yml` of the results directory and in the MultiQC report.
 
 ```{r eval=TRUE, include=TRUE, echo=FALSE}
 sessionInfo()
