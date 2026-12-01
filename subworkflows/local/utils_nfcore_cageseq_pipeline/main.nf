@@ -332,6 +332,22 @@ def validateCagerSampleList() {
 }
 
 //
+// The CAGEr half with one sample: the steps that compare samples need two or more, and the
+// R scripts skip them (they write no file, and the report's section says why). This warning
+// names them in the console. Called by the main workflow once the number of samples is
+// known: in a cageronly run from the rows of the sample list, in a fullpipeline run from
+// the sample sheet or the folder.
+//
+def warnStepsSkippedWithOneSample(int n_samples) {
+    if (n_samples == 1) {
+        log.warn "This run has one sample. These steps of the CAGEr half compare samples, need two or more, " +
+            "and are skipped: the correlation of samples at the raw and at the normalized tag count level, and " +
+            "the PCA of samples based on normalized tag counts, on consensus clusters and on enhancer expression. " +
+            "The CAGEr report says so in their sections."
+    }
+}
+
+//
 // File type that the CAGEr half reads in a cageronly run, from the header of the CAGEr
 // sample list (there is no parameter for it):
 //   id,single_end,path,new_name           one BAM file per sample      -> 'bam'

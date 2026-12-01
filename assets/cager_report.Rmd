@@ -56,6 +56,12 @@ order_samples <- function(x) {
 norm_is_power_law <- norm_method == "powerLaw"
 norm_is_simple_tpm <- norm_method == "simpleTpm"
 norm_is_none <- norm_method == "none"
+
+# The correlations of samples and the PCA plots of samples need two or more samples. With one sample
+# the scripts skip them and write no files, and their sections show the note below instead of a plot.
+n_samples <- length(CAGEr::sampleLabels(ce))
+several_samples <- n_samples >= 2
+needs_two_samples <- "**Not done: this step needs two or more samples, and this run has one.**"
 ```
 
 # Results of CAGEr analysis
@@ -90,7 +96,7 @@ The self-correlation diagonal runs from the top-right to the bottom-left cell.
 The `corrplot_tagCountThreshold` is shared with correlation plots further below.
 For a higher-resolution plot, check the PDF file saved in the `results/cager/plots` folder.
 
-```{r eval=TRUE, include=TRUE, echo=FALSE}
+```{r eval=several_samples, include=TRUE, echo=FALSE}
 print(paste0("The current corrplot_tagCountThreshold value is: ", corrplot_tagCountThreshold))
 
 corr_m <- readRDS("CTSS_correlations_matrix.rds")
@@ -98,6 +104,10 @@ sample_size <- dim(corr_m)[1]
 heatmap_cex <- sample_size^(-0.2)
 hm_plot <- readRDS("CTSS_correlations_plot.rds")
 eval(hm_plot$call)
+```
+
+```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
+cat(needs_two_samples)
 ```
 
 ## Normalization
@@ -188,7 +198,7 @@ Normalization should have removed batch effects to some extent.
 The self-correlation diagonal runs from the top-right to the bottom-left cell.
 For a higher-resolution plot, check the PDF file saved in the `results/cager/plots` folder.
 
-```{r eval=TRUE, include=TRUE, echo=FALSE}
+```{r eval=several_samples, include=TRUE, echo=FALSE}
 print(paste0("The current corrplot_tagCountThreshold value is: ", corrplot_tagCountThreshold))
 
 corr_m <- readRDS("norm_CTSS_correlations_matrix.rds")
@@ -198,14 +208,22 @@ hm_plot <- readRDS("norm_CTSS_correlations_plot.rds")
 eval(hm_plot$call)
 ```
 
+```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
+cat(needs_two_samples)
+```
+
 ### PCA plot of samples, based on normalized tag counts
 PCA was run on all samples, using the top 500 most variable TSSs, according to normalised tag counts (TPM). 
 If fewer than 500 TSSs are available, all TSSs are used.
 The variance explained by each principal component is shown in parentheses.
 
-```{r eval=TRUE, include=TRUE, echo=FALSE}
+```{r eval=several_samples, include=TRUE, echo=FALSE}
 pca_plot <- readRDS("CTSS_pca_plot.rds")
 pca_plot
+```
+
+```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
+cat(needs_two_samples)
 ```
 
 ## Tag clustering
@@ -411,9 +429,13 @@ cc_plot
 PCA of samples, calculated on the TPM values of the top 500 most variable consensus clusters across samples (if fewer than 500 consensus clusters are available, all of them are used).
 The variance explained by each principal component is shown in parentheses.
 
-```{r eval=TRUE, include=TRUE, echo=FALSE}
+```{r eval=several_samples, include=TRUE, echo=FALSE}
 ccp_plot <- readRDS("consensus_clusters_pca_plot.rds")
 ccp_plot
+```
+
+```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
+cat(needs_two_samples)
 ```
 
 ## Enhancer calling
@@ -461,9 +483,13 @@ PCA of samples, calculated on the TPM values of the top 500 most variable enhanc
 If fewer than 500 enahncers are available, all enhancers are used.
 The variance explained by each principal component is shown in parentheses.
 
-```{r eval=TRUE, include=TRUE, echo=FALSE}
+```{r eval=several_samples, include=TRUE, echo=FALSE}
 enh_p_plot <- readRDS("enhancer_expression_pca_plot.rds")
 enh_p_plot
+```
+
+```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
+cat(needs_two_samples)
 ```
 
 ## Genome browser tracks

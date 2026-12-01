@@ -15,7 +15,8 @@ process CAGER_TAGCLUSTER_QC {
     output:
     path "tables/*.csv", emit: counts_csv
     tuple path("plots/*plot.pdf"), path("plots/*plot.rds"), emit: plots
-    path "plots/*correlations_matrix.rds", emit: correlation_rds
+    // not written with one sample: the correlation of samples needs two or more
+    path "plots/*correlations_matrix.rds", emit: correlation_rds, optional: true
     path "plots/*_error.txt", emit: error_logs, optional: true
     path "versions.yml", emit: versions
 

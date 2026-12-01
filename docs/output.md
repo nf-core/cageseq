@@ -245,6 +245,8 @@ The report follows the analysis from the raw tag counts to the enhancers. Each s
 
 Where the samples are not clustered, they are shown in the order described under [Sample order](https://nf-co.re/cageseq/usage#sample-order). The sequence logos are shown in the report for up to 60 samples; with more samples they are only saved as files. The dinucleotide frequencies are drawn as bar plots for up to 10 samples and as heatmaps for more.
 
+With one sample, the steps that compare samples are skipped: the two correlations of samples and the three PCA plots of samples. Their files (`CTSS_correlations_*`, `norm_CTSS_correlations_*`, `CTSS_pca_plot.*`, `consensus_clusters_pca_plot.*`, `enhancer_expression_pca_plot.*`) are not written, their sections in the report state that the step needs two or more samples, and a warning at the start of the run names them.
+
 If a part of the analysis cannot produce its plot (for example the sequence logo of a sample without tag clusters in promoters, or the enhancer plots when no enhancer was called), the report shows a placeholder with a message in its place, and the error message, if there was one, is saved as `plots/*_error.txt`. The pipeline does not stop in these cases.
 
 ### CAGEr objects

@@ -128,8 +128,14 @@ save_plot(
 # bypassing the automatic selection of this assay
 # uses function from qc_plots.R
 
-plot_correlation(
-    datatype="CTSS",
-    dataframe=CTSStagCountDF(ce),
-    corrplot_tagCountThreshold=corrplot_tagCountThreshold)
-print("CTSS correlation plotted")
+# The correlation of samples needs two or more samples (with one, CAGEr's correlationMatrix() stops in
+# combn()). With one sample the step is skipped and its files are not written; the report says why.
+if (length(CAGEr::sampleLabels(ce)) >= 2) {
+    plot_correlation(
+        datatype="CTSS",
+        dataframe=CTSStagCountDF(ce),
+        corrplot_tagCountThreshold=corrplot_tagCountThreshold)
+    print("CTSS correlation plotted")
+} else {
+    message("; Skipped: correlation of samples at the raw tag count level. It needs two or more samples, and this run has one.")
+}

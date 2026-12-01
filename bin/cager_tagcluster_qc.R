@@ -148,18 +148,33 @@ for (i in 1:ncol(count_mat)){
 }
 count_matmat <- as.matrix(count_mat)
 
-plot_correlation(
-    datatype="norm_CTSS",
-    dataframe=CTSSnormalizedTpmDF(ce),
-    corrplot_tagCountThreshold=corrplot_tagCountThreshold)
-print("Normalized CTSS correlation plotted")
+# The correlation of samples and the PCA plots of samples need two or more samples (one sample gives no
+# correlation and no second principal component). With one sample they are skipped and their files are
+# not written; the report says why.
+n_samples <- length(CAGEr::sampleLabels(ce))
+skip_message <- function(step) {
+    message("; Skipped: ", step, ". It needs two or more samples, and this run has one.")
+}
+if (n_samples >= 2) {
+    plot_correlation(
+        datatype="norm_CTSS",
+        dataframe=CTSSnormalizedTpmDF(ce),
+        corrplot_tagCountThreshold=corrplot_tagCountThreshold)
+    print("Normalized CTSS correlation plotted")
+} else {
+    skip_message("correlation of samples at the normalized tag count level")
+}
 
-pca_plot <- plot_pcs(count_matmat)
-save_plot(
-    "CTSS_pca_plot.pdf",
-    pca_plot
-)
-print("CTSS PCA plotted")
+if (n_samples >= 2) {
+    pca_plot <- plot_pcs(count_matmat)
+    save_plot(
+        "CTSS_pca_plot.pdf",
+        pca_plot
+    )
+    print("CTSS PCA plotted")
+} else {
+    skip_message("PCA of samples, based on normalized tag counts")
+}
 
 
 # extract tag clusters to GRanger object
@@ -352,8 +367,12 @@ save_plot(
 print("Number of non-zero consensus clusters plotted")
 
 # plot PCAs
-pca_plot <- plot_pcs(consclustTpm)
-save_plot(
-    "consensus_clusters_pca_plot.pdf",
-    pca_plot)
-print("Consensus cluster PCA plotted")
+if (n_samples >= 2) {
+    pca_plot <- plot_pcs(consclustTpm)
+    save_plot(
+        "consensus_clusters_pca_plot.pdf",
+        pca_plot)
+    print("Consensus cluster PCA plotted")
+} else {
+    skip_message("PCA of samples, based on consensus clusters")
+}

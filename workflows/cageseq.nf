@@ -8,6 +8,7 @@ include { paramsSummaryMap          } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc      } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText    } from '../subworkflows/local/utils_nfcore_cageseq_pipeline'
 include { cagerSampleListFileType   } from '../subworkflows/local/utils_nfcore_cageseq_pipeline'
+include { warnStepsSkippedWithOneSample } from '../subworkflows/local/utils_nfcore_cageseq_pipeline'
 include { softwareVersionsToYAML      } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 
 // input readers
@@ -62,6 +63,8 @@ workflow CAGESEQ {
         def list_file = file(params.cager_sample_file, checkIfExists: true)
         def list_header = list_file.readLines().find { line -> line.trim() }.split(',').collect { col -> col.trim() }
         def list_rows = list_file.splitCsv(header: true, sep: ',')
+        // one row per sample; with one sample, the steps that compare samples are skipped
+        warnStepsSkippedWithOneSample(list_rows.size())
         // The file type that CAGEr reads follows from the columns of the list:
         // path (BAM) or path1 and path2 (bigWig)
         cager_file_type = cagerSampleListFileType(list_header, params.cager_sample_file)
@@ -193,6 +196,10 @@ workflow CAGESEQ {
             ordered_ids = PARAMETER_CHECKS.out.ch_fastq
                 .map { meta, _fastq -> meta.id }
                 .toSortedList { a, b -> naturalKey(a) <=> naturalKey(b) }
+        }
+        // in the fullpipeline mode, with one sample the CAGEr steps that compare samples are skipped
+        if (params.fullpipeline) {
+            ordered_ids.subscribe { ids -> warnStepsSkippedWithOneSample(ids.size()) }
         }
         merged_sample_file = ch_sample_files
             .map { table_line -> table_line.text.trim() }

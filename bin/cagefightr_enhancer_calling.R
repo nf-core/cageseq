@@ -102,6 +102,8 @@ dir.create(file.path("intermediate_cagerobj"))
 
 # Read in CAGEexp object
 ce <- readRDS(ce_path)
+# number of samples: the PCA of samples needs two or more
+n_samples <- length(CAGEr::sampleLabels(ce))
 
 # annotate enhancers with transcript database information
 tx_annotation_obj <- loadDb(tx_annotation)
@@ -111,10 +113,11 @@ print("Annotation in TxDb is loaded")
 outFileNameSamples <- file.path(
     "tables", "enhancer_expression_per_sample.tsv")
 
-# The three enhancer-related plots that the CAGEr report expects to exist.
+# The enhancer-related plots that the CAGEr report expects to exist (the PCA plot only with two or more
+# samples: with one it is skipped, and the report says why).
 enhancer_plot_files <- c(
     "chipseeker_enhancer_annotation_plot.pdf",
-    "enhancer_expression_pca_plot.pdf",
+    if (n_samples >= 2) "enhancer_expression_pca_plot.pdf",
     "enhancer_count_per_sample_plot.pdf")
 
 # Put the same placeholder plot (bearing the given message) in place of every
@@ -200,12 +203,17 @@ enhancer_status <- tryCatch({
         print("Enhancer expressions per sample saved to file")
 
         # plot PCA of enhancer expression per sample
-        pca_plot <- plot_pcs(
-            count_matrix=enhancer_expr_per_sample)
-        save_plot(
-            "enhancer_expression_pca_plot.pdf",
-            pca_plot)
-        print("PCA plot of enhancer expression per sample saved")
+        # the PCA of samples needs two or more samples; with one it is skipped and its file is not written
+        if (n_samples >= 2) {
+            pca_plot <- plot_pcs(
+                count_matrix=enhancer_expr_per_sample)
+            save_plot(
+                "enhancer_expression_pca_plot.pdf",
+                pca_plot)
+            print("PCA plot of enhancer expression per sample saved")
+        } else {
+            message("; Skipped: PCA of samples, based on enhancer expression. It needs two or more samples, and this run has one.")
+        }
 
         # count and plot number of enhancers per sample
         sample_enhancer_count <- count_number_of_enhancers(

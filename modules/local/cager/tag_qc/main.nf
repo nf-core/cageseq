@@ -14,7 +14,8 @@ process CAGER_TAG_QC {
 
     output:
     path "intermediate_cagerobj/annotated_cagexp.rds", emit: cager_rds
-    path "plots/*correlations_matrix.rds", emit: correlation_rds
+    // not written with one sample: the correlation of samples needs two or more
+    path "plots/*correlations_matrix.rds", emit: correlation_rds, optional: true
     tuple path("plots/*plot.pdf"), path("plots/*plot.rds"), emit: plots
     path "versions.yml", emit: versions
 

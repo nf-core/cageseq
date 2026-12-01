@@ -133,6 +133,11 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - A `maponly` or `fullpipeline` run that stops before every sample is mapped no longer writes
   `cager_sample_list/cager_sample_list.csv` with the samples that got through; it writes no list and prints a warning
   naming the samples without mapped files.
+- The CAGEr half runs with one sample. The steps that compare samples, which need two or more, are skipped: the
+  correlations of samples at the raw and the normalized tag count level and the PCA plots of samples based on
+  normalized tag counts, consensus clusters and enhancer expression. A warning at the start names them, and their
+  sections in the report say that the step needs two or more samples. With one sample the run failed in
+  `CAGER_TAG_QC` (`Error in combn(ncol(object), 2) : n < m`).
 - The `genome` parameter is removed, with the unused functions `getGenomeAttribute` and `genomeExistsError`
   and the commented-out include of `conf/igenomes.config`. The pipeline never loaded iGenomes references.
 - The parameter schema is stricter: `alpha` is a number (it could not be set while validation was on),
