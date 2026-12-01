@@ -17,6 +17,7 @@ include { UTILS_NFCORE_PIPELINE     } from '../../nf-core/utils_nfcore_pipeline'
 include { UTILS_NEXTFLOW_PIPELINE   } from '../../nf-core/utils_nextflow_pipeline'
 include { logColours                } from '../../nf-core/utils_nfcore_pipeline'
 include { getWorkflowVersion        } from '../../nf-core/utils_nfcore_pipeline'
+include { folderReadNaming          } from '../input_from_folder/main.nf'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -257,19 +258,16 @@ def validateSampleSheetReadType() {
 }
 
 //
-// The folder (--infolder): the files that INPUT_FROM_FOLDER reads (the same two patterns),
-// grouped by their name without the read marker (_R1 or _R2, or else _1 or _2, the last one
-// in the name) and directory. A group with a read 2 file is paired-end, one without is
-// single-end. The groups are named by the part of the file name before the read marker.
+// The folder (--infolder): the files that INPUT_FROM_FOLDER reads (the same naming scheme,
+// folderReadNaming()), grouped by their name without the read marker and directory. A group
+// with a read 2 file is paired-end, one without is single-end. The groups are named by the
+// part of the file name before the read marker.
 //
 def validateFolderReadType() {
-    def fastq_files = (files("${params.infolder}/**_R{1,2}*fastq.gz") + files("${params.infolder}/**_{1,2}*fastq.gz")).unique()
+    def naming = folderReadNaming(params.infolder)
     def read_groups = [:]
-    fastq_files.each { fastq ->
-        def marker = (fastq.name =~ /^(.*)_R([12])(.*)$/)
-        if (!marker.matches()) {
-            marker = (fastq.name =~ /^(.*)_([12])(.*)$/)
-        }
+    files(naming.pattern).each { fastq ->
+        def marker = (fastq.name =~ naming.marker)
         if (marker.matches()) {
             def key = "${fastq.parent}/${marker.group(1)}|${marker.group(3)}"
             def group = read_groups.get(key, [name: marker.group(1), has_read_2: false])

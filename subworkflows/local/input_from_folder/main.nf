@@ -17,25 +17,15 @@ workflow INPUT_FROM_FOLDER {
             "(S1, S2, ..., S10), so the --sort_samples option is ignored."
     }
 
-    // The folder holds paired-end data if any file name marks a second read: _R2 (Illumina
-    // naming) or, failing that, _2. files() always returns the list of matching files, so
-    // its size is their number. (file() returns a list only when several files match, and
-    // Nextflow warns when it is called with a glob pattern.)
-    def any_R2_file = files("$infolder/**_R2*fastq.gz")
-    def singleEnd = true
-    if (any_R2_file.size() > 0){
-        singleEnd = false
-    }
-    if (singleEnd){
-        def any_2_file = files("$infolder/**_2*fastq.gz")
-        if (any_2_file.size() > 0){
-            singleEnd = false
-        }
-    }
+    // One naming scheme for the whole folder (folderReadNaming below): the files with _R1/_R2 if
+    // there are any, otherwise those with _1/_2. The folder holds paired-end data if a file of
+    // that scheme marks a second read.
+    def naming = folderReadNaming(infolder)
+    def singleEnd = !naming.paired
 
     ch_fastq = channel
         .fromFilePairs(
-            ["$infolder/**_R{1,2}*fastq.gz", "$infolder/**_{1,2}*fastq.gz"],
+            naming.pattern,
             size: singleEnd ? 1 : 2)
         .map{
             old_meta, fastq ->
@@ -72,4 +62,21 @@ workflow INPUT_FROM_FOLDER {
 
     emit:
     ch_fastq
+}
+
+//
+// Naming scheme of the FASTQ files in a folder given with --infolder. Illumina's _R1/_R2 if any
+// file name has it; otherwise _1/_2. Only the files of that one scheme are read. Both patterns
+// together let a single-end folder whose names hold _2 elsewhere (a date such as _20171106)
+// count as paired-end, and its samples were then paired with each other. files() returns the
+// list of matching files. Also used by validateFolderReadType() at the start of the run.
+//
+def folderReadNaming(String infolder) {
+    def illumina = files("${infolder}/**_R{1,2}*fastq.gz").size() > 0
+    return [
+        pattern: illumina ? "${infolder}/**_R{1,2}*fastq.gz" : "${infolder}/**_{1,2}*fastq.gz",
+        // the read marker in a file name: the last _R1/_R2, or the last _1/_2
+        marker: illumina ? /^(.*)_R([12])(.*)$/ : /^(.*)_([12])(.*)$/,
+        paired: files(illumina ? "${infolder}/**_R2*fastq.gz" : "${infolder}/**_2*fastq.gz").size() > 0,
+    ]
 }
