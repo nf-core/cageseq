@@ -10,6 +10,7 @@ include { methodsDescriptionText    } from '../subworkflows/local/utils_nfcore_c
 include { cagerSampleListFileType   } from '../subworkflows/local/utils_nfcore_cageseq_pipeline'
 include { warnStepsSkippedWithOneSample } from '../subworkflows/local/utils_nfcore_cageseq_pipeline'
 include { warnSampleNumThrAboveSamples } from '../subworkflows/local/utils_nfcore_cageseq_pipeline'
+include { readsArePairedEnd } from '../subworkflows/local/utils_nfcore_cageseq_pipeline'
 include { softwareVersionsToYAML      } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 
 // input readers
@@ -304,6 +305,13 @@ workflow CAGESEQ {
     //
     ch_multiqc_config        = channel.fromPath(
         "$projectDir/assets/multiqc_config.yml", checkIfExists: true)
+    // With paired-end reads, the settings that give a sample one row in General Statistics are added to the
+    // config (one file: the module passes each config input to one --config option)
+    if ((params.fullpipeline || params.maponly) && readsArePairedEnd()) {
+        ch_multiqc_config = ch_multiqc_config
+            .concat(channel.fromPath("$projectDir/assets/multiqc_config_paired_end.yml", checkIfExists: true))
+            .collectFile(name: 'multiqc_config.yml', newLine: true, sort: false)
+    }
     ch_multiqc_custom_config = params.multiqc_config ?
         channel.fromPath(params.multiqc_config, checkIfExists: true) :
         channel.empty()

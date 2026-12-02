@@ -138,6 +138,9 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   normalized tag counts, consensus clusters and enhancer expression. A warning at the start names them, and their
   sections in the report say that the step needs two or more samples. With one sample the run failed in
   `CAGER_TAG_QC` (`Error in combn(ncol(object), 2) : n < m`).
+- With paired-end reads, a sample has one row in MultiQC's General Statistics, with its two reads as sub-rows
+  (`Read 1`, `Read 2`), instead of six rows (`S1`, `S1_1`, `S1_2`, `S1_1_val_1`, `S1_2_val_2`,
+  `S1_1_val_1_S1_2_val_2`); `assets/multiqc_config_paired_end.yml` is added to the MultiQC config in such runs.
 - The FASTQ files of a sample read from an input folder are concatenated in lane order (`L001`, `L002`, ...), then by
   file name; before, in the order in which Nextflow listed them.
 - A run stops at the start when two different sample names become the same name after the automatic amendment

@@ -1,0 +1,16 @@
+# Added to assets/multiqc_config.yml in runs with paired-end reads (workflows/cageseq.nf), so that a sample has
+# one row in the General Statistics table: the files of read 1 and read 2 are named <sample>_1 and <sample>_2
+# (FastQC of the raw reads, Trim Galore! reports) and <sample>_1_val_1 and <sample>_2_val_2 (FastQC of the
+# trimmed reads); they become the sub-rows "Read 1" and "Read 2" of the sample. The Cutadapt log of a pair is
+# named after both trimmed files (<sample>_1_val_1_<sample>_2_val_2), which is cut back to the sample name.
+# Not used with single-end reads, where a name ending in _1 or _2 belongs to the sample itself (WT_1, WT_2).
+table_sample_merge:
+  "Read 1":
+    - "_1"
+    - "_1_val_1"
+  "Read 2":
+    - "_2"
+    - "_2_val_2"
+extra_fn_clean_exts:
+  - type: regex
+    pattern: "_1_val_1_.*_2_val_2$"

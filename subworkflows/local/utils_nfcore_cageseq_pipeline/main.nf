@@ -190,6 +190,19 @@ def warnNogtrim() {
 }
 
 //
+// Whether the reads of a fullpipeline or maponly run are paired-end, from the sample sheet (its single_end
+// column, read as create_fastq_channel() reads it) or the folder (folderReadNaming()). A run has one kind only
+// (validateSampleSheetReadType(), validateFolderReadType()). Used to give MultiQC its paired-end settings.
+//
+def readsArePairedEnd() {
+    if (params.input) {
+        def first_row = file(params.input, checkIfExists: true).splitCsv(header: true, sep: ',').first()
+        return !first_row.single_end?.trim()?.toBoolean()
+    }
+    return folderReadNaming(params.infolder).paired
+}
+
+//
 // Pairs of CAGEr parameters that bound a range: the lower one must be below the upper one. The schema checks
 // each value alone (iq_low and iq_high between 0 and 1); a swapped or empty range passed until CAGEr used it.
 // The fitting range of the power law is read only with --norm_method powerLaw. tssregion_up and tssregion_down
