@@ -444,6 +444,21 @@ def warnStepsSkippedWithOneSample(int n_samples) {
 }
 
 //
+// --sample_num_thr above the number of samples of the CAGEr half. CAGEr's filterLowExpCTSS() then uses the
+// number of samples instead (CAGEr 2.19.2, flagLowExpCTSS(): nr.pass.threshold >= min(nrPassThreshold,
+// ncol(object))), so the threshold of the run is not the one the user set; this warning says so. Called where
+// warnStepsSkippedWithOneSample() is, with the samples counted the same way.
+//
+def warnSampleNumThrAboveSamples(int n_samples) {
+    if (params.sample_num_thr > n_samples) {
+        def samples = n_samples == 1 ? 'the 1 sample' : "the ${n_samples} samples"
+        log.warn "--sample_num_thr is ${params.sample_num_thr}, more than the number of samples of this run " +
+            "(${n_samples}). CAGEr then uses the number of samples instead: a TSS is kept for tag clustering " +
+            "when its signal is above --ctss_thr (${params.ctss_thr}) in all of ${samples}."
+    }
+}
+
+//
 // File type that the CAGEr half reads in a cageronly run, from the header of the CAGEr
 // sample list (there is no parameter for it):
 //   id,single_end,path,new_name           one BAM file per sample      -> 'bam'

@@ -9,6 +9,7 @@ include { paramsSummaryMultiqc      } from '../subworkflows/nf-core/utils_nfcore
 include { methodsDescriptionText    } from '../subworkflows/local/utils_nfcore_cageseq_pipeline'
 include { cagerSampleListFileType   } from '../subworkflows/local/utils_nfcore_cageseq_pipeline'
 include { warnStepsSkippedWithOneSample } from '../subworkflows/local/utils_nfcore_cageseq_pipeline'
+include { warnSampleNumThrAboveSamples } from '../subworkflows/local/utils_nfcore_cageseq_pipeline'
 include { softwareVersionsToYAML      } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 
 // input readers
@@ -65,8 +66,11 @@ workflow CAGESEQ {
         def list_header = list_file.readLines().find { line -> line.trim() }.split(',').collect { col -> col.trim() }
         def list_rows = list_file.splitCsv(header: true, sep: ',')
         // CAGEr merges the rows with the same new_name into one sample (rows with a blank new_name
-        // are left out); with one sample, the steps that need two or more are skipped
-        warnStepsSkippedWithOneSample(list_rows.collect { row -> row.new_name?.trim() }.findAll { name -> name }.unique().size())
+        // are left out); with one sample, the steps that need two or more are skipped, and a
+        // --sample_num_thr above the number of samples is replaced by it in CAGEr
+        def n_cager_samples = list_rows.collect { row -> row.new_name?.trim() }.findAll { name -> name }.unique().size()
+        warnStepsSkippedWithOneSample(n_cager_samples)
+        warnSampleNumThrAboveSamples(n_cager_samples)
         // The file type that CAGEr reads follows from the columns of the list:
         // path (BAM) or path1 and path2 (bigWig)
         cager_file_type = cagerSampleListFileType(list_header, params.cager_sample_file)
@@ -199,9 +203,13 @@ workflow CAGESEQ {
                 .map { meta, _fastq -> meta.id }
                 .toSortedList { a, b -> naturalKey(a) <=> naturalKey(b) }
         }
-        // in the fullpipeline mode, with one sample the CAGEr steps that need two or more are skipped
+        // in the fullpipeline mode, with one sample the CAGEr steps that need two or more are skipped,
+        // and a --sample_num_thr above the number of samples is replaced by it in CAGEr
         if (params.fullpipeline) {
-            ordered_ids.subscribe { ids -> warnStepsSkippedWithOneSample(ids.size()) }
+            ordered_ids.subscribe { ids ->
+                warnStepsSkippedWithOneSample(ids.size())
+                warnSampleNumThrAboveSamples(ids.size())
+            }
         }
         merged_sample_file = ch_sample_files
             .map { table_line -> table_line.text.trim() }
