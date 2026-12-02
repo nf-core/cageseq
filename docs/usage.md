@@ -124,8 +124,8 @@ The file names decide what is read and how the samples are named:
 
 - Only files whose names end in `fastq.gz` and contain `_R1` or `_R2` (or `_1` or `_2`) are read. Files named `*.fq.gz` are not found.
 - If the folder contains any file with `_R2` (or `_2`) in its name, all samples are treated as paired-end, otherwise all as single-end. A folder in which some read 1 files have a read 2 file and others do not stops the run at the start, with a message that names the files of each kind by the part of their name before `_R1`/`_R2`.
-- The sample name is taken from the part of the file name before `_R1`/`_R2`. If this part contains no underscore, it is the sample name (`S1_R1.fastq.gz` gives `S1`). Otherwise the file name is expected to follow the Illumina convention `<sample name>_<sample number>_L00<lane number>_<R1/R2>_001.fastq.gz`: the part is split at the underscores and the first `--sample_name_fields` fields are the sample name, so the parameter is the number of underscore-separated fields of the sample name. A file name with underscores in this part must contain a lane token of the form `L00<digit>` (for example `L001`); without it the run stops at the start with `index is out of range`.
-- Files that give the same sample name are concatenated, lane by lane.
+- The sample name is taken from the part of the file name before `_R1`/`_R2` (or `_1`/`_2`). A lane token at the end of this part, `_L` followed by three digits as in the Illumina convention `<sample name>_<sample number>_L001_R1_001.fastq.gz`, is removed first. The rest is split at the underscores, and its first `--sample_name_fields` fields are the sample name, so the parameter is the number of underscore-separated fields of the sample name. A file name with fewer fields than that stops the run at the start, with a message that names the file.
+- Files that give the same sample name are concatenated into one sample: in lane order (`L001`, `L002`, ...), then by file name.
 
 | File name                     | `--sample_name_fields` | Sample name |
 | ----------------------------- | ---------------------- | ----------- |
@@ -134,7 +134,8 @@ The file names decide what is read and how the samples are named:
 | `S10_S6_L001_R1_001.fastq.gz` | 1                      | `S10`       |
 | `WT_rep1_L001_R1.fastq.gz`    | 1                      | `WT`        |
 | `WT_rep1_L001_R1.fastq.gz`    | 2                      | `WT_rep1`   |
-| `WT_rep1_R1.fastq.gz`         | 2                      | run stops   |
+| `WT_rep1_R1.fastq.gz`         | 2                      | `WT_rep1`   |
+| `WT_rep1_L001_R1.fastq.gz`    | 3                      | run stops   |
 
 `--sample_name_fields` has no default and has to be given whenever `--infolder` is used; without it the run stops at the start with a message that asks for it.
 
