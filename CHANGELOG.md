@@ -3,7 +3,7 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v2.0dev - [date]
+## v2.0.0dev - [date]
 
 Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/) template.
 
@@ -138,6 +138,8 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   normalized tag counts, consensus clusters and enhancer expression. A warning at the start names them, and their
   sections in the report say that the step needs two or more samples. With one sample the run failed in
   `CAGER_TAG_QC` (`Error in combn(ncol(object), 2) : n < m`).
+- The version is `2.0.0dev` everywhere (`manifest.version`, `.nf-core.yml`, the RO-Crate, the changelog), a semantic
+  version as nf-core expects; it was `2.0dev` in `nextflow.config` against `2.0.0dev` in `.nf-core.yml`.
 - The methods section of the MultiQC report cites the main tools of the run, chosen by its mode, aligner and
   normalisation, with a bibliography; before, it held the template's two entries and was switched off.
 - Resources: `maxForks = 2` is removed from `conf/base.config`, so the number of tasks that run at once is limited only

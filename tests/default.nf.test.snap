@@ -65,7 +65,7 @@
                 "UCSC_WIGTOBIGWIG:",
                 "  ucsc: 447",
                 "Workflow:",
-                "    nf-core/cageseq: v2.0dev"
+                "    nf-core/cageseq: v2.0.0dev"
             ],
             [
                 "bigwig",
