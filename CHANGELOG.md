@@ -138,6 +138,8 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   normalized tag counts, consensus clusters and enhancer expression. A warning at the start names them, and their
   sections in the report say that the step needs two or more samples. With one sample the run failed in
   `CAGER_TAG_QC` (`Error in combn(ncol(object), 2) : n < m`).
+- The FASTQ files of a sample read from an input folder are concatenated in lane order (`L001`, `L002`, ...), then by
+  file name; before, in the order in which Nextflow listed them.
 - A run stops at the start when two different sample names become the same name after the automatic amendment
   (for example `S-1` and `S_1`), in a sample sheet, in the names derived from an input folder, or in the `id` or
   `new_name` column of a CAGEr sample list; the message names them and the name they become. Before, their samples

@@ -46,7 +46,13 @@ workflow INPUT_FROM_FOLDER {
         .groupTuple()
         .map{
             meta, lane_n_fastq ->
-                def fastq = lane_n_fastq*.getAt(1).flatten()
+                // The files of a sample in lane order (L001, L002, ...), then by file name, whatever order
+                // fromFilePairs emitted them in; the order decides the order of the reads after CAT_FASTQ.
+                // A one-field name has no lane token, and its file name stands in for it.
+                def in_lane_order = lane_n_fastq.sort(false) { a, b ->
+                    (a[0].toString() <=> b[0].toString()) ?: (a[1].toString() <=> b[1].toString())
+                }
+                def fastq = in_lane_order*.getAt(1).flatten()
                 [meta, fastq] }
 
     emit:
