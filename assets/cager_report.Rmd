@@ -66,7 +66,7 @@ needs_two_samples <- "**Not done: this step needs two or more samples, and this 
 
 # Results of CAGEr analysis
 
-In all plots that do not cluster the samples, the samples are shown in the order of the user's sample sheet (full pipeline) or sample list (CAGEr-only mode), or in the natural order of their names (S1, S2, ..., S10) if the `sort_samples` parameter is *true*.
+In all plots that do not cluster the samples, the samples are shown in the order of the user's sample sheet (full pipeline) or sample list (CAGEr-only mode), or in the natural order of their names (S1, S2, ..., S10) if the `sort_samples` parameter is *true*. Samples read from an input folder (`infolder`) are always in the natural order of their names.
 
 ```{r sample-order, eval=TRUE, include=TRUE, echo=FALSE, message=FALSE, warning=FALSE}
 print(paste0("The current sort_samples value is: ", sort_samples))
@@ -122,7 +122,7 @@ The positions of the dotted lines are modifiable by the user with the `norm_rang
 The total number of tags `t_norm` defaults to 1,000,000, which corresponds to TPM, but in the case of very deep sequencing it should be adjusted.
 
 The reference power-law distribution, to which all samples are normalized, is fully defined by two values: `alpha`, which is the slope of the distribution on the log-log plot taken with the opposite sign, and `T`, the total number of tags in the distribution.
-CAGEr fits a power law to each sample within the fitting range and shows the resulting per-sample `alpha` values in the plot legend. The plot subtitle and the grey dashed line show the reference distribution that CAGEr suggests: its `alpha` is the median of the per-sample values and its `T` is a power of ten closest to the median number of tags per sample.
+CAGEr fits a power law to each sample within the fitting range and shows the resulting per-sample `alpha` values in the plot legend. The plot subtitle and the grey dashed line show the reference distribution that CAGEr suggests: its `alpha` is the median of the per-sample values and its `T` is the largest power of ten that is not above the median number of tags per sample.
 Both values can be set by the user. If the `alpha` parameter is provided, it is used for normalization instead of the fitted median (the plot still shows the fitted one). `T` is always taken from the `t_norm` parameter: the `T` suggested on the plot only positions the dashed reference line and is not used for normalization.
 
 The reverse-cumulative plot below is generated on raw (un-normalized) tag counts.
@@ -167,7 +167,7 @@ The reverse-cumulative plot below is generated on raw (un-normalized) tag counts
 Tag counts are not normalized (`norm_method` *none*).
 
 ### Raw tag counts
-All later steps use the raw tag counts in place of normalized values: the plots and tables labelled as normalized or as TPM show raw tag counts, and the thresholds given in TPM (`ctss_thr` when `threshold_is_tpm` is *true*, `keepSingletonsAbove`, `consensus_thr`, `iqw_tpm_threshold`) are applied to raw tag counts.
+All later steps use the raw tag counts in place of normalized values: the plots and tables labelled as normalized or as TPM show raw tag counts, and the thresholds given in TPM (`ctss_thr` when `threshold_is_tpm` is *true*, `keepSingletonsAbove`, `consensus_thr`, `iqw_tpm_threshold`, `unexpressed`, and `corrplot_tagCountThreshold` for the correlation of normalized values) are applied to raw tag counts.
 The `norm_range_min`, `norm_range_max`, `t_norm` and `alpha` parameters are not used.
 
 Number of CAGE tags versus number of TSSs supported by at least as many tags.
@@ -376,7 +376,8 @@ logo_out_width <- paste0(floor(100 / logo_n_cols), "%")
 if (show_logos) {
     cat(paste0(
         "Shown below are the per-sample logos of the dominant TSS regions of ",
-        "tag clusters that are annotated as promoters. The number of bases ",
+        "tag clusters that are annotated as promoters by ChIPseeker (with a TSS region of 1 kb or more, ",
+        "those within 1 kb of an annotated TSS). The number of bases ",
         "included upstream of the dominant TSS is set by the user with the ",
         "tsslogo_upstream parameter."))
 } else {
@@ -511,7 +512,7 @@ The score column holds the expression of the consensus cluster summed over all s
 IGV applies these colours directly; in the UCSC Genome Browser they are shown when the track line contains `itemRgb="On"`.
 
 ### Enhancers (BED6)
-`enhancers.bed` contains the called enhancers, named by their coordinates, with the pooled (summed over all samples) TPM of their TSSs as the score.
+`enhancers.bed` contains the called enhancers, named by their coordinates, with the pooled TPM of their TSSs as the score: the sum over all samples of the TPM values above `unexpressed`.
 Enhancers are bidirectional, so their strand is `.`.
 The file is empty when no enhancers were called.
 

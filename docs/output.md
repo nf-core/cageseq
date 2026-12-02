@@ -328,7 +328,7 @@ In the tag cluster files, each feature spans the whole tag cluster, the blocks m
 
 The consensus clusters are plain stranded features named by their identifier (for example `chrIII:17250-17274:+`, as in the `names` column of the tables), with the expression summed over all samples as the score. They are coloured by strand, red for plus and blue for minus; the UCSC Genome Browser shows the colours when the track line contains `itemRgb="On"`.
 
-The enhancers are named by their coordinates, have no strand, and carry the signal of their TSSs summed over all samples as the score.
+The enhancers are named by their coordinates, have no strand, and carry as the score the TPM of their TSSs summed over all samples, counting in each sample only TPM values above `--unexpressed`.
 
 All BED files are written without a `track` header line.
 
