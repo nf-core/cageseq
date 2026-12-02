@@ -300,17 +300,17 @@ The schema checks these values at the start of the run: a `--norm_method` other 
 | `--sample_num_thr`      | `1`     | Number of samples in which `ctss_thr` has to be exceeded, 1 or greater. If it is larger than the number of samples, all samples are required, and the run says so in a warning at the start. |
 | `--threshold_is_tpm`    | `true`  | Whether `ctss_thr` is in normalised TPM (`true`) or in raw tag counts (`false`).                                                                                                             |
 | `--distclu_maxDist`     | `20`    | Maximum distance in bp between two TSSs of the same tag cluster (`CAGEr::distclu`).                                                                                                          |
-| `--keepSingletonsAbove` | `5`     | TPM at or above which a tag cluster that consists of a single TSS is kept.                                                                                                                   |
+| `--keepSingletonsAbove` | `5`     | TPM at or above which a tag cluster that consists of a single TSS is kept. May be a fraction.                                                                                                |
 | `--iq_low`              | `0.1`   | Lower quantile of the interquantile range of a tag cluster, between 0 and 1.                                                                                                                 |
 | `--iq_high`             | `0.9`   | Upper quantile of the interquantile range of a tag cluster, between 0 and 1; must be larger than `--iq_low`, or the run stops at the start.                                                  |
 
 ### Consensus clusters
 
-| Parameter          | Default | Description                                                                                                                                                                          |
-| ------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--consensus_thr`  | `2`     | Tag clusters with an expression of at least this many TPM define the consensus clusters. It does not filter the TSSs that make up the expression of a consensus cluster (see below). |
-| `--consensus_dist` | `100`   | Tag clusters (or their interquantile ranges) that overlap or are separated by a gap shorter than this many bp are merged into one consensus cluster.                                 |
-| `--cons_full_span` | `false` | With `false`, the interquantile ranges of the tag clusters (`iq_low` to `iq_high`) are aggregated. With `true`, the whole span of the tag clusters is aggregated.                    |
+| Parameter          | Default | Description                                                                                                                                                                                              |
+| ------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--consensus_thr`  | `2`     | Tag clusters with an expression of at least this many TPM define the consensus clusters (may be a fraction). It does not filter the TSSs that make up the expression of a consensus cluster (see below). |
+| `--consensus_dist` | `100`   | Tag clusters (or their interquantile ranges) that overlap or are separated by a gap shorter than this many bp are merged into one consensus cluster.                                                     |
+| `--cons_full_span` | `false` | With `false`, the interquantile ranges of the tag clusters (`iq_low` to `iq_high`) are aggregated. With `true`, the whole span of the tag clusters is aggregated.                                        |
 
 The expression of a consensus cluster in a sample is the sum of the expression, in that sample, of all its TSSs that pass the filter applied before tag clustering (more than `--ctss_thr` in at least `--sample_num_thr` samples), as in CAGEr 2.19.2's `aggregateTagClusters()`.
 
@@ -318,14 +318,14 @@ The pipeline replaces one internal function of CAGEr, `.CCtoSE()`, which `aggreg
 
 ### Annotation and plots
 
-| Parameter                      | Default | Description                                                                                                                                              |
-| ------------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--corrplot_tagCountThreshold` | `1`     | A TSS enters the correlation between two samples if its value reaches this threshold in at least one of the two. Used for raw and for normalised values. |
-| `--iqw_tpm_threshold`          | `3`     | Minimum TPM of the tag clusters shown in the interquantile width plot.                                                                                   |
-| `--tssregion_up`               | `-3000` | Upstream end of the promoter region around annotated TSSs for the ChIPseeker annotation of tag clusters and enhancers. Zero or negative.                 |
-| `--tssregion_down`             | `3000`  | Downstream end of that region. Zero or positive.                                                                                                         |
-| `--tsslogo_upstream`           | `35`    | Number of bases upstream of the dominant TSS in the TSS sequence logos.                                                                                  |
-| `--sort_samples`               | `false` | See [Sample order](#sample-order).                                                                                                                       |
+| Parameter                      | Default | Description                                                                                                                                                                 |
+| ------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--corrplot_tagCountThreshold` | `1`     | A TSS enters the correlation between two samples if its value reaches this threshold in at least one of the two. Used for raw and for normalised values. May be a fraction. |
+| `--iqw_tpm_threshold`          | `3`     | Minimum TPM of the tag clusters shown in the interquantile width plot. May be a fraction.                                                                                   |
+| `--tssregion_up`               | `-3000` | Upstream end of the promoter region around annotated TSSs for the ChIPseeker annotation of tag clusters and enhancers. Zero or negative.                                    |
+| `--tssregion_down`             | `3000`  | Downstream end of that region. Zero or positive.                                                                                                                            |
+| `--tsslogo_upstream`           | `35`    | Number of bases upstream of the dominant TSS in the TSS sequence logos.                                                                                                     |
+| `--sort_samples`               | `false` | See [Sample order](#sample-order).                                                                                                                                          |
 
 ### Enhancers
 
