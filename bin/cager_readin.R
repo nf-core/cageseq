@@ -178,13 +178,14 @@ if (tolower(data_type) == "bam"){
     stop("Either bigwig or bam files should be provided")
 }
 
-# Read in samples. mappingQualityThreshold = 0: CAGEr's default (20) would remove the alignments below MAPQ 20
-# from BAM files again, so that unique_only false on the Bowtie 2 route (every aligned read, no MAPQ filter)
-# would change the BAM files but not the CAGEr results. The mapping half decides which alignments are kept;
-# with unique_only true its BAM files hold MAPQ >= 20 only, so nothing changes there. bigWig files have no MAPQ.
+# Read in samples. mappingQualityThreshold = 20, CAGEr's default, given explicitly (Slava's decision, round 3,
+# item 4b): CAGEr counts only alignments with MAPQ 20 or more, whatever the mapping half kept. CAGEr 2.19.2's
+# import.bam() reads BAM files with Rsamtools' mapqFilter, which keeps MAPQ >= 20; a paired-end BAM file
+# ("bamPairedEnd") gives one CTSS per read 1, and only for read 1 records of proper pairs (flag 0x2), judged on
+# read 1's own MAPQ; read 2 is not read. bigWig files have no MAPQ, and this threshold does not apply to them.
 ce <- CAGEr::getCTSS(
     ce,
-    mappingQualityThreshold = 0,
+    mappingQualityThreshold = 20,
     removeFirstG = F,
     correctSystematicG = F,
     useMulticore = multicore,
