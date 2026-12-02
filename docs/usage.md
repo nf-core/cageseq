@@ -290,15 +290,15 @@ The schema checks these values at the start of the run: a `--norm_method` other 
 
 ### Tag clustering
 
-| Parameter               | Default | Description                                                                                                                                                     |
-| ----------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--ctss_thr`            | `1`     | Threshold for the low-expression filter before clustering. A TSS is kept if its value is strictly greater than `ctss_thr` in at least `sample_num_thr` samples. |
-| `--sample_num_thr`      | `1`     | Number of samples in which `ctss_thr` has to be exceeded, 1 or greater. If it is larger than the number of samples, all samples are required.                   |
-| `--threshold_is_tpm`    | `true`  | Whether `ctss_thr` is in normalised TPM (`true`) or in raw tag counts (`false`).                                                                                |
-| `--distclu_maxDist`     | `20`    | Maximum distance in bp between two TSSs of the same tag cluster (`CAGEr::distclu`).                                                                             |
-| `--keepSingletonsAbove` | `5`     | TPM at or above which a tag cluster that consists of a single TSS is kept.                                                                                      |
-| `--iq_low`              | `0.1`   | Lower quantile of the interquantile range of a tag cluster, between 0 and 1.                                                                                    |
-| `--iq_high`             | `0.9`   | Upper quantile of the interquantile range of a tag cluster, between 0 and 1.                                                                                    |
+| Parameter               | Default | Description                                                                                                                                                                                  |
+| ----------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--ctss_thr`            | `1`     | Threshold for the low-expression filter before clustering. A TSS is kept if its value is strictly greater than `ctss_thr` in at least `sample_num_thr` samples.                              |
+| `--sample_num_thr`      | `1`     | Number of samples in which `ctss_thr` has to be exceeded, 1 or greater. If it is larger than the number of samples, all samples are required, and the run says so in a warning at the start. |
+| `--threshold_is_tpm`    | `true`  | Whether `ctss_thr` is in normalised TPM (`true`) or in raw tag counts (`false`).                                                                                                             |
+| `--distclu_maxDist`     | `20`    | Maximum distance in bp between two TSSs of the same tag cluster (`CAGEr::distclu`).                                                                                                          |
+| `--keepSingletonsAbove` | `5`     | TPM at or above which a tag cluster that consists of a single TSS is kept.                                                                                                                   |
+| `--iq_low`              | `0.1`   | Lower quantile of the interquantile range of a tag cluster, between 0 and 1.                                                                                                                 |
+| `--iq_high`             | `0.9`   | Upper quantile of the interquantile range of a tag cluster, between 0 and 1.                                                                                                                 |
 
 ### Consensus clusters
 
