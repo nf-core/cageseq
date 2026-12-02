@@ -367,7 +367,12 @@ work                # Directory containing the nextflow working files
 # Other nextflow hidden files, eg. history of pipeline runs and old logs.
 ```
 
-`--outdir` has no default and has to be given in every run; a run without it stops at the start. Give each run its own output directory: a run overwrites the files of an earlier run in the same directory without a message.
+`--outdir` has no default and has to be given in every run; a run without it stops at the start.
+
+Give each run its own output directory. A run writes into the directory without looking at what is already there: it overwrites, without a message, every file of an earlier run that it writes again, and leaves the other files as they are. The directory then mixes the results of two runs, for example the alignments of a sample that the second run no longer has, next to a MultiQC report that does not mention it. Two cases matter in particular:
+
+- **The CAGEr sample list.** A `maponly` or `fullpipeline` run writes `<outdir>/cager_sample_list/cager_sample_list.csv` only when every sample has been mapped. A run that stops earlier writes no list, so in a directory used before, the list of the earlier run stays in place, and a later `cageronly` run given that list reads the earlier run's files.
+- **A `cageronly` run on the list of a `maponly` run.** It may use the same directory as the `maponly` run (the examples below use separate ones): it writes its own list under another name (`cager_sample_list_cageronly.csv`), so the `maponly` list stays as it was. Its MultiQC report (`multiqc/multiqc_report.html`), however, replaces the one of the `maponly` run.
 
 If you wish to repeatedly use the same parameters for multiple runs, rather than specifying each flag in the command, you can specify these in a params file.
 
