@@ -404,7 +404,7 @@ for (logo_sample in logo_samples) {
 To compare the activity of tag clusters between samples, consensus clusters are defined.
 Consensus clusters are clusters aggregated from the tag clusters of all samples: the tag clusters with an expression of at least `consensus_thr` TPM are used, and those that overlap or are separated by a gap shorter than `consensus_dist` bp are merged into one consensus cluster.
 The TPM threshold and the distance are set by the user with the `consensus_thr` and `consensus_dist` parameters, respectively; `consensus_thr` only selects the tag clusters that define the consensus clusters.
-The per-sample expression of a consensus cluster is the sum of the expression, in that sample, of all its TSSs that pass the filter applied before tag clustering (at least `ctss_thr` in at least `sample_num_thr` samples); `consensus_thr` is not applied to the TSSs.
+The per-sample expression of a consensus cluster is the sum of the expression, in that sample, of all its TSSs that pass the filter applied before tag clustering (more than `ctss_thr` in at least `sample_num_thr` samples); `consensus_thr` is not applied to the TSSs.
 
 The `cons_full_span` parameter controls whether the `iq_low` and `iq_high` boundaries (defined in the [Tag clustering](#tag-clustering) section above) are also applied when tag clusters are aggregated into consensus clusters.
 When `cons_full_span` is *false* (the default), each tag cluster is reduced to its interquantile range, delimited by `iq_low` and `iq_high`, before the overlaps and gaps are measured.
