@@ -3,6 +3,8 @@
 //
 
 process CAGER_TAG_QC {
+    // memory from process_medium (the script is single-threaded), time from process_verylong
+    label 'process_medium'
     label 'process_verylong'
     stageInMode 'copy'
 

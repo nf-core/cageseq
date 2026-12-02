@@ -3,7 +3,7 @@
 //
 
 process READ_REMOVAL {
-    label 'process_medium'
+    label 'process_single'    // single-threaded Python, little memory
     stageInMode 'copy'
 
     // Python 3, bash and ps only; built from modules/local/read_removal/Dockerfile and shared by

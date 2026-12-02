@@ -3,7 +3,7 @@
 //
 
 process CAGER_TAGCLUSTER_QC {
-    label 'process_high'
+    label 'process_medium'    // single-threaded script; process_medium for its memory
     stageInMode 'copy'
 
     input:

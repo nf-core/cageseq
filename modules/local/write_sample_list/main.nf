@@ -3,6 +3,7 @@
 //
 
 process WRITE_SAMPLE_LIST {
+    label 'process_single'
 
     // Python 3, bash and ps only; built from modules/local/read_removal/Dockerfile and shared by
     // READ_REMOVAL, RELATIVISATION and WRITE_SAMPLE_LIST. The registry is written out because

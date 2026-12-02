@@ -3,6 +3,8 @@
 //
 
 process CAGER_PROCESSING {
+    // CPUs and memory from process_medium (6 CPUs reach CAGEr through --num_core), time from process_verylong
+    label 'process_medium'
     label 'process_verylong'
     stageInMode 'copy'
 

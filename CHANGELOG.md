@@ -138,6 +138,11 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   normalized tag counts, consensus clusters and enhancer expression. A warning at the start names them, and their
   sections in the report say that the step needs two or more samples. With one sample the run failed in
   `CAGER_TAG_QC` (`Error in combn(ncol(object), 2) : n < m`).
+- Resources: `maxForks = 2` is removed from `conf/base.config`, so the number of tasks that run at once is limited only
+  by the executor's CPUs and memory. `CAGER_PROCESSING` gets 6 CPUs and 36 GB (`process_medium`, with the time of
+  `process_verylong`), so its tag clustering runs on 6 cores; `CAGER_TAG_QC` and `CAGEFIGHTR_ENHANCER_CALLING` get
+  36 GB instead of 6 GB; `CAGER_TAGCLUSTER_QC` 6 CPUs and 36 GB instead of 12 and 72 GB; `READ_REMOVAL`,
+  `RELATIVISATION` and `WRITE_SAMPLE_LIST` `process_single`.
 - `--consensus_thr`, `--keepSingletonsAbove`, `--iqw_tpm_threshold` and `--corrplot_tagCountThreshold` take fractions
   (for example 0.5), as `--ctss_thr` does: they are numbers of at least 0 in the schema, and the R scripts read them
   as numbers (before, the schema allowed only whole numbers, and the scripts would have cut a fraction to a whole
