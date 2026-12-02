@@ -217,25 +217,17 @@ ce <- cager_clustering(
     iqhigh=iqhigh,
     sort_samples=sort_samples)
 
-# Consensus clustering of clustered CTSS. It needs two or more samples: with one, CAGEr 2.19.2's
-# aggregateTagClusters() stops ("The expression data must match the CAGEexp object, with samples in
-# the same order"), because its internal .CCtoSE() subsets a one-column table, which drops to a vector
-# and loses the sample name. With one sample the step is skipped, with its tables and track; the
-# report says why.
-several_samples <- length(CAGEr::sampleLabels(ce)) >= 2
-if (several_samples) {
-    ce <- consensus_clustering(
-        ce=ce,
-        tpmThreshold=consensus_thr,
-        maxDist=consensus_dist,
-        tx_annotation=tx_annotation,
-        num_core=1,
-        iqlow=iqlow,
-        iqhigh=iqhigh,
-        cons_full_span=cons_full_span)
-} else {
-    message("; Skipped: consensus clustering. It needs two or more samples, and this run has one.")
-}
+# Consensus clustering of clustered CTSS. With one sample this needs the pipeline's replacement of
+# CAGEr's internal .CCtoSE() (override_CCtoSE_for_one_sample() in cager_consensus_clustering.R).
+ce <- consensus_clustering(
+    ce=ce,
+    tpmThreshold=consensus_thr,
+    maxDist=consensus_dist,
+    tx_annotation=tx_annotation,
+    num_core=1,
+    iqlow=iqlow,
+    iqhigh=iqhigh,
+    cons_full_span=cons_full_span)
 
 # save output
 # RDS
@@ -243,6 +235,4 @@ saveRDS(ce, file = "intermediate_cagerobj/normalized_clustered_cagexp.rds")
 
 # Track export (bigwig and bed)
 export_tagclusters(ce, iqlow, iqhigh)
-if (several_samples) {
-    export_consensus_clusters(ce)
-}
+export_consensus_clusters(ce)

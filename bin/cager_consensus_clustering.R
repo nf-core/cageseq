@@ -44,6 +44,53 @@ score_from_ctss <- function(ce){
     return(ce)
 }
 
+#' Replace CAGEr's internal .CCtoSE() with a copy that works with one sample
+#'
+#' WORKAROUND for a bug in CAGEr 2.8.0 to 2.21.0 (checked in 2.19.2, the version in the pipeline's image
+#' docker.io/nikitinpavel/cager:0.7.1). Remove this function and its call in consensus_clustering() when the
+#' pipeline runs a CAGEr in which the bug is fixed.
+#'
+#' The bug: aggregateTagClusters() builds the expression table of the consensus clusters in .CCtoSE(), whose
+#' helper .rowsumAsMatrix() subsets the CTSS table with DF[names != "", ]. With one sample the table has one
+#' column, and the subsetting (drop = TRUE by default) turns it into a vector, which loses the sample name;
+#' consensusClustersSE<- then stops with "The expression data must match the CAGEexp object, with samples in
+#' the same order." It is a regression of CAGEr issue #16 (https://github.com/charles-plessy/CAGEr/issues/16):
+#' commit 7d61e3a (2020, CAGEr 1.30.0) had fixed it with drop = FALSE, and commit 7c8b145 (2023, CAGEr 2.8.0)
+#' rewrote the helper without it (R/AggregationMethods.R, line 176 in CAGEr's devel branch at f83a1fb).
+#'
+#' The fix: the method below is CAGEr 2.19.2's .CCtoSE() for RangedSummarizedExperiment, unchanged except for
+#' drop = FALSE in .rowsumAsMatrix(). With two or more samples drop has no effect, so the results are the same
+#' as CAGEr's. The CAGEr namespace is locked, so setMethod() cannot replace the method from a script;
+#' trace(edit = ) installs the replacement in CAGEr's own methods table, where aggregateTagClusters() finds it.
+override_CCtoSE_for_one_sample <- function() {
+    fixed_CCtoSE <- function(se, consensus.clusters) {
+        if (is.null(assays(se)[["normalizedTpmMatrix"]]))
+            stop("Needs normalised data; run ", sQuote("normalizeTagCount()"), " first.")
+        if (is.null(rowRanges(se)$cluster))
+            rowRanges(se)$cluster <- ranges2names(rowRanges(se), consensus.clusters)
+        .rowsumAsMatrix <- function(DF, names) {
+            # First, remove CTSS that do not match clusters; drop = FALSE keeps a one-column table a table
+            DF <- DF[names != "", , drop = FALSE]
+            names <- names[names != ""]
+            rs <- rowsum(as.data.frame(DF), as.factor(names), reorder = FALSE)
+            as.matrix(rs)
+        }
+        counts <- .rowsumAsMatrix(assays(se)[["counts"]], rowRanges(se)$cluster)
+        norm   <- .rowsumAsMatrix(assays(se)[["normalizedTpmMatrix"]], rowRanges(se)$cluster)
+        SummarizedExperiment(rowRanges = consensus.clusters[rownames(counts)],
+                             assays    = SimpleList(counts = counts, normalized = norm))
+    }
+    # evaluate the replacement in CAGEr's namespace, as the original method is
+    environment(fixed_CCtoSE) <- asNamespace("CAGEr")
+    suppressMessages(trace(".CCtoSE", signature = "RangedSummarizedExperiment",
+                           where = asNamespace("CAGEr"),
+                           edit = function(name, file, title) fixed_CCtoSE))
+    message("; CAGEr's internal .CCtoSE() is replaced by the pipeline's copy with drop = FALSE ",
+            "(bin/cager_consensus_clustering.R), so that consensus clustering works with one sample ",
+            "(CAGEr ", as.character(packageVersion("CAGEr")), ", CAGEr issue #16).")
+    invisible(NULL)
+}
+
 #' Consensus clustering of CTSS across samples
 #'
 #' @param ce normalized CAGEexp object
@@ -89,6 +136,8 @@ consensus_clustering <- function(
         agg_qUp  <- iqhigh
     }
 
+    # CAGEr 2.19.2's aggregateTagClusters() fails with one sample; see override_CCtoSE_for_one_sample()
+    override_CCtoSE_for_one_sample()
     ce <- CAGEr::aggregateTagClusters(
         ce,
         tpmThreshold = tpmThreshold,

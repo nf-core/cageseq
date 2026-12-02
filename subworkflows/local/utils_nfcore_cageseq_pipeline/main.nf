@@ -436,10 +436,9 @@ def validateCagerSampleList() {
 //
 def warnStepsSkippedWithOneSample(int n_samples) {
     if (n_samples == 1) {
-        log.warn "This run has one sample. These steps of the CAGEr half need two or more samples and are skipped: " +
-            "the correlation of samples at the raw and at the normalized tag count level, the PCA of samples based " +
-            "on normalized tag counts, consensus clustering (CAGEr's aggregateTagClusters() does not work with one sample) " +
-            "with its table, plots and track, and enhancer calling, which needs the consensus clusters. " +
+        log.warn "This run has one sample. These steps of the CAGEr half compare samples, need two or more, " +
+            "and are skipped: the correlation of samples at the raw and at the normalized tag count level, and " +
+            "the PCA of samples based on normalized tag counts, on consensus clusters and on enhancer expression. " +
             "The CAGEr report says so in their sections."
     }
 }
