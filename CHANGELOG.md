@@ -138,6 +138,10 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   normalized tag counts, consensus clusters and enhancer expression. A warning at the start names them, and their
   sections in the report say that the step needs two or more samples. With one sample the run failed in
   `CAGER_TAG_QC` (`Error in combn(ncol(object), 2) : n < m`).
+- A run stops at the start when two different sample names become the same name after the automatic amendment
+  (for example `S-1` and `S_1`), in a sample sheet, in the names derived from an input folder, or in the `id` or
+  `new_name` column of a CAGEr sample list; the message names them and the name they become. Before, their samples
+  were merged with only the amendment warnings.
 - `--nogtrim true` prints a warning at the start: the G that CAGE adds at the 5' end of read 1 then stays, and the TSSs
   of the reads that have it are placed 1 bp upstream; the option is for CAGE-like data without that G.
 - A run stops at the start when `--iq_low` is not smaller than `--iq_high`, or, with `--norm_method powerLaw`, when

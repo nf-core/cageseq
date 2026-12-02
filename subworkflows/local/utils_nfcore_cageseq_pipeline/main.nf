@@ -18,6 +18,8 @@ include { UTILS_NEXTFLOW_PIPELINE   } from '../../nf-core/utils_nextflow_pipelin
 include { logColours                } from '../../nf-core/utils_nfcore_pipeline'
 include { getWorkflowVersion        } from '../../nf-core/utils_nfcore_pipeline'
 include { folderReadNaming          } from '../input_from_folder/main.nf'
+include { folderSampleName          } from '../input_from_folder/main.nf'
+include { stopOnAmendedNameCollisions } from '../sample_names/main.nf'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -298,6 +300,7 @@ def validateSampleSheetReadType() {
     if (!rows) {
         error("The sample sheet '${params.input}' has no sample: it holds a header line and no row.")
     }
+    stopOnAmendedNameCollisions(rows.collect { row -> row.sample }, "sample sheet '${params.input}' (column 'sample')")
     stopOnMixedReadTypes(
         "The sample sheet '${params.input}'",
         rows.findAll { row -> row.single_end?.trim()?.toBoolean() }.collect { row -> row.sample }.unique(),
@@ -330,6 +333,12 @@ def validateFolderReadType() {
             group.has_read_2 = group.has_read_2 || marker.group(2) == '2'
         }
     }
+    // The sample names derived from the file names, as INPUT_FROM_FOLDER derives them. A name that cannot be
+    // derived (several fields and no lane token) is left to INPUT_FROM_FOLDER, which stops on it.
+    def derived_names = read_groups.values().collect { group -> group.name }.unique().collect { key ->
+        try { folderSampleName(key, key)[0] } catch (IndexOutOfBoundsException _e) { null }
+    }
+    stopOnAmendedNameCollisions(derived_names, "input folder '${params.infolder}' (--infolder; names derived from the file names)")
     stopOnMixedReadTypes(
         "The input folder '${params.infolder}' (--infolder)",
         read_groups.values().findAll { group -> !group.has_read_2 }.collect { group -> group.name }.unique().sort(),
@@ -443,6 +452,10 @@ def validateCagerSampleList() {
         error("In the CAGEr sample list '${params.cager_sample_file}', the single_end field has to be true or false, " +
             "in lower case; it is not for ${firstFewNames(bad_single_end)}.")
     }
+    // ids and new names that differ but become equal after the amendment would be merged (new_name) or
+    // read as one sample label twice (id)
+    stopOnAmendedNameCollisions(list_rows.collect { row -> row.id }, "CAGEr sample list '${params.cager_sample_file}' (column 'id')")
+    stopOnAmendedNameCollisions(list_rows.collect { row -> row.new_name }, "CAGEr sample list '${params.cager_sample_file}' (column 'new_name')")
     // one run reads either single-end or paired-end samples (CAGER_READIN stops on a list with both)
     stopOnMixedReadTypes(
         "The CAGEr sample list '${params.cager_sample_file}'",

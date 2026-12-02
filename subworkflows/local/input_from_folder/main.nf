@@ -30,19 +30,8 @@ workflow INPUT_FROM_FOLDER {
         .map{
             old_meta, fastq ->
                 def meta = [:]
-                def num_fields_of_interest = "$params.sample_name_fields".toInteger()
-                def split_field_num = old_meta.split('_').size()
-                def sample_name
-                def lane_n_fastq
-                if (split_field_num == 1 ){
-                    sample_name = old_meta
-                    lane_n_fastq = tuple(fastq.name, fastq)
-                } else {
-                    def num_fields_to_cut = split_field_num - num_fields_of_interest
-                    num_fields_to_cut = num_fields_to_cut == 0 ? 2 : num_fields_to_cut + 1
-                    sample_name = old_meta.split('_')[0..-num_fields_to_cut].join('_')
-                    lane_n_fastq = tuple((fastq.name =~ /L00\d/)[0], fastq)
-                }
+                def (sample_name, lane) = folderSampleName(old_meta, fastq.name)
+                def lane_n_fastq = tuple(lane, fastq)
                 // Names derived from file names are corrected rather than rejected:
                 // hyphens -> underscores, 'Sample' prefix for a leading digit.
                 def (fixed_name, changes) = fixSampleName(sample_name)
@@ -62,6 +51,27 @@ workflow INPUT_FROM_FOLDER {
 
     emit:
     ch_fastq
+}
+
+//
+// Sample name and lane of a FASTQ file of the folder, from the grouping key of fromFilePairs (the part of the
+// file name before the read token, e.g. WT_rep1_L001 for WT_rep1_L001_R1_001.fastq.gz) and the file name.
+// A one-field key is the sample name, and the file name (a list of two names for paired-end files) stands in
+// for the lane. A key of several fields loses
+// its last field (taken to be the lane) and keeps --sample_name_fields fields; the lane is the first L00<digit>
+// of the file name, and a name without one stops the run (index is out of range). Used by INPUT_FROM_FOLDER and,
+// at the start of the run, by validateFolderReadType(), so that both derive the same names.
+//
+def folderSampleName(String key, fastq_name) {
+    def num_fields_of_interest = "$params.sample_name_fields".toInteger()
+    def split_field_num = key.split('_').size()
+    if (split_field_num == 1) {
+        return [key, fastq_name]
+    }
+    def num_fields_to_cut = split_field_num - num_fields_of_interest
+    num_fields_to_cut = num_fields_to_cut == 0 ? 2 : num_fields_to_cut + 1
+    // fastq_name is a list of two names for paired-end files; =~ matches its text, as the code did before
+    return [key.split('_')[0..-num_fields_to_cut].join('_'), (fastq_name.toString() =~ /L00\d/)[0]]
 }
 
 //
