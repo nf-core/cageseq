@@ -86,11 +86,11 @@
 
 - [BSgenome](https://bioconductor.org/packages/BSgenome/)
 
-  > Pagès H. BSgenome: Software infrastructure for efficient representation of full genomes and their SNPs. R package.
+  > Pagès H. BSgenome: Software infrastructure for efficient representation of full genomes and their SNPs. doi: 10.18129/B9.bioc.BSgenome. R package.
 
 - [Biostrings](https://bioconductor.org/packages/Biostrings/)
 
-  > Pagès H, Aboyoun P, Gentleman R, DebRoy S. Biostrings: Efficient manipulation of biological strings. R package.
+  > Pagès H, Aboyoun P, Gentleman R, DebRoy S. Biostrings: Efficient manipulation of biological strings. doi: 10.18129/B9.bioc.Biostrings. R package.
 
 - [ggplot2](https://cran.r-project.org/web/packages/ggplot2/index.html)
 
