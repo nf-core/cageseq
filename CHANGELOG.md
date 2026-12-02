@@ -138,6 +138,10 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   normalized tag counts, consensus clusters and enhancer expression. A warning at the start names them, and their
   sections in the report say that the step needs two or more samples. With one sample the run failed in
   `CAGER_TAG_QC` (`Error in combn(ncol(object), 2) : n < m`).
+- The CAGEr report, the parameter help and the docs describe consensus clustering as CAGEr 2.19.2 does it: tag
+  clusters that overlap or are separated by a gap shorter than `consensus_dist` bp are merged (a gap of exactly
+  `consensus_dist` bp is not), and the expression of a consensus cluster is the sum over its TSSs that pass the filter
+  applied before tag clustering (`ctss_thr`, `sample_num_thr`), not over those above `consensus_thr`.
 - The pipeline replaces CAGEr's internal `.CCtoSE()` with a copy that subsets with `drop = FALSE`
   (`bin/cager_consensus_clustering.R`), so that consensus clustering, and with it enhancer calling, works with one
   sample. CAGEr 2.8.0 to 2.21.0 (the pipeline runs 2.19.2) stop there with one sample ("The expression data must match

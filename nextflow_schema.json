@@ -414,12 +414,12 @@
                 "consensus_thr": {
                     "type": "integer",
                     "default": 2,
-                    "description": "Used for defining the consensus clusters. `consensus_thr` specifies the TPM threshold above which tag clusters are considered for consensus clusters, and `consensus_dist` define the maximum distance between the interquantile ranges of tag clusters to be joined together into consensus clusters."
+                    "description": "TPM threshold of the tag clusters that define the consensus clusters: tag clusters with an expression of at least `consensus_thr` TPM are aggregated. It does not filter the TSSs that make up the expression of a consensus cluster."
                 },
                 "consensus_dist": {
                     "type": "integer",
                     "default": 100,
-                    "description": "Used for defining the consensus clusters. `consensus_thr` specifies the TPM threshold above which tag clusters are considered for consensus clusters, and `consensus_dist` define the maximum distance between the interquantile ranges of tag clusters to be joined together into consensus clusters."
+                    "description": "Tag clusters (or their interquantile ranges, see `cons_full_span`) that overlap or are separated by a gap shorter than `consensus_dist` base pairs are merged into one consensus cluster."
                 },
                 "cons_full_span": {
                     "type": "boolean",

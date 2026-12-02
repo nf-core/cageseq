@@ -402,12 +402,12 @@ for (logo_sample in logo_samples) {
 
 ## Consensus clustering
 To compare the activity of tag clusters between samples, consensus clusters are defined.
-Consensus clusters are clusters aggregated from tag clusters of different samples which are in close vicinity and pass a TPM threshold: tag clusters with an expression of at least `consensus_thr` TPM are used, and those whose interquantile ranges (widths) are at most `consensus_dist` bp apart are merged into one consensus cluster.
-The TPM threshold and the maximum distance between the interquantile ranges of tag clusters can be set by the user with the `consensus_thr` and `consensus_dist` parameters, respectively.
-The per-sample expression of a consensus cluster is the total expression of its high-fidelity TSSs that are expressed strictly greater than `consensus_thr` TPM in at least one sample.
+Consensus clusters are clusters aggregated from the tag clusters of all samples: the tag clusters with an expression of at least `consensus_thr` TPM are used, and those that overlap or are separated by a gap shorter than `consensus_dist` bp are merged into one consensus cluster.
+The TPM threshold and the distance are set by the user with the `consensus_thr` and `consensus_dist` parameters, respectively; `consensus_thr` only selects the tag clusters that define the consensus clusters.
+The per-sample expression of a consensus cluster is the sum of the expression, in that sample, of all its TSSs that pass the filter applied before tag clustering (at least `ctss_thr` in at least `sample_num_thr` samples); `consensus_thr` is not applied to the TSSs.
 
 The `cons_full_span` parameter controls whether the `iq_low` and `iq_high` boundaries (defined in the [Tag clustering](#tag-clustering) section above) are also applied when tag clusters are aggregated into consensus clusters.
-When `cons_full_span` is *false* (the default), the interquantile range delimited by `iq_low` and `iq_high` is used for consensus cluster calling.
+When `cons_full_span` is *false* (the default), each tag cluster is reduced to its interquantile range, delimited by `iq_low` and `iq_high`, before the overlaps and gaps are measured.
 When `cons_full_span` is *true*, `iq_low` and `iq_high` are not used for consensus cluster calling and the whole span of the tag clusters is taken into account when they are aggregated.
 
 ```{r eval=TRUE, include=TRUE, echo=FALSE}
@@ -418,7 +418,7 @@ print(paste0("The current cons_full_span value is: ", cons_full_span))
 
 ### Number of non-zero consensus clusters
 This plot shows the number of non-zero consensus clusters per sample, as well as the total number of consensus clusters (union).
-A consensus cluster is non-zero in a sample if it is expressed in that sample.
+A consensus cluster is non-zero in a sample if at least one of its TSSs that pass the filter applied before tag clustering has signal in that sample.
 
 ```{r eval=TRUE, include=TRUE, echo=FALSE}
 cc_plot <- readRDS("consensus_counts_plot.rds")

@@ -93,12 +93,12 @@ option_list = list(
         c("-u", "--consensus_thr"),
         type = "integer",
         default = 5,
-        help = "CTSS Tpm threshold for consensus clustering (Default = 5)"),
+        help = "TPM threshold of the tag clusters that define the consensus clusters: tag clusters with at least this TPM are aggregated (Default = 5)"),
     make_option(
         c("-d", "--consensus_dist"),
         type = "integer",
         default = 100,
-        help = "Distance threshold for consensus clustering (Default = 100)"),
+        help = "Tag clusters that overlap or are separated by a gap shorter than this many bp are merged into one consensus cluster (Default = 100)"),
     make_option(
         c("-T", "--threshold_is_tpm"),
         type = "character",
