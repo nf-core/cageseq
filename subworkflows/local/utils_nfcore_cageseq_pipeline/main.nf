@@ -155,6 +155,7 @@ def validateInputParameters() {
     // after validateRunMode exactly one of the three mode flags is true
     def runs_mapping_half = params.fullpipeline || params.maponly
     if (runs_mapping_half) {
+        warnNogtrim()
         validateReadSource()
         validateIndexKind()
         if (params.input) {
@@ -170,6 +171,19 @@ def validateInputParameters() {
     }
     if (params.fullpipeline || params.cageronly) {
         validateRanges()
+    }
+}
+
+//
+// --nogtrim in a run that maps reads: the G that CAGE adds at the 5' end of read 1 then stays in the reads, and
+// nothing later removes it (CAGER_READIN calls getCTSS() with removeFirstG = FALSE and correctSystematicG = FALSE,
+// and bigWig files hold no read sequence), so the TSS of such a read is placed 1 bp upstream. It is meant for
+// CAGE-like data without that G; one warning line says so. In cageronly it is an ignored parameter
+// (warnIgnoredParameters).
+//
+def warnNogtrim() {
+    if (params.nogtrim) {
+        log.warn "--nogtrim is set: the G that CAGE adds at the 5' end of read 1 is not removed, so the TSS of a read that has it is placed 1 bp upstream. Do not set it for CAGE data; it is meant for CAGE-like data without the added G."
     }
 }
 

@@ -276,7 +276,8 @@
                 },
                 "nogtrim": {
                     "type": "boolean",
-                    "description": "Makes the pipeline skip the G-trimming step in preprocessing"
+                    "description": "Skip the removal of the G that CAGE adds at the 5' end of read 1. Not for CAGE data.",
+                    "help_text": "By default Cutadapt removes one G from the 5' end of read 1 (`-g ^G -e 0`), the G that CAGE adds at the cap. With `nogtrim: true` this step is skipped and the reads go from Trim Galore! straight to the aligner. Nothing later removes the G: the CAGEr half reads the files with `removeFirstG` and `correctSystematicG` switched off, so the TSS of every read that starts with the added G is placed 1 bp upstream. Do not set it for CAGE data; it is meant for CAGE-like data without the added G (for example CAGEscan with its own 5' clipping through `params_trimgalore`). A run with `nogtrim: true` prints a warning at the start."
                 },
                 "bowtie2": {
                     "type": "boolean",
