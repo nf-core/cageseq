@@ -335,7 +335,7 @@ Enhancers are called with [CAGEfightR](https://bioconductor.org/packages/CAGEfig
 
 ### Report
 
-`--markdown_path` (hidden, not set by default) replaces the R Markdown template of the CAGEr report, `assets/cager_report.Rmd`, with a customised one. The report file takes the name of the template: `cager/cager_report.html` with the bundled template, `cager/<template name>.html` with another.
+`--markdown_path` (hidden, not set by default) replaces the R Markdown template of the CAGEr report, `assets/cager_report.Rmd`, with a customised one. The report file takes the name of the template: `cager/cager_report.html` with the bundled template, `cager/<template name>.html` with another. The template is rendered in a directory that holds the plot files (`*.rds`) of the CAGEr steps, and it gets the CAGEr parameters as R variables and the sample names, in the order of the CAGEr object, as the character vector `sample_labels`; it gets no CAGEr object.
 
 ## Running the pipeline
 
