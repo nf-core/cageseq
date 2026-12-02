@@ -122,6 +122,14 @@
 
   > Garnier S, Ross N, Rudis R, Camargo AP, Sciaini M, Scherer C. viridis: Colorblind-Friendly Color Maps for R. R package.
 
+- [Matrix](https://CRAN.R-project.org/package=Matrix)
+
+  > Bates D, Maechler M, Jagan M. Matrix: Sparse and Dense Matrix Classes and Methods. R package.
+
+- [BiocManager](https://CRAN.R-project.org/package=BiocManager) (installs a BSgenome package given by name)
+
+  > Morgan M, Ramos M. BiocManager: Access the Bioconductor Project Package Repository. R package.
+
 - [data.table](https://CRAN.R-project.org/package=data.table)
 
   > Dowle M, Srinivasan A. data.table: Extension of `data.frame`. R package.
