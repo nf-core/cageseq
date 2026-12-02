@@ -168,6 +168,30 @@ def validateInputParameters() {
     if (params.cageronly && params.cager_sample_file) {
         validateCagerSampleList()
     }
+    if (params.fullpipeline || params.cageronly) {
+        validateRanges()
+    }
+}
+
+//
+// Pairs of CAGEr parameters that bound a range: the lower one must be below the upper one. The schema checks
+// each value alone (iq_low and iq_high between 0 and 1); a swapped or empty range passed until CAGEr used it.
+// The fitting range of the power law is read only with --norm_method powerLaw. tssregion_up and tssregion_down
+// need no check here: the schema keeps the first at 0 or below and the second at 0 or above.
+//
+def validateRanges() {
+    def problems = []
+    if (!(params.iq_low < params.iq_high)) {
+        problems << "--iq_low (${params.iq_low}) must be smaller than --iq_high (${params.iq_high}): they are the " +
+            "lower and upper quantiles of the interquantile range of a tag cluster."
+    }
+    if (params.norm_method == 'powerLaw' && !(params.norm_range_min < params.norm_range_max)) {
+        problems << "--norm_range_min (${params.norm_range_min}) must be smaller than --norm_range_max " +
+            "(${params.norm_range_max}): they bound the range of tag counts in which the power law is fitted."
+    }
+    if (problems) {
+        error(problems.join('\n'))
+    }
 }
 
 //

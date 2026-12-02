@@ -138,6 +138,8 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   normalized tag counts, consensus clusters and enhancer expression. A warning at the start names them, and their
   sections in the report say that the step needs two or more samples. With one sample the run failed in
   `CAGER_TAG_QC` (`Error in combn(ncol(object), 2) : n < m`).
+- A run stops at the start when `--iq_low` is not smaller than `--iq_high`, or, with `--norm_method powerLaw`, when
+  `--norm_range_min` is not smaller than `--norm_range_max`; the message names both values.
 - A run whose `--sample_num_thr` is larger than its number of CAGEr samples warns at the start that CAGEr uses the
   number of samples instead (a TSS must then pass `--ctss_thr` in all samples).
 - The CAGEr report no longer loads a CAGEr object: `CAGER_PROCESSING` writes the sample names to a file
