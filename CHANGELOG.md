@@ -191,9 +191,13 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   with both values of `single_end`. The message names the samples of each kind. A mixed sample sheet failed in
   `CAGER_READIN` after all of the mapping, a mixed `maponly` run finished without a message, and a mixed folder lost its
   single-end samples without a message.
-- `unique_only` acts on the Bowtie 2 route: `true` (the default) keeps the alignments with a mapping quality of 20 or
-  more, as before; `false` keeps every aligned read once at its primary alignment (`samtools view -F 0x904`), with no
-  mapping quality filter. Before, the Bowtie 2 route applied the MAPQ 20 filter whatever `unique_only` said.
+- `unique_only` acts on the Bowtie 2 route of a `maponly` run: `true` (the default) keeps the single-end alignments
+  with a mapping quality of 20 or more (`samtools view -q 20`), and the read pairs whose read 1 has a mapping quality of
+  20 or more, both mates (the read-1 pair rule, `bin/read1_pair_filter.awk`); `false` keeps every aligned read once at
+  its primary alignment (`samtools view -F 0x904`), with no mapping quality filter. A `fullpipeline` run with Bowtie 2
+  always applies the filter of `true`, because CAGEr counts only alignments with MAPQ 20 or more. Before, the Bowtie 2
+  route applied the MAPQ 20 filter to each record whatever `unique_only` said, which left one mate of 3 to 4 % of the
+  pairs without the other.
 - `versions.yml` is no longer published into `bigwig/`, `txdb/`, `bsgenome/` and `cager/`. The `cager/` copy held the
   versions of whichever of five CAGEr steps finished last; the versions of all steps are in
   `pipeline_info/cageseq_software_mqc_versions.yml`.

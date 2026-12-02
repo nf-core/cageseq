@@ -18,15 +18,27 @@ process SAMTOOLS_VIEW_MAPQ {
     def args = task.ext.args ?: ''
     def prefix = "${meta.id}_mapq"
     def file_type = "bam"
-    """
-    samtools \\
-        view \\
-        --threads ${task.cpus-1} \\
-        -b \\
-        $args \\
-        -o ${prefix}.${file_type} \\
-        $input
-    """
+    // ext.read1_pair_rule (paired-end reads with the MAPQ filter on): a pair is kept, both mates, when its read 1
+    // has MAPQ 20 or more, and dropped otherwise (bin/read1_pair_filter.awk); samtools collate first puts the
+    // mates of each pair next to each other. Otherwise samtools view judges each record alone with ext.args.
+    if (task.ext.read1_pair_rule) {
+        """
+        samtools collate -O -u --threads ${task.cpus-1} $input \\
+            | samtools view -h - \\
+            | read1_pair_filter.awk \\
+            | samtools view --threads ${task.cpus-1} -b $args -o ${prefix}.${file_type} -
+        """
+    } else {
+        """
+        samtools \\
+            view \\
+            --threads ${task.cpus-1} \\
+            -b \\
+            $args \\
+            -o ${prefix}.${file_type} \\
+            $input
+        """
+    }
 
     stub:
     def prefix = "${meta.id}_mapq"
