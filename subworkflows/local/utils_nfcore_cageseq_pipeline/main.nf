@@ -649,9 +649,8 @@ def toolCitationText() {
             runsCager() ? "CAGEfightR (Thodberg et al. 2019), ChIPseeker (Yu et al. 2015; Wang et al. 2022), " +
                 "GenomicRanges and GenomicFeatures (Lawrence et al. 2013), rtracklayer (Lawrence et al. 2009), " +
                 "Bioconductor (Huber et al. 2015), R (R Core Team)," : "",
-            "MultiQC (Ewels et al. 2016)",
-            "."
-        ].join(' ').trim()
+            "MultiQC (Ewels et al. 2016)."
+        ].findAll { entry -> entry }.join(' ')    // the entries of tools a run does not use are empty strings
 
     return citation_text
 }
