@@ -168,6 +168,7 @@ def validateInputParameters() {
     }
     validateGtf()
     validateBsgenomeRoute()
+    warnUniqueOnlyNotUsed()
     if (params.cageronly && params.cager_sample_file) {
         validateCagerSampleList()
     }
@@ -200,6 +201,49 @@ def readsArePairedEnd() {
         return !first_row.single_end?.trim()?.toBoolean()
     }
     return folderReadNaming(params.infolder).paired
+}
+
+//
+// Whether the user gave a parameter in this run, on the command line (--name, --name value, --name=value) or in
+// the params file (-params-file), whatever its value; a value equal to the default counts too. Parameters are
+// never given through -c (cageseq/CLAUDE.md), so other config files are not read.
+//
+def paramGivenByUser(String name) {
+    def args = workflow.commandLine.tokenize(' ')
+    if (args.any { arg -> arg == "--${name}" || arg.startsWith("--${name}=") }) {
+        return true
+    }
+    def i = args.indexOf('-params-file')
+    if (i >= 0 && i + 1 < args.size()) {
+        def params_file = file(args[i + 1])
+        if (params_file.exists()) {
+            // YAML (name: value) or JSON ("name": value): without quotes and spaces the line starts with name:
+            return params_file.readLines().any { line -> line.replace('"', '').trim().startsWith("${name}:") }
+        }
+    }
+    return false
+}
+
+//
+// --unique_only where its value is not used (round 3, item 4b, Slava's wording): in a fullpipeline run with
+// Bowtie 2 the MAPQ filter is always applied (conf/modules.config) and CAGEr applies MAPQ 20 itself; a cageronly
+// run maps nothing. The warnings come only when the user gives the option, to either value.
+//
+def warnUniqueOnlyNotUsed() {
+    if (!paramGivenByUser('unique_only')) {
+        return
+    }
+    if (params.fullpipeline && params.bowtie2) {
+        log.warn "--unique_only is set, but a fullpipeline run with Bowtie 2 does not use its value: the MAPQ >= 20 " +
+            "filter is applied in any case. The published BAM files keep the reads with MAPQ 20 or more (single-end) " +
+            "or the read pairs whose read 1 has MAPQ 20 or more (paired-end), and CAGEr counts only alignments with " +
+            "MAPQ 20 or more."
+    }
+    if (params.cageronly) {
+        log.warn "--unique_only is set, but a cageronly run does not use it. With BAM files in the CAGEr sample list, " +
+            "CAGEr counts only alignments with MAPQ 20 or more in any case; with bigWig files the signal is not " +
+            "filtered for uniqueness, because it is not an alignment."
+    }
 }
 
 //
@@ -250,9 +294,10 @@ def validateRunMode() {
 def warnIgnoredParameters() {
     def mapping_half_parameters = [
         'input', 'infolder', 'sample_name_fields', 'genome_name', 'fasta', 'index', 'save_merged_fastq',
-        'seq_platform', 'seq_center', 'unique_only', 'remove_non_g', 'params_trimgalore', 'nogtrim',
+        'seq_platform', 'seq_center', 'remove_non_g', 'params_trimgalore', 'nogtrim',
         'bowtie2', 'dedup', 'dist',
     ]
+    // unique_only is not listed for cageronly: warnUniqueOnlyNotUsed() gives it a warning of its own
     def cager_half_parameters = [
         'cager_sample_file', 'markdown_path', 'bsgenome', 'forgeseed', 'sourcedir',
         'corrplot_tagCountThreshold', 'norm_range_min', 'norm_range_max', 'norm_method', 'alpha', 't_norm',

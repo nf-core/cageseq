@@ -214,6 +214,10 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   samples were paired with each other.
 - `ro-crate-metadata.json` is regenerated with nf-core tools 3.5.1 (`nf-core pipelines rocrate`); its description is
   the current README.
+- `--unique_only`, when given (either value), prints a warning in the runs that do not use its value: a
+  `fullpipeline` run with Bowtie 2 (the MAPQ 20 filter is applied in any case) and a `cageronly` run (CAGEr applies
+  MAPQ 20 to BAM files; bigWig signal is not filtered for uniqueness). In `cageronly` it is no longer listed among the
+  ignored parameters.
 - `CAGER_READIN` gives CAGEr's `getCTSS()` its MAPQ threshold of 20 explicitly: CAGEr counts only alignments with MAPQ
   20 or more in BAM files, whatever the mapping half kept (for paired-end files, read 1 of proper pairs, judged on its
   own MAPQ). bigWig files are not filtered.
