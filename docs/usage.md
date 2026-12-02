@@ -98,6 +98,8 @@ Sample names end up as file names, column names and R identifiers, so a name mus
 
 The same rules apply to the sample names derived from the file names in `--infolder` and to the `id` and `new_name` columns of the CAGEr sample list.
 
+If two different names become the same name after the amendment (for example `S-1` and `S_1`, or `2S` and `Sample2S`), the run stops at the start with a message that names them, because their samples would otherwise be merged into one. Rename one of them. Names that are equal as given are not affected: rows of the same sample in a sample sheet, lanes of a sample in a folder and rows with the same `new_name` in a CAGEr sample list are merged on purpose.
+
 ### Sample order
 
 The order of the samples in the CAGEr sample list, in the CAGEr object and in every report plot that does not cluster the samples is:
