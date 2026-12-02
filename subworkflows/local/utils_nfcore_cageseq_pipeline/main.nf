@@ -586,13 +586,26 @@ def dashedLine(monochrome_logs=true) {
 //
 // Generate methods description for MultiQC
 //
+//
+// Tools for the methods section of the MultiQC report: the main tools of the run, chosen by its mode,
+// aligner and normalisation (Slava's choices of round 3, item 19). Every reference is also in CITATIONS.md.
+// toolCitationText() and toolBibliographyText() take the same conditions, so the two lists match.
+//
+def mapsReads()      { params.fullpipeline || params.maponly }
+def runsCager()      { params.fullpipeline || params.cageronly }
+
 def toolCitationText() {
-    // TODO nf-core: Optionally add in-text citation tools to this list.
-    // Can use ternary operators to dynamically construct based conditions, e.g. params["run_xyz"] ? "Tool (Foo et al. 2023)" : "",
-    // Uncomment function in methodsDescriptionText to render in MultiQC report
     def citation_text = [
             "Tools used in the workflow included:",
-            "FastQC (Andrews 2010),",
+            mapsReads() ? "FastQC (Andrews 2010), Trim Galore! (Krueger), Cutadapt (Martin 2011)," : "",
+            mapsReads() && params.bowtie2 ? "Bowtie 2 (Langmead and Salzberg 2012; Langmead et al. 2019)," : "",
+            mapsReads() && !params.bowtie2 ? "STAR (Dobin et al. 2013), wigToBigWig (Kent et al. 2010)," : "",
+            mapsReads() ? "SAMtools (Li et al. 2009; Danecek et al. 2021)," : "",
+            runsCager() ? "CAGEr (Haberle et al. 2015)," : "",
+            runsCager() && params.norm_method == 'powerLaw' ? "power-law normalisation (Balwierz et al. 2009)," : "",
+            runsCager() ? "CAGEfightR (Thodberg et al. 2019), ChIPseeker (Yu et al. 2015; Wang et al. 2022), " +
+                "GenomicRanges and GenomicFeatures (Lawrence et al. 2013), rtracklayer (Lawrence et al. 2009), " +
+                "Bioconductor (Huber et al. 2015), R (R Core Team)," : "",
             "MultiQC (Ewels et al. 2016)",
             "."
         ].join(' ').trim()
@@ -600,13 +613,32 @@ def toolCitationText() {
     return citation_text
 }
 
+// one entry of the bibliography: the reference and its DOI as a link
+def bibEntry(String text, String doi) {
+    return "<li>${text} doi: <a href='https://doi.org/${doi}'>${doi}</a></li>"
+}
+
 def toolBibliographyText() {
-    // TODO nf-core: Optionally add bibliographic entries to this list.
-    // Can use ternary operators to dynamically construct based conditions, e.g. params["run_xyz"] ? "<li>Author (2023) Pub name, Journal, DOI</li>" : "",
-    // Uncomment function in methodsDescriptionText to render in MultiQC report
     def reference_text = [
-            "<li>Andrews S, (2010) FastQC, URL: https://www.bioinformatics.babraham.ac.uk/projects/fastqc/.</li>",
-            "<li>Ewels, P., Magnusson, M., Lundin, S., & Käller, M. (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics , 32(19), 3047–3048. doi: /10.1093/bioinformatics/btw354</li>"
+            mapsReads() ? "<li>Andrews S. (2010). FastQC: A Quality Control Tool for High Throughput Sequence Data. https://www.bioinformatics.babraham.ac.uk/projects/fastqc/</li>" : "",
+            mapsReads() ? "<li>Trim Galore!: https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/</li>" : "",
+            mapsReads() ? bibEntry("Martin M. (2011). Cutadapt removes adapter sequences from high-throughput sequencing reads. EMBnet.journal, 17(1), 10-12.", "10.14806/ej.17.1.200") : "",
+            mapsReads() && params.bowtie2 ? bibEntry("Langmead B., & Salzberg S. L. (2012). Fast gapped-read alignment with Bowtie 2. Nature Methods, 9(4), 357-359.", "10.1038/nmeth.1923") : "",
+            mapsReads() && params.bowtie2 ? bibEntry("Langmead B., Wilks C., Antonescu V., & Charles R. (2019). Scaling read aligners to hundreds of threads on general-purpose processors. Bioinformatics, 35(3), 421-432.", "10.1093/bioinformatics/bty648") : "",
+            mapsReads() && !params.bowtie2 ? bibEntry("Dobin A., Davis C. A., Schlesinger F., Drenkow J., Zaleski C., Jha S., Batut P., Chaisson M., & Gingeras T. R. (2013). STAR: ultrafast universal RNA-seq aligner. Bioinformatics, 29(1), 15-21.", "10.1093/bioinformatics/bts635") : "",
+            mapsReads() && !params.bowtie2 ? bibEntry("Kent W. J., Zweig A. S., Barber G., Hinrichs A. S., & Karolchik D. (2010). BigWig and BigBed: enabling browsing of large distributed datasets. Bioinformatics, 26(17), 2204-2207.", "10.1093/bioinformatics/btq351") : "",
+            mapsReads() ? bibEntry("Li H., Handsaker B., Wysoker A., Fennell T., Ruan J., Homer N., Marth G., Abecasis G., Durbin R., & 1000 Genome Project Data Processing Subgroup (2009). The Sequence Alignment/Map format and SAMtools. Bioinformatics, 25(16), 2078-2079.", "10.1093/bioinformatics/btp352") : "",
+            mapsReads() ? bibEntry("Danecek P., Bonfield J. K., Liddle J., Marshall J., Ohan V., Pollard M. O., Whitwham A., Keane T., McCarthy S. A., Davies R. M., & Li H. (2021). Twelve years of SAMtools and BCFtools. GigaScience, 10(2), giab008.", "10.1093/gigascience/giab008") : "",
+            runsCager() ? bibEntry("Haberle V., Forrest A. R. R., Hayashizaki Y., Carninci P., & Lenhard B. (2015). CAGEr: precise TSS data retrieval and high-resolution promoterome mining for integrative analyses. Nucleic Acids Research, 43(8), e51.", "10.1093/nar/gkv054") : "",
+            runsCager() && params.norm_method == 'powerLaw' ? bibEntry("Balwierz P. J., Carninci P., Daub C. O., Kawai J., Hayashizaki Y., Van Belle W., Beisel C., & van Nimwegen E. (2009). Methods for analyzing deep sequencing expression data: constructing the human and mouse promoterome with deepCAGE data. Genome Biology, 10(7), R79.", "10.1186/gb-2009-10-7-r79") : "",
+            runsCager() ? bibEntry("Thodberg M., Thieffry A., Vitting-Seerup K., Andersson R., & Sandelin A. (2019). CAGEfightR: analysis of 5'-end data using R/Bioconductor. BMC Bioinformatics, 20(1), 487.", "10.1186/s12859-019-3029-5") : "",
+            runsCager() ? bibEntry("Yu G., Wang L. G., & He Q. Y. (2015). ChIPseeker: an R/Bioconductor package for ChIP peak annotation, comparison and visualization. Bioinformatics, 31(14), 2382-2383.", "10.1093/bioinformatics/btv145") : "",
+            runsCager() ? bibEntry("Wang Q., Li M., Wu T., Zhan L., Li L., Chen M., Xie W., Xie Z., Hu E., Xu S., & Yu G. (2022). Exploring epigenomic datasets by ChIPseeker. Current Protocols, 2(10), e585.", "10.1002/cpz1.585") : "",
+            runsCager() ? bibEntry("Lawrence M., Huber W., Pagès H., Aboyoun P., Carlson M., Gentleman R., Morgan M. T., & Carey V. J. (2013). Software for computing and annotating genomic ranges. PLoS Computational Biology, 9(8), e1003118.", "10.1371/journal.pcbi.1003118") : "",
+            runsCager() ? bibEntry("Lawrence M., Gentleman R., & Carey V. (2009). rtracklayer: an R package for interfacing with genome browsers. Bioinformatics, 25(14), 1841-1842.", "10.1093/bioinformatics/btp328") : "",
+            runsCager() ? bibEntry("Huber W., Carey V. J., Gentleman R., Anders S., Carlson M., Carvalho B. S., Bravo H. C., Davis S., Gatto L., Girke T., Gottardo R., Hahne F., Hansen K. D., Irizarry R. A., Lawrence M., Love M. I., MacDonald J., Obenchain V., Oleś A. K., Pagès H., Reyes A., Shannon P., Smyth G. K., Tenenbaum D., Waldron L., & Morgan M. (2015). Orchestrating high-throughput genomic analysis with Bioconductor. Nature Methods, 12(2), 115-121.", "10.1038/nmeth.3252") : "",
+            runsCager() ? "<li>R Core Team. R: A language and environment for statistical computing. R Foundation for Statistical Computing, Vienna, Austria. https://www.R-project.org/</li>" : "",
+            bibEntry("Ewels P., Magnusson M., Lundin S., & Käller M. (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics, 32(19), 3047-3048.", "10.1093/bioinformatics/btw354")
         ].join(' ').trim()
 
     return reference_text
@@ -636,9 +668,8 @@ def methodsDescriptionText(mqc_methods_yaml) {
     meta["tool_citations"] = ""
     meta["tool_bibliography"] = ""
 
-    // TODO nf-core: Only uncomment below if logic in toolCitationText/toolBibliographyText has been filled!
-    // meta["tool_citations"] = toolCitationText().replaceAll(", \\.", ".").replaceAll("\\. \\.", ".").replaceAll(", \\.", ".")
-    // meta["tool_bibliography"] = toolBibliographyText()
+    meta["tool_citations"] = toolCitationText().replaceAll(", \\.", ".").replaceAll("\\. \\.", ".").replaceAll(", \\.", ".")
+    meta["tool_bibliography"] = toolBibliographyText()
 
 
     def methods_text = mqc_methods_yaml.text

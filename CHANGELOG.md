@@ -138,6 +138,8 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   normalized tag counts, consensus clusters and enhancer expression. A warning at the start names them, and their
   sections in the report say that the step needs two or more samples. With one sample the run failed in
   `CAGER_TAG_QC` (`Error in combn(ncol(object), 2) : n < m`).
+- The methods section of the MultiQC report cites the main tools of the run, chosen by its mode, aligner and
+  normalisation, with a bibliography; before, it held the template's two entries and was switched off.
 - Resources: `maxForks = 2` is removed from `conf/base.config`, so the number of tasks that run at once is limited only
   by the executor's CPUs and memory. `CAGER_PROCESSING` gets 6 CPUs and 36 GB (`process_medium`, with the time of
   `process_verylong`), so its tag clustering runs on 6 cores; `CAGER_TAG_QC` and `CAGEFIGHTR_ENHANCER_CALLING` get
