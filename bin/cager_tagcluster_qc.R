@@ -73,7 +73,7 @@ option_list = list(
         help = "Project directory, from which the analysis is run."),
     make_option(
         c("-t", "--corrplot_tagCountThreshold"),
-        type = "integer",
+        type = "double",
         default = 1,
         help = "Threshold for considering tags when calculating correlations of normalized CTSS (Default = 1)"),
     make_option(

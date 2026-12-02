@@ -71,7 +71,7 @@ option_list = list(
         help = "Maximum distance parameter for distclu CAGEr function (Default = 20)"),
     make_option(
         c("-k", "--keepSingletonsAbove"),
-        type = "integer",
+        type = "double",
         default = 5,
         help = "Threshold above which to keep the singletons during tag clustering (Default = 5)"),
     make_option(
@@ -86,12 +86,12 @@ option_list = list(
         help = "Higher boundary of interquantile range (Default = 0.9)"),
     make_option(
         c("-w", "--iqw_tpm_threshold"),
-        type = "integer",
+        type = "double",
         default = 3,
         help = "Tpm threshold for plotting tagcluster IQwidth (Default = 3)"),
     make_option(
         c("-u", "--consensus_thr"),
-        type = "integer",
+        type = "double",
         default = 5,
         help = "TPM threshold of the tag clusters that define the consensus clusters: tag clusters with at least this TPM are aggregated (Default = 5)"),
     make_option(

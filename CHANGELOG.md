@@ -138,6 +138,10 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   normalized tag counts, consensus clusters and enhancer expression. A warning at the start names them, and their
   sections in the report say that the step needs two or more samples. With one sample the run failed in
   `CAGER_TAG_QC` (`Error in combn(ncol(object), 2) : n < m`).
+- `--consensus_thr`, `--keepSingletonsAbove`, `--iqw_tpm_threshold` and `--corrplot_tagCountThreshold` take fractions
+  (for example 0.5), as `--ctss_thr` does: they are numbers of at least 0 in the schema, and the R scripts read them
+  as numbers (before, the schema allowed only whole numbers, and the scripts would have cut a fraction to a whole
+  number).
 - The unused iGenomes leftovers of the nf-core template are removed: `conf/igenomes.config`,
   `conf/igenomes_ignored.config` and `defaultIgnoreParams = ["genomes"]`; `.nf-core.yml` lists `igenomes` under
   `template.skip_features`, so that template updates do not add them back.

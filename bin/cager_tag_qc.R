@@ -37,7 +37,7 @@ option_list = list(
         help = "Name of the BSgenome version to be used (Mandatory)"),
     make_option(
         c("-t", "--corrplot_tagCountThreshold"),
-        type = "integer",
+        type = "double",
         default = 1,
         help = "Threshold for considering tags when calculating correlations (Default = 1)"),
     make_option(

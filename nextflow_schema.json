@@ -321,9 +321,10 @@
                     "description": "If false (default), the samples keep the order of the user's sample sheet (fullpipeline/maponly) or sample list (cageronly) in the CAGEr object and in all report plots that do not cluster samples. If true, they are sorted in natural order (S1, S2, ..., S10) instead."
                 },
                 "corrplot_tagCountThreshold": {
-                    "type": "integer",
+                    "type": "number",
+                    "minimum": 0,
                     "default": 1,
-                    "description": "Threshold above which raw and normalized CTSS are considered for the correlation plot"
+                    "description": "A CTSS enters the correlation of two samples when its signal is at least this value in one of them: raw tag counts for the raw correlation, TPM for the normalized one (may be a fraction, e.g. 0.5)"
                 },
                 "norm_range_min": {
                     "type": "integer",
@@ -372,9 +373,10 @@
                     "description": "Maximum distance for distance-based clustering (distclu)"
                 },
                 "keepSingletonsAbove": {
-                    "type": "integer",
+                    "type": "number",
+                    "minimum": 0,
                     "default": 5,
-                    "description": "The tpm threshold above which even a single CTSS is kept during clustering"
+                    "description": "TPM at or above which a tag cluster made of a single CTSS is kept (may be a fraction, e.g. 2.5)"
                 },
                 "iq_low": {
                     "type": "number",
@@ -391,9 +393,10 @@
                     "description": "Define the upper quantile boundaries of the interquantile range"
                 },
                 "iqw_tpm_threshold": {
-                    "type": "integer",
+                    "type": "number",
+                    "minimum": 0,
                     "default": 3,
-                    "description": "Threshold above which tag clusters are considered for the interquantile width distribution plot"
+                    "description": "Tag clusters with an expression of at least this many TPM are shown in the interquantile width plot (may be a fraction, e.g. 0.5)"
                 },
                 "tssregion_up": {
                     "type": "integer",
@@ -413,9 +416,10 @@
                     "description": "The number of bases to include upstream of the TSS for TSS logos"
                 },
                 "consensus_thr": {
-                    "type": "integer",
+                    "type": "number",
+                    "minimum": 0,
                     "default": 2,
-                    "description": "TPM threshold of the tag clusters that define the consensus clusters: tag clusters with an expression of at least `consensus_thr` TPM are aggregated. It does not filter the TSSs that make up the expression of a consensus cluster."
+                    "description": "TPM threshold of the tag clusters that define the consensus clusters: tag clusters with an expression of at least `consensus_thr` TPM are aggregated (may be a fraction, e.g. 0.5). It does not filter the TSSs that make up the expression of a consensus cluster."
                 },
                 "consensus_dist": {
                     "type": "integer",
