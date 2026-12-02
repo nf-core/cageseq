@@ -251,14 +251,31 @@ By default only uniquely mapped reads are counted (`Signal.Unique` files). With 
 
 `--bowtie2 true` aligns the reads with [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml) in end-to-end mode instead. Bowtie 2 reports one alignment per read (its best; among equally good ones, one it chooses), and the sorted BAM files are passed to CAGEr, which reads BAM files more slowly than bigWig files. Bowtie 2 does not align reads across splice junctions.
 
-`--unique_only` decides which alignments are kept, and it acts differently from STAR:
+`--unique_only` decides which alignments are kept, and it acts differently from STAR. On the Bowtie 2 route its value is used only in a `maponly` run:
 
-- `--unique_only true` (the default): the alignments with a mapping quality (MAPQ) of 20 or more (`samtools view -q 20`). This is a filter on MAPQ, not a test for a second alignment. Bowtie 2's MAPQ falls when a second alignment scores close to the best one and also when the best alignment scores close to the lowest score Bowtie 2 accepts (a read with many mismatches), so the filter removes both multi-mapped reads and reads with a poor single alignment. With STAR, `true` keeps the uniquely mapped reads whatever their quality.
-- `--unique_only false`: every aligned read once, at the alignment Bowtie 2 reports (`samtools view -F 0x904`: no unmapped, secondary or supplementary records), with no MAPQ filter. CAGEr reads every alignment of the BAM files (its own MAPQ threshold of 20 is switched off), so these reads reach the CAGEr half. A read with several equally good alignments sits at one of them, chosen by Bowtie 2, and counts fully there. With STAR, `false` divides such a read between its alignments instead.
+- `--unique_only true` (the default):
+  - single-end reads: the alignments with a mapping quality (MAPQ) of 20 or more (`samtools view -q 20`);
+  - paired-end reads: the read pairs whose read 1 has a MAPQ of 20 or more, both mates, whatever the MAPQ of read 2; the other pairs are dropped, both mates (the read-1 pair rule: `samtools collate`, then `bin/read1_pair_filter.awk`). No mate is kept without the other, and secondary and supplementary records are not kept.
+
+  This is a filter on MAPQ, not a test for a second alignment. Bowtie 2's MAPQ falls when a second alignment scores close to the best one and also when the best alignment scores close to the lowest score Bowtie 2 accepts (a read with many mismatches), so the filter removes both multi-mapped reads and reads with a poor single alignment. With STAR, `true` keeps the uniquely mapped reads whatever their quality.
+
+- `--unique_only false`: every aligned read once, at the alignment Bowtie 2 reports (`samtools view -F 0x904`: no unmapped, secondary or supplementary records), with no MAPQ filter. A read with several equally good alignments sits at one of them, chosen by Bowtie 2, and counts fully there. With STAR, `false` divides such a read between its alignments instead. For paired-end reads the filter judges each record, so a pair whose mate is unaligned keeps only its aligned mate.
+
+In a `fullpipeline` run with Bowtie 2 the filter of `true` is always applied, because CAGEr counts only alignments with MAPQ 20 or more in any case (see below). If `--unique_only` is given in such a run, with either value, a warning at the start says that its value is not used. In a `cageronly` run `--unique_only` is not used either, and a warning says so when it is given: BAM files in the CAGEr sample list are read with CAGEr's own MAPQ threshold of 20, and bigWig files hold a signal that is not filtered for uniqueness, because it is not an alignment.
 
 For paired-end reads Bowtie 2 gives each mate the mapping quality of the pair, so a mate whose own best alignment is tied can still have a high MAPQ when its partner places the pair uniquely.
 
-The filter is applied twice, and both are set in `conf/modules.config`: first inside the alignment step (`ext.args2` of `BOWTIE2_ALIGN`, passed to `samtools view`: `-b -q 20` or `-b -F 0x904`), then in a separate step (`ext.args` of `SAMTOOLS_VIEW_MAPQ`: `-q 20` or `-F 0x904`). The stricter of the two decides. If you change only `ext.args2` of `BOWTIE2_ALIGN` in a custom config, a threshold below 20 has no effect on the final alignments, because `SAMTOOLS_VIEW_MAPQ` still removes everything below 20, and a threshold above 20 stays in effect. To lower the threshold, change `ext.args` of `SAMTOOLS_VIEW_MAPQ` as well:
+#### What CAGEr counts in BAM files
+
+The CAGEr half reads BAM files with `getCTSS()` of CAGEr 2.19.2 (`bin/cager_readin.R`, with `mappingQualityThreshold = 20`), which counts one TSS per record it keeps, at the 5' end of the read:
+
+- paired-end BAM files: read 1 only, and only when the pair is properly paired (flag `0x2`) and read 1 has a MAPQ of at least 20; read 2 is not read. Secondary and supplementary records of read 1 are counted too (Bowtie 2 in the pipeline's settings writes none);
+- single-end BAM files: every mapped record with a MAPQ of at least 20, secondary and supplementary records included;
+- in both, the mean base quality of the read must be at least 10.
+
+So a pair that the read-1 pair rule keeps in the published BAM file is not counted by CAGEr when it is not a proper pair: for Bowtie 2, among other cases, when the fragment is longer than its maximum fragment length (`-X`, 500 bp by default), when the mates point away from each other, or when the mate is unaligned or on another chromosome. A CAGEr library size can therefore be smaller than the number of read 1 records in the BAM file. For example, in 500 000 read pairs of one paired-end CAGE sample of yeast (SRR27506805) aligned to the whole genome with Bowtie 2 during the development of the pipeline, 326 001 read 1 records had a MAPQ of 20 or more, 246 589 of them in proper pairs, and CAGEr counted 246 589. On the STAR route CAGEr reads bigWig files, and none of this applies: which reads are counted is decided by `--unique_only` through the STAR signal files.
+
+The filters are set in `conf/modules.config`: inside the alignment step (`ext.args2` of `BOWTIE2_ALIGN`, passed to `samtools view`) and in a separate step (`SAMTOOLS_VIEW_MAPQ`). For single-end reads both apply `-q 20` (or `-F 0x904`), and the stricter decides: changing only `ext.args2` of `BOWTIE2_ALIGN` to a threshold below 20 has no effect, because `SAMTOOLS_VIEW_MAPQ` still removes everything below 20. For paired-end reads with the filter on, `BOWTIE2_ALIGN` writes every record (`-b`) and the read-1 pair rule in `SAMTOOLS_VIEW_MAPQ` uses a fixed threshold of 20. A lower threshold changes only the published BAM files of a `maponly` run: CAGEr counts only alignments with MAPQ 20 or more in any case. To lower it for single-end reads in a `maponly` run, change both steps:
 
 ```groovy
 process {

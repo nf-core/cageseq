@@ -143,14 +143,14 @@ CAGE protocols add a G to the 5' end of most reads, which does not come from the
 - `bowtie2_build/bowtie2/`
   - Bowtie 2 genome index built from `--fasta`. Not written when `--index` is given. The directory can be passed to later runs with `--index`.
 - `bowtie2_align/`
-  - `*.bam`: The alignments kept by the first filter, inside the alignment step: with `--unique_only true` (the default) those with a mapping quality of at least 20, with `--unique_only false` every aligned read once at its primary alignment.
+  - `*.bam`: The alignments written by the alignment step. Single-end reads: with the MAPQ filter on (`--unique_only true`, the default, and every `fullpipeline` run) those with a mapping quality of at least 20, otherwise every aligned read once at its primary alignment. Paired-end reads with the filter on: every record Bowtie 2 writes (the filter on pairs follows in the next step).
   - `*.bowtie2.log`: Bowtie 2 alignment summary.
 - `samtools_view_mapq/`
-  - `*_mapq.bam`: The alignments after the same filter applied a second time. These files are sorted in the next step. See the [usage documentation](https://nf-co.re/cageseq/usage#bowtie-2) for how the two filters combine when one of them is changed.
+  - `*_mapq.bam`: The alignments after the second filter: single-end reads, the same filter applied a second time; paired-end reads with the filter on, the read pairs whose read 1 has a mapping quality of at least 20, both mates (no mate without the other); with the filter off, every aligned record at its primary alignment. These files are sorted in the next step. See the [usage documentation](https://nf-co.re/cageseq/usage#bowtie-2) for the filters and for what CAGEr counts in them.
 
 </details>
 
-With `--bowtie2 true`, reads are aligned with [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml) in end-to-end mode. No bigWig files are written; CAGEr reads the sorted BAM files.
+With `--bowtie2 true`, reads are aligned with [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml) in end-to-end mode. No bigWig files are written; CAGEr reads the sorted BAM files, and counts in them only alignments with a mapping quality of at least 20 and, for paired-end reads, only read 1 of properly paired reads. A CAGEr library size can therefore be smaller than the number of reads (or read 1 records) in the BAM file; the [usage documentation](https://nf-co.re/cageseq/usage#what-cager-counts-in-bam-files) gives the details.
 
 ## Alignment post-processing
 
