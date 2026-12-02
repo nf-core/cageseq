@@ -14,6 +14,8 @@
 
   > Langmead B, Salzberg SL. Fast gapped-read alignment with Bowtie 2. Nat Methods. 2012 Mar 4;9(4):357-9. doi: 10.1038/nmeth.1923. PubMed PMID: 22388286; PubMed Central PMCID: PMC3322381.
 
+  > Langmead B, Wilks C, Antonescu V, Charles R. Scaling read aligners to hundreds of threads on general-purpose processors. Bioinformatics. 2019 Feb 1;35(3):421-432. doi: 10.1093/bioinformatics/bty648. PubMed PMID: 30020410; PubMed Central PMCID: PMC6361242.
+
 - [Cutadapt](https://doi.org/10.14806/ej.17.1.200)
 
   > Martin M. Cutadapt removes adapter sequences from high-throughput sequencing reads. EMBnet.journal. 2011;17(1):10-12. doi: 10.14806/ej.17.1.200.
@@ -30,13 +32,13 @@
 
   > Li H, Handsaker B, Wysoker A, Fennell T, Ruan J, Homer N, Marth G, Abecasis G, Durbin R; 1000 Genome Project Data Processing Subgroup. The Sequence Alignment/Map format and SAMtools. Bioinformatics. 2009 Aug 15;25(16):2078-9. doi: 10.1093/bioinformatics/btp352. Epub 2009 Jun 8. PubMed PMID: 19505943; PubMed Central PMCID: PMC2723002.
 
+  > Danecek P, Bonfield JK, Liddle J, Marshall J, Ohan V, Pollard MO, Whitwham A, Keane T, McCarthy SA, Davies RM, Li H. Twelve years of SAMtools and BCFtools. GigaScience. 2021 Feb 16;10(2):giab008. doi: 10.1093/gigascience/giab008. PubMed PMID: 33590861; PubMed Central PMCID: PMC7931819.
+
 - [STAR](https://pubmed.ncbi.nlm.nih.gov/23104886/)
 
   > Dobin A, Davis CA, Schlesinger F, Drenkow J, Zaleski C, Jha S, Batut P, Chaisson M, Gingeras TR. STAR: ultrafast universal RNA-seq aligner. Bioinformatics. 2013 Jan 1;29(1):15-21. doi: 10.1093/bioinformatics/bts635. Epub 2012 Oct 25. PubMed PMID: 23104886; PubMed Central PMCID: PMC3530905.
 
 - [Trim Galore!](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/)
-
-  > Krueger F. Trim Galore!: a wrapper around Cutadapt and FastQC to consistently apply adapter and quality trimming to FastQ files. Available online: https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/.
 
 - [UCSC tools](https://pubmed.ncbi.nlm.nih.gov/20639541/) (`wigToBigWig`)
 
@@ -106,6 +108,8 @@
 
   > Wagih O. ggseqlogo: a versatile R package for drawing sequence logos. Bioinformatics. 2017 Nov 15;33(22):3645-3647. doi: 10.1093/bioinformatics/btx469. PubMed PMID: 29036507.
 
+  > Wagih O. ggseqlogo: A 'ggplot2' Extension for Drawing Publication-Ready Sequence Logos. R package. https://github.com/omarwagih/ggseqlogo.
+
 - [gplots](https://CRAN.R-project.org/package=gplots)
 
   > Warnes GR, Bolker B, Bonebakker L, Gentleman R, Huber W, Liaw A, Lumley T, Maechler M, Magnusson A, Moeller S, Schwartz M, Venables B. gplots: Various R Programming Tools for Plotting Data. R package.
@@ -129,6 +133,10 @@
 - [rmarkdown](https://rmarkdown.rstudio.com)
 
   > Xie Y, Allaire JJ, Grolemund G. R Markdown: The Definitive Guide. Chapman and Hall/CRC, 2018. ISBN 9781138359338.
+
+- [knitr](https://yihui.org/knitr/)
+
+  > Xie Y. Dynamic Documents with R and knitr. 2nd edition. Chapman and Hall/CRC, 2015. ISBN 9781498716963.
 
 ## Software packaging/containerisation tools
 
