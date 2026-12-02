@@ -318,7 +318,7 @@
                 "sort_samples": {
                     "type": "boolean",
                     "default": false,
-                    "description": "If false (default), the samples keep the order of the user's sample sheet (fullpipeline/maponly) or sample list (cageronly) in the CAGEr object and in all report plots that do not cluster samples. If true, they are sorted in natural order (S1, S2, ..., S10) instead."
+                    "description": "If false (default), the samples keep the order of the user's sample sheet (fullpipeline/maponly) or sample list (cageronly) in the CAGEr object and in all report plots that do not cluster samples. If true, they are sorted in natural order (S1, S2, ..., S10) instead. Samples read from an input folder (infolder) are always in natural order, and the option is then ignored with a warning."
                 },
                 "corrplot_tagCountThreshold": {
                     "type": "number",
@@ -441,13 +441,13 @@
                 "unexpressed": {
                     "type": "number",
                     "default": 0,
-                    "description": "Used for selecting only supported enhancers. `unexpressed` is a non inclusive lower TPM boundary for expression when calculating support of enhancers. `minSamples` is the minimum number of samples (inclusive, so 1 means at least one sample) where the clusters should show bidirectionality."
+                    "description": "TPM at or below which a TSS counts as not expressed in a sample, for enhancer calling: such values are set to 0 before the bidirectional clusters are called on the pooled signal, and a sample supports an enhancer only with expression above it on both strands."
                 },
                 "minSamples": {
                     "type": "integer",
                     "default": 1,
                     "minimum": 0,
-                    "description": "Used for selecting only supported enhancers. `unexpressed` is a non inclusive lower TPM boundary for expression when calculating support of enhancers. `minSamples` is the minimum number of samples (inclusive, so 1 means at least one sample) where the clusters should show bidirectionality."
+                    "description": "Minimum number of samples (inclusive, so 1 means at least one sample) in which an enhancer has to show bidirectional expression above `unexpressed` to be kept."
                 }
             },
             "required": []
