@@ -48,7 +48,7 @@ workflow INPUT_FROM_FOLDER {
             meta, lane_n_fastq ->
                 // The files of a sample in lane order (L001, L002, ...), then by file name, whatever order
                 // fromFilePairs emitted them in; the order decides the order of the reads after CAT_FASTQ.
-                // A one-field name has no lane token, and its file name stands in for it.
+                // A name without a lane token has its file name in place of the lane.
                 def in_lane_order = lane_n_fastq.sort(false) { a, b ->
                     (a[0].toString() <=> b[0].toString()) ?: (a[1].toString() <=> b[1].toString())
                 }
@@ -61,23 +61,33 @@ workflow INPUT_FROM_FOLDER {
 
 //
 // Sample name and lane of a FASTQ file of the folder, from the grouping key of fromFilePairs (the part of the
-// file name before the read token, e.g. WT_rep1_L001 for WT_rep1_L001_R1_001.fastq.gz) and the file name.
-// A one-field key is the sample name, and the file name (a list of two names for paired-end files) stands in
-// for the lane. A key of several fields loses
-// its last field (taken to be the lane) and keeps --sample_name_fields fields; the lane is the first L00<digit>
-// of the file name, and a name without one stops the run (index is out of range). Used by INPUT_FROM_FOLDER and,
-// at the start of the run, by validateFolderReadType(), so that both derive the same names.
+// file name before the read token, e.g. WT_rep1_L001 for WT_rep1_L001_R1_001.fastq.gz) and the file name
+// (fastq_name: a list of two names for paired-end files).
+//   1. A lane token at the end of the key, _L followed by three digits, is removed and kept as the lane.
+//   2. The rest is split at the underscores; the sample name is its first --sample_name_fields fields. A key
+//      with fewer fields stops the run with a message that names the file.
+//   3. Without a lane token, the file name stands in for the lane (it only orders the files of a sample).
+// Used by INPUT_FROM_FOLDER and, at the start of the run, by validateFolderReadType(), so that both derive the
+// same names and a name that cannot be derived stops the run before any task.
+// Before round 3 (item 11), the last field of every key with more than one field was dropped as the lane, an
+// L00<digit> anywhere in the file name was required (index is out of range without one), and the token was
+// then discarded: CTRL001_rep1 and CTRL001_rep2 with 2 fields became one sample, CTRL001.
 //
 def folderSampleName(String key, fastq_name) {
     def num_fields_of_interest = "$params.sample_name_fields".toInteger()
-    def split_field_num = key.split('_').size()
-    if (split_field_num == 1) {
-        return [key, fastq_name]
+    def lane_match = key =~ /^(.*)_(L\d{3})$/
+    def has_lane = lane_match.matches()
+    def base = has_lane ? lane_match.group(1) : key
+    def fields = base.split('_') as List
+    if (fields.size() < num_fields_of_interest) {
+        def file_name = fastq_name instanceof List ? fastq_name[0] : fastq_name
+        error("File '${file_name}' in --infolder has ${fields.size()} field${fields.size() == 1 ? '' : 's'} " +
+            "before the lane and read tokens (${fields.collect { field -> "'${field}'" }.join(', ')}), and " +
+            "--sample_name_fields asks for ${num_fields_of_interest}. Give --sample_name_fields " +
+            "${fields.size()} or fewer, or rename the files.")
     }
-    def num_fields_to_cut = split_field_num - num_fields_of_interest
-    num_fields_to_cut = num_fields_to_cut == 0 ? 2 : num_fields_to_cut + 1
-    // fastq_name is a list of two names for paired-end files; =~ matches its text, as the code did before
-    return [key.split('_')[0..-num_fields_to_cut].join('_'), (fastq_name.toString() =~ /L00\d/)[0]]
+    def lane = has_lane ? lane_match.group(2) : fastq_name.toString()
+    return [fields[0..<num_fields_of_interest].join('_'), lane]
 }
 
 //

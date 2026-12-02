@@ -342,15 +342,13 @@ def validateFolderReadType() {
         def marker = (fastq.name =~ naming.marker)
         if (marker.matches()) {
             def key = "${fastq.parent}/${marker.group(1)}|${marker.group(3)}"
-            def group = read_groups.get(key, [name: marker.group(1), has_read_2: false])
+            def group = read_groups.get(key, [name: marker.group(1), file: fastq.name, has_read_2: false])
             group.has_read_2 = group.has_read_2 || marker.group(2) == '2'
         }
     }
-    // The sample names derived from the file names, as INPUT_FROM_FOLDER derives them. A name that cannot be
-    // derived (several fields and no lane token) is left to INPUT_FROM_FOLDER, which stops on it.
-    def derived_names = read_groups.values().collect { group -> group.name }.unique().collect { key ->
-        try { folderSampleName(key, key)[0] } catch (IndexOutOfBoundsException _e) { null }
-    }
+    // The sample names derived from the file names, as INPUT_FROM_FOLDER derives them; a file name with fewer
+    // fields than --sample_name_fields stops the run here, before any task
+    def derived_names = read_groups.values().collect { group -> folderSampleName(group.name, group.file)[0] }
     stopOnAmendedNameCollisions(derived_names, "input folder '${params.infolder}' (--infolder; names derived from the file names)")
     stopOnMixedReadTypes(
         "The input folder '${params.infolder}' (--infolder)",

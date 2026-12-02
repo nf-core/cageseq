@@ -157,6 +157,11 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
 - With paired-end reads, a sample has one row in MultiQC's General Statistics, with its two reads as sub-rows
   (`Read 1`, `Read 2`), instead of six rows (`S1`, `S1_1`, `S1_2`, `S1_1_val_1`, `S1_2_val_2`,
   `S1_1_val_1_S1_2_val_2`); `assets/multiqc_config_paired_end.yml` is added to the MultiQC config in such runs.
+- Sample names from an input folder: a lane token at the end of the part before the read token (`_L001`) is removed,
+  and the first `--sample_name_fields` underscore-separated fields of the rest are the name. A name without a lane
+  token works (before, `WT_rep1_R1.fastq.gz` stopped with `index is out of range`), a name with `L00<digit>` inside a
+  field is no longer cut (before, `CTRL001_rep1` and `CTRL001_rep2` with 2 fields both became `CTRL001` and were
+  merged), and a name with fewer fields than `--sample_name_fields` stops the run at the start with a message.
 - The FASTQ files of a sample read from an input folder are concatenated in lane order (`L001`, `L002`, ...), then by
   file name; before, in the order in which Nextflow listed them.
 - A run stops at the start when two different sample names become the same name after the automatic amendment
