@@ -229,6 +229,10 @@ ce <- consensus_clustering(
     iqhigh=iqhigh,
     cons_full_span=cons_full_span)
 
+# The sample names, in CAGEr's order (sampleLabels()), one per line, for the CAGEr report: with them the
+# report does not need to load a CAGEr object (CAGER_REPORT runs in another container, with another CAGEr).
+writeLines(unname(CAGEr::sampleLabels(ce)), "sample_labels.txt")
+
 # save output
 # RDS
 saveRDS(ce, file = "intermediate_cagerobj/normalized_clustered_cagexp.rds")

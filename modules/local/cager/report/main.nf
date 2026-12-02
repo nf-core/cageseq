@@ -12,7 +12,7 @@ process CAGER_REPORT {
     tuple path(tca_dn_n_plots), path(tca_dn_n_data)
     path tagcluster_corr_m
     tuple path(enhancer_plots), path(enhancer_data)
-    path cageexp_object
+    path sample_labels    // the sample names in CAGEr's order, one per line (CAGER_PROCESSING)
 
     output:
     path "*.html", emit: html
@@ -52,7 +52,7 @@ process CAGER_REPORT {
     unexpressed <- '${params.unexpressed}'
     minSamples <- '${params.minSamples}'
     sort_samples <- '${params.sort_samples}'
-    ce <- readRDS('${cageexp_object}')
+    sample_labels <- readLines('${sample_labels}')
 
     rmarkdown::render('${rmarkd_template}')
     END_R_CODE

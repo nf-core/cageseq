@@ -14,6 +14,8 @@ process CAGER_PROCESSING {
 
     output:
     path "intermediate_cagerobj/normalized_clustered_cagexp.rds",        emit: rds
+    // the sample names for the CAGEr report (not published)
+    path "sample_labels.txt",                                            emit: sample_labels
     tuple path("plots/*.pdf"), path("plots/*.txt"), path("plots/*plot.rds"), emit: results
     tuple path("tracks/*.bw"), path("tracks/*.bed"), path("tables/*.csv"), emit: tracks
     path "versions.yml", emit: versions
@@ -66,6 +68,7 @@ process CAGER_PROCESSING {
     """
     mkdir -p intermediate_cagerobj plots tracks tables
     touch intermediate_cagerobj/normalized_clustered_cagexp.rds
+    touch sample_labels.txt
     for p in interquantile_width_tagclusters_plot reverse_cumulative_normalized_plot reverse_cumulative_plot tag_clusters_counts_plot; do
         touch plots/\$p.pdf plots/\$p.rds
     done

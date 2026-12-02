@@ -84,7 +84,7 @@ workflow CAGER {
             ch_tagc_plots,
             tc_corr_data,
             enhancer_plots,
-            cager_rds)
+            CAGER_PROCESSING.out.sample_labels)
         ch_html = CAGER_REPORT.out.html
 
     emit:
