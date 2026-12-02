@@ -17,6 +17,11 @@ may then lay the plot out next to the description instead of below it.
 -->
 
 ```{r setup, include=FALSE}
+# No R messages in the report. readRDS() of the first plot loads Bioconductor packages
+# (GenomeInfoDb among them), whose load messages ("Registered S3 methods overwritten by ...")
+# would otherwise be printed into the Raw reads section. Warnings are not affected.
+knitr::opts_chunk$set(message = FALSE)
+
 # Natural (numeric-aware) ordering of sample names, e.g. S1, S2, ..., S9, S10,
 # S11 rather than the lexicographic S1, S10, S11, S2, ... Defined in base R so
 # it works regardless of which packages the report container provides.
