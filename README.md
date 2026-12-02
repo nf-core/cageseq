@@ -37,7 +37,7 @@ Mapping half (`fullpipeline` and `maponly`):
 5. Removal of the G added to the 5' end by the CAGE protocol ([`Cutadapt`](https://cutadapt.readthedocs.io/))
 6. Choice of two aligners
    1. [`STAR`](https://github.com/alexdobin/STAR) (default), which also writes the number of read 5' ends per position and strand; these are converted to bigWig ([`wigToBigWig`](http://hgdownload.soe.ucsc.edu/admin/exe/))
-   2. [`Bowtie 2`](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml), with a mapping quality filter and optional duplicate removal ([`SAMtools`](http://www.htslib.org/))
+   2. [`Bowtie 2`](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml), with a mapping quality filter (on read pairs, read 1 decides) and optional duplicate removal ([`SAMtools`](http://www.htslib.org/))
 7. Sort and index alignments, alignment statistics ([`SAMtools`](http://www.htslib.org/))
 8. Write the list of mapped files for the CAGEr half
 9. Present QC for raw reads, trimming and alignment ([`MultiQC`](http://multiqc.info/))
@@ -98,7 +98,6 @@ For more details and further functionality, please refer to the [usage documenta
 
 ## Pipeline output
 
-To see the results of an example test run with a full size dataset refer to the [results](https://nf-co.re/cageseq/results) tab on the nf-core website pipeline page.
 For more details about the output files and reports, please refer to the
 [output documentation](https://nf-co.re/cageseq/output).
 
