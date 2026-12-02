@@ -35,7 +35,7 @@ option_list = list(
         c("-a", "--annotation"),
         type = "character",
         default = NULL,
-        help = "Genome annotation package, eg TxDb.Hsapiens.UCSC.hg38.knownGene (Mandatory)"),
+        help = "TxDb SQLite file made from the GTF by the GTF2TXDB step (Mandatory)"),
     make_option(
         c("-b", "--bsgenome"),
         type = "character",

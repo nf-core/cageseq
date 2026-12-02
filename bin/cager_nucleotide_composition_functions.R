@@ -149,7 +149,7 @@ plot_dinucleotide_frequency_heatmap <- function(
             axis.text.y = element_text(size = 30, colour = "black"),
             panel.grid.major = element_blank(),
             panel.grid.minor = element_blank()) +
-        labs(fill = "%")
+        labs(fill = "Proportion")
     return(p)
 }
 

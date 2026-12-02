@@ -34,12 +34,12 @@ option_list = list(
         c("-n", "--range_min"),
         type = "integer",
         default = 10,
-        help = "CAGE tag range minimum for normalization calculation (Optional)"),
+        help = "Lower end of the range of tag counts in which the power law is fitted (Default = 10; the pipeline passes --norm_range_min)"),
     make_option(
         c("-m", "--range_max"),
         type = "integer",
         default = 10000,
-        help = "CAGE tag range maximum for normalization calculation (Optional)"),
+        help = "Upper end of the range of tag counts in which the power law is fitted (Default = 10000; the pipeline passes --norm_range_max)"),
     make_option(
         c("-e", "--method"),
         type = "character",
@@ -73,7 +73,7 @@ option_list = list(
         c("-k", "--keepSingletonsAbove"),
         type = "double",
         default = 5,
-        help = "Threshold above which to keep the singletons during tag clustering (Default = 5)"),
+        help = "TPM at or above which a tag cluster made of a single CTSS is kept (Default = 5)"),
     make_option(
         c("-o", "--iq_low"),
         type = "double",
