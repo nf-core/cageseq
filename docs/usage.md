@@ -308,6 +308,8 @@ The schema checks these values at the start of the run: a `--norm_method` other 
 | `--consensus_dist` | `100`   | Maximum distance in bp between tag clusters that are joined into one consensus cluster.                                                                           |
 | `--cons_full_span` | `false` | With `false`, the interquantile ranges of the tag clusters (`iq_low` to `iq_high`) are aggregated. With `true`, the whole span of the tag clusters is aggregated. |
 
+The pipeline replaces one internal function of CAGEr, `.CCtoSE()`, which `aggregateTagClusters()` uses to sum the expression of the consensus clusters. In CAGEr 2.8.0 to 2.21.0, including the 2.19.2 that the pipeline runs, this function fails when the object has one sample (`The expression data must match the CAGEexp object, with samples in the same order.`), because it subsets a one-column table without `drop = FALSE` ([CAGEr issue #16](https://github.com/charles-plessy/CAGEr/issues/16)). The pipeline's copy, in `bin/cager_consensus_clustering.R`, differs from CAGEr's only by `drop = FALSE`, so consensus clustering and enhancer calling also work with one sample, and with two or more samples the results are those of CAGEr itself. The task log of `CAGER_PROCESSING` says when the replacement is made. It will be removed once the pipeline uses a CAGEr version with the fix.
+
 ### Annotation and plots
 
 | Parameter                      | Default | Description                                                                                                                                              |
