@@ -234,6 +234,8 @@ The mapping half processes the reads of each sample in this order:
 4. [Trim Galore!](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/) trims adapters and low-quality bases and runs FastQC on the trimmed reads. Additional Trim Galore! options can be given as one string, for example `--params_trimgalore '--length 25'`.
 5. [Cutadapt](https://cutadapt.readthedocs.io/) removes one G from the 5' end of read 1 if it is there (`-g ^G -e 0`). `--nogtrim true` skips this step.
 
+`--nogtrim true` is not meant for CAGE data. CAGE adds a G at the 5' end of most reads (the cap is reverse-transcribed into an extra C on the cDNA), and step 5 removes it. Nothing later in the pipeline does: the CAGEr half reads the BAM or bigWig files with CAGEr's `removeFirstG` and `correctSystematicG` switched off, and a bigWig file holds no read sequence to correct. So with `--nogtrim true` the TSS of every read that starts with the added G is placed 1 bp upstream of the true TSS (in the paired-end test data, 85 % of the reads). The option is for CAGE-like data without the added G, for example CAGEscan reads clipped with `--params_trimgalore` (see the example below). A run with `--nogtrim true` prints a warning at the start.
+
 ## Alignment options
 
 ### STAR (default)
