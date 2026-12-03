@@ -166,6 +166,10 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   file name; before, in the order in which Nextflow listed them.
 - An input folder is read with file names ending in `fq.gz` as well as `fastq.gz`, also mixed in one folder or one
   pair; before, `*.fq.gz` files were not found.
+- A parameter page, `docs/parameters.md`, lists every parameter with its type, default, description and help text;
+  it is generated from `nextflow_schema.json` by `docs/dev/make-parameters-md.py`. The README and the docs link the
+  usage, parameter and output documentation of the branch (`docs/usage.md`, `docs/parameters.md`, `docs/output.md`)
+  instead of the nf-co.re pages, which show release 1.0.2, until the 2.0.0 release.
 - A run stops at the start when two different sample names become the same name after the automatic amendment
   (for example `S-1` and `S_1`), in a sample sheet, in the names derived from an input folder, or in the `id` or
   `new_name` column of a CAGEr sample list; the message names them and the name they become. Before, their samples
