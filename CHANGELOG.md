@@ -137,8 +137,9 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   correlations of samples at the raw and the normalized tag count level and the PCA of samples based on normalized
   tag counts. Consensus clustering is skipped too (CAGEr 2.19.2's `aggregateTagClusters()` stops on an object with
   one sample), with everything made from the consensus clusters (their tables, count plot, PCA and track), and so is
-  enhancer calling, which needs the consensus clusters. A warning at the start names them, and their sections in the
-  report say why. With one sample the run failed in `CAGER_TAG_QC` (`Error in combn(ncol(object), 2) : n < m`).
+  the PCA of samples based on enhancer expression. Enhancer calling removes the sites that overlap the tag clusters
+  of the sample instead of consensus clusters. A warning at the start names them, and their sections in the report
+  say why. With one sample the run failed in `CAGER_TAG_QC` (`Error in combn(ncol(object), 2) : n < m`).
 - The version is `2.0.0dev` everywhere (`manifest.version`, `.nf-core.yml`, the RO-Crate, the changelog), a semantic
   version as nf-core expects; it was `2.0dev` in `nextflow.config` against `2.0.0dev` in `.nf-core.yml`.
 - The methods section of the MultiQC report cites the main tools of the run, chosen by its mode, aligner and
