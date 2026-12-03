@@ -164,6 +164,8 @@ Second release of nf-core/cageseq, created with the [nf-core](https://nf-co.re/)
   merged), and a name with fewer fields than `--sample_name_fields` stops the run at the start with a message.
 - The FASTQ files of a sample read from an input folder are concatenated in lane order (`L001`, `L002`, ...), then by
   file name; before, in the order in which Nextflow listed them.
+- An input folder is read with file names ending in `fq.gz` as well as `fastq.gz`, also mixed in one folder or one
+  pair; before, `*.fq.gz` files were not found.
 - A run stops at the start when two different sample names become the same name after the automatic amendment
   (for example `S-1` and `S_1`), in a sample sheet, in the names derived from an input folder, or in the `id` or
   `new_name` column of a CAGEr sample list; the message names them and the name they become. Before, their samples

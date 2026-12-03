@@ -380,13 +380,15 @@ def validateFolderReadType() {
     def naming = folderReadNaming(params.infolder)
     if (!files(naming.pattern)) {
         error("The input folder '${params.infolder}' (--infolder) has no FASTQ file that the pipeline reads: " +
-            "the names have to end in fastq.gz and contain _R1 or _R2 (or _1 or _2), for example S1_R1.fastq.gz.")
+            "the names have to end in fastq.gz or fq.gz and contain _R1 or _R2 (or _1 or _2), for example S1_R1.fastq.gz.")
     }
     def read_groups = [:]
     files(naming.pattern).each { fastq ->
         def marker = (fastq.name =~ naming.marker)
         if (marker.matches()) {
-            def key = "${fastq.parent}/${marker.group(1)}|${marker.group(3)}"
+            // the extension is left out of the key, so that two mates named .fastq.gz and .fq.gz are one pair
+            def after_marker = marker.group(3).replaceAll(/(fastq|fq)\.gz$/, '')
+            def key = "${fastq.parent}/${marker.group(1)}|${after_marker}"
             def group = read_groups.get(key, [name: marker.group(1), file: fastq.name, has_read_2: false])
             group.has_read_2 = group.has_read_2 || marker.group(2) == '2'
         }

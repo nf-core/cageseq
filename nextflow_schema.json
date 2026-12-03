@@ -224,7 +224,8 @@
                 "infolder": {
                     "type": "string",
                     "format": "directory-path",
-                    "description": "Path to the folder with FASTQ files. The mapping half needs exactly one of input and infolder. Requires sample_name_fields."
+                    "description": "Path to the folder with FASTQ files. The mapping half needs exactly one of input and infolder. Requires sample_name_fields.",
+                    "help_text": "The folder is searched recursively. Files whose names end in `fastq.gz` or `fq.gz` and contain `_R1` or `_R2` (or `_1` or `_2`) are read; the part of the name before that read token, without a lane token `_L001` at its end, gives the sample name (see `--sample_name_fields`). A folder with a read 2 file is read as paired-end."
                 },
                 "save_merged_fastq": {
                     "type": "boolean",

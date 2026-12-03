@@ -122,7 +122,7 @@ Instead of a sample sheet, the mapping half can read all FastQ files of a folder
 
 The file names decide what is read and how the samples are named:
 
-- Only files whose names end in `fastq.gz` and contain `_R1` or `_R2` (or `_1` or `_2`) are read. Files named `*.fq.gz` are not found.
+- Only files whose names end in `fastq.gz` or `fq.gz` and contain `_R1` or `_R2` (or `_1` or `_2`) are read. The two endings can be mixed in one folder, and the two files of a pair can end differently.
 - If the folder contains any file with `_R2` (or `_2`) in its name, all samples are treated as paired-end, otherwise all as single-end. A folder in which some read 1 files have a read 2 file and others do not stops the run at the start, with a message that names the files of each kind by the part of their name before `_R1`/`_R2`.
 - The sample name is taken from the part of the file name before `_R1`/`_R2` (or `_1`/`_2`). A lane token at the end of this part, `_L` followed by three digits as in the Illumina convention `<sample name>_<sample number>_L001_R1_001.fastq.gz`, is removed first. The rest is split at the underscores, and its first `--sample_name_fields` fields are the sample name, so the parameter is the number of underscore-separated fields of the sample name. A file name with fewer fields than that stops the run at the start, with a message that names the file.
 - Files that give the same sample name are concatenated into one sample: in lane order (`L001`, `L002`, ...), then by file name.

@@ -61,7 +61,7 @@ workflow INPUT_FROM_FOLDER {
 
 //
 // Sample name and lane of a FASTQ file of the folder, from the grouping key of fromFilePairs (the part of the
-// file name before the read token, e.g. WT_rep1_L001 for WT_rep1_L001_R1_001.fastq.gz) and the file name
+// file name before the read token, e.g. WT_rep1_L001 for WT_rep1_L001_R1_001.fastq.gz or .fq.gz) and the file name
 // (fastq_name: a list of two names for paired-end files).
 //   1. A lane token at the end of the key, _L followed by three digits, is removed and kept as the lane.
 //   2. The rest is split at the underscores; the sample name is its first --sample_name_fields fields. A key
@@ -98,11 +98,13 @@ def folderSampleName(String key, fastq_name) {
 // list of matching files. Also used by validateFolderReadType() at the start of the run.
 //
 def folderReadNaming(String infolder) {
-    def illumina = files("${infolder}/**_R{1,2}*fastq.gz").size() > 0
+    // file names ending in fastq.gz or fq.gz (Slava, 2026-12-03); the two never match the same file
+    def ext = '{fastq,fq}.gz'
+    def illumina = files("${infolder}/**_R{1,2}*${ext}").size() > 0
     return [
-        pattern: illumina ? "${infolder}/**_R{1,2}*fastq.gz" : "${infolder}/**_{1,2}*fastq.gz",
+        pattern: illumina ? "${infolder}/**_R{1,2}*${ext}" : "${infolder}/**_{1,2}*${ext}",
         // the read marker in a file name: the last _R1/_R2, or the last _1/_2
         marker: illumina ? /^(.*)_R([12])(.*)$/ : /^(.*)_([12])(.*)$/,
-        paired: files(illumina ? "${infolder}/**_R2*fastq.gz" : "${infolder}/**_2*fastq.gz").size() > 0,
+        paired: files(illumina ? "${infolder}/**_R2*${ext}" : "${infolder}/**_2*${ext}").size() > 0,
     ]
 }
