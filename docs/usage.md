@@ -337,7 +337,7 @@ The schema checks these values at the start of the run: a `--norm_method` other 
 
 The expression of a consensus cluster in a sample is the sum of the expression, in that sample, of all its TSSs that pass the filter applied before tag clustering (more than `--ctss_thr` in at least `--sample_num_thr` samples), as in CAGEr 2.19.2's `aggregateTagClusters()`.
 
-With one sample the pipeline does not do consensus clustering, because CAGEr 2.19.2's `aggregateTagClusters()` stops with an error on an object with one sample (`The expression data must match the CAGEexp object, with samples in the same order.`). Everything made from the consensus clusters is skipped with it, and so is enhancer calling, which needs the consensus clusters; a warning at the start of the run and the CAGEr report say so. The files that are then not written are listed under [CAGEr report](output.md#cager-report) in the output documentation.
+With one sample the pipeline does not do consensus clustering, because CAGEr 2.19.2's `aggregateTagClusters()` stops with an error on an object with one sample (`The expression data must match the CAGEexp object, with samples in the same order.`). Everything made from the consensus clusters is skipped with it, and enhancer calling uses the tag clusters of the sample in their place (see [Enhancers](#enhancers)); a warning at the start of the run and the CAGEr report say so. The files that are then not written are listed under [CAGEr report](output.md#cager-report) in the output documentation.
 
 ### Annotation and plots
 
@@ -352,7 +352,7 @@ With one sample the pipeline does not do consensus clustering, because CAGEr 2.1
 
 ### Enhancers
 
-Enhancers are called with [CAGEfightR](https://bioconductor.org/packages/CAGEfightR/) as sites of balanced bidirectional transcription that do not overlap a consensus cluster.
+Enhancers are called with [CAGEfightR](https://bioconductor.org/packages/CAGEfightR/) as sites of balanced bidirectional transcription that do not overlap a promoter. With two or more samples the promoters are the consensus clusters. With one sample, for which the pipeline does not do consensus clustering, they are the tag clusters of that sample; the task log of `CAGEFIGHTR_ENHANCER_CALLING` and the CAGEr report say which set was used. The PCA of samples based on enhancer expression needs two or more samples and is skipped with one.
 
 | Parameter              | Default | Description                                                                                                   |
 | ---------------------- | ------- | ------------------------------------------------------------------------------------------------------------- |
