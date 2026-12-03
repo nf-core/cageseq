@@ -1,8 +1,13 @@
 # nf-core/cageseq: Usage
 
-## :warning: Please read this documentation on the nf-core website: [https://nf-co.re/cageseq/usage](https://nf-co.re/cageseq/usage)
+<!--
+  Before the 2.0.0 release, restore the two lines of the nf-core template here:
+    ## :warning: Please read this documentation on the nf-core website: [https://nf-co.re/cageseq/usage](https://nf-co.re/cageseq/usage)
+    > _Documentation of pipeline parameters is generated automatically from the pipeline schema and can no longer be found in markdown files._
+  and switch the link to parameters.md back to https://nf-co.re/cageseq/parameters. Until then the nf-co.re pages show release 1.0.2.
+-->
 
-> _Documentation of pipeline parameters is generated automatically from the pipeline schema and can no longer be found in markdown files._
+This page describes the pipeline as it is on the branch you are reading it on. Every parameter, with its type, default and help text, is listed in the [parameter documentation](parameters.md), which is generated from the pipeline schema (`nextflow_schema.json`).
 
 ## Introduction
 

@@ -1,5 +1,7 @@
 # nf-core/cageseq: Output
 
+<!-- Before the 2.0.0 release, switch the links to usage.md back to https://nf-co.re/cageseq/usage (with the same anchors), as in the nf-core template. Until then the nf-co.re pages show release 1.0.2. -->
+
 ## Introduction
 
 This document describes the output produced by the pipeline. The file names in the examples are from a run on the pipeline test data (two single-end samples, `S1` and `S2`) with a command similar to the one below:
@@ -64,7 +66,7 @@ Which directories are written depends on the run mode and the aligner:
 
 </details>
 
-If multiple libraries/runs have been provided for the same sample in the input samplesheet (e.g. to increase sequencing depth) then these will be merged at the very beginning of the pipeline in order to have consistent sample naming throughout the pipeline. Please refer to the [usage documentation](https://nf-co.re/cageseq/usage#samplesheet-input) to see how to specify these samples in the input samplesheet. The directory is not written with `--save_merged_fastq false`.
+If multiple libraries/runs have been provided for the same sample in the input samplesheet (e.g. to increase sequencing depth) then these will be merged at the very beginning of the pipeline in order to have consistent sample naming throughout the pipeline. Please refer to the [usage documentation](usage.md#samplesheet-input) to see how to specify these samples in the input samplesheet. The directory is not written with `--save_merged_fastq false`.
 
 ### FastQC
 
@@ -147,11 +149,11 @@ CAGE protocols add a G to the 5' end of most reads, which does not come from the
   - `*.bam`: The alignments written by the alignment step. Single-end reads: with the MAPQ filter on (`--unique_only true`, the default, and every `fullpipeline` run) those with a mapping quality of at least 20, otherwise every aligned read once at its primary alignment. Paired-end reads with the filter on: every record Bowtie 2 writes (the filter on pairs follows in the next step).
   - `*.bowtie2.log`: Bowtie 2 alignment summary.
 - `samtools_view_mapq/`
-  - `*_mapq.bam`: The alignments after the second filter: single-end reads, the same filter applied a second time; paired-end reads with the filter on, the read pairs whose read 1 has a mapping quality of at least 20, both mates (no mate without the other); with the filter off, every aligned record at its primary alignment. These files are sorted in the next step. See the [usage documentation](https://nf-co.re/cageseq/usage#bowtie-2) for the filters and for what CAGEr counts in them.
+  - `*_mapq.bam`: The alignments after the second filter: single-end reads, the same filter applied a second time; paired-end reads with the filter on, the read pairs whose read 1 has a mapping quality of at least 20, both mates (no mate without the other); with the filter off, every aligned record at its primary alignment. These files are sorted in the next step. See the [usage documentation](usage.md#bowtie-2) for the filters and for what CAGEr counts in them.
 
 </details>
 
-With `--bowtie2 true`, reads are aligned with [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml) in end-to-end mode. No bigWig files are written; CAGEr reads the sorted BAM files, and counts in them only alignments with a mapping quality of at least 20 and, for paired-end reads, only read 1 of properly paired reads. A CAGEr library size can therefore be smaller than the number of reads (or read 1 records) in the BAM file; the [usage documentation](https://nf-co.re/cageseq/usage#what-cager-counts-in-bam-files) gives the details.
+With `--bowtie2 true`, reads are aligned with [Bowtie 2](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml) in end-to-end mode. No bigWig files are written; CAGEr reads the sorted BAM files, and counts in them only alignments with a mapping quality of at least 20 and, for paired-end reads, only read 1 of properly paired reads. A CAGEr library size can therefore be smaller than the number of reads (or read 1 records) in the BAM file; the [usage documentation](usage.md#what-cager-counts-in-bam-files) gives the details.
 
 ## Alignment post-processing
 
@@ -208,7 +210,7 @@ In the `fullpipeline` and `maponly` modes the list contains one row per sample w
 
 In the `cageronly` mode the directory contains `cager_sample_list_cageronly.csv`: the list that was given with `--cager_sample_file` after the automatic amendment of sample names, with the file names without their directories. It has a name of its own so that it does not replace the list of a `maponly` run in the same results directory.
 
-The samples are listed in the order in which they appear in the results; see [Sample order](https://nf-co.re/cageseq/usage#sample-order).
+The samples are listed in the order in which they appear in the results; see [Sample order](usage.md#sample-order).
 
 ## CAGEr analysis
 
@@ -244,9 +246,9 @@ The report follows the analysis from the raw tag counts to the enhancers. Each s
 6. **Genome browser tracks**: description of the track files.
 7. **Session info**: versions of R and the R packages in the container that rendered the report; the analysis steps ran in another container, whose versions are in `pipeline_info/cageseq_software_mqc_versions.yml`.
 
-Where the samples are not clustered, they are shown in the order described under [Sample order](https://nf-co.re/cageseq/usage#sample-order). The sequence logos are shown in the report for up to 60 samples; with more samples they are only saved as files. The dinucleotide frequencies are drawn as bar plots for up to 10 samples and as heatmaps for more.
+Where the samples are not clustered, they are shown in the order described under [Sample order](usage.md#sample-order). The sequence logos are shown in the report for up to 60 samples; with more samples they are only saved as files. The dinucleotide frequencies are drawn as bar plots for up to 10 samples and as heatmaps for more.
 
-With one sample, the steps that compare samples are skipped: the two correlations of samples and the three PCA plots of samples. Their files (`CTSS_correlations_*`, `norm_CTSS_correlations_*`, `CTSS_pca_plot.*`, `consensus_clusters_pca_plot.*`, `enhancer_expression_pca_plot.*`) are not written, their sections in the report state that the step needs two or more samples, and a warning at the start of the run names them. Consensus clustering and enhancer calling run with one sample as with several, thanks to the pipeline's replacement of a CAGEr function (see [Consensus clusters](https://nf-co.re/cageseq/usage#consensus-clusters) in the usage documentation).
+With one sample, the steps that compare samples are skipped: the two correlations of samples and the three PCA plots of samples. Their files (`CTSS_correlations_*`, `norm_CTSS_correlations_*`, `CTSS_pca_plot.*`, `consensus_clusters_pca_plot.*`, `enhancer_expression_pca_plot.*`) are not written, their sections in the report state that the step needs two or more samples, and a warning at the start of the run names them. Consensus clustering and enhancer calling run with one sample as with several, thanks to the pipeline's replacement of a CAGEr function (see [Consensus clusters](usage.md#consensus-clusters) in the usage documentation).
 
 If a part of the analysis cannot produce its plot (for example the sequence logo of a sample without tag clusters in promoters, or the enhancer plots when no enhancer was called), the report shows a placeholder with a message in its place, and the error message, if there was one, is saved as `plots/*_error.txt`. The pipeline does not stop in these cases.
 

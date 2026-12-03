@@ -94,12 +94,21 @@ The BSgenome package can be given by its Bioconductor name, as a package file, o
 > [!WARNING]
 > Please provide pipeline parameters via the Nextflow `-params-file` option or the CLI. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/usage/getting_started/configuration#custom-configuration-files).
 
-For more details and further functionality, please refer to the [usage documentation](https://nf-co.re/cageseq/usage) and the [parameter documentation](https://nf-co.re/cageseq/parameters).
+<!--
+  Before the 2.0.0 release, switch the links to the usage, parameter and output documentation below back to the
+  nf-co.re links of the nf-core template: https://nf-co.re/cageseq/usage, https://nf-co.re/cageseq/parameters and
+  https://nf-co.re/cageseq/output. Until then those pages show release 1.0.2, so the links point to the files of the
+  branch the reader is on.
+-->
+
+For more details and further functionality, please refer to the [usage documentation](docs/usage.md) and the [parameter documentation](docs/parameters.md).
 
 ## Pipeline output
 
+<!-- Before the 2.0.0 release, switch this link back to https://nf-co.re/cageseq/output (see the note above). -->
+
 For more details about the output files and reports, please refer to the
-[output documentation](https://nf-co.re/cageseq/output).
+[output documentation](docs/output.md).
 
 ## Credits
 
