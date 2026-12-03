@@ -248,7 +248,7 @@ The report follows the analysis from the raw tag counts to the enhancers. Each s
 
 Where the samples are not clustered, they are shown in the order described under [Sample order](usage.md#sample-order). The sequence logos are shown in the report for up to 60 samples; with more samples they are only saved as files. The dinucleotide frequencies are drawn as bar plots for up to 10 samples and as heatmaps for more.
 
-With one sample, the steps that compare samples are skipped: the two correlations of samples and the three PCA plots of samples. Their files (`CTSS_correlations_*`, `norm_CTSS_correlations_*`, `CTSS_pca_plot.*`, `consensus_clusters_pca_plot.*`, `enhancer_expression_pca_plot.*`) are not written, their sections in the report state that the step needs two or more samples, and a warning at the start of the run names them. Consensus clustering and enhancer calling run with one sample as with several, thanks to the pipeline's replacement of a CAGEr function (see [Consensus clusters](usage.md#consensus-clusters) in the usage documentation).
+With one sample, the pipeline skips the steps that compare samples (the two correlations of samples and the PCA of samples by normalised tag counts), consensus clustering with everything made from the consensus clusters, and enhancer calling, which removes the sites that overlap consensus clusters and so needs them (see [Consensus clusters](usage.md#consensus-clusters) in the usage documentation). Their files are not written: `CTSS_correlations_*`, `norm_CTSS_correlations_*`, `CTSS_pca_plot.*`, `consensus_counts_plot.*`, `consensus_clusters_pca_plot.*`, the three enhancer plots, `tables/consensus_clusters_tpm.csv`, `tables/consensus_cluster_per_sample_ctss.csv`, `tables/enhancer_expression_per_sample.tsv`, `tracks/consensusClusters.bed`, `tracks/enhancers.bed` and the two enhancer objects. In the report, the sections of the correlations and of the PCA by normalised tag counts say that the step needs two or more samples; the consensus clustering and enhancer calling sections, their plots and their tracks say that consensus clustering was not done because the run has one sample. A warning at the start of the run names all of them.
 
 If a part of the analysis cannot produce its plot (for example the sequence logo of a sample without tag clusters in promoters, or the enhancer plots when no enhancer was called), the report shows a placeholder with a message in its place, and the error message, if there was one, is saved as `plots/*_error.txt`. The pipeline does not stop in these cases.
 
@@ -260,7 +260,7 @@ If a part of the analysis cannot produce its plot (for example the sequence logo
 - `cager/intermediate_cagerobj/`
   - `initial_cagexp.rds`: `CAGEexp` object after reading the bigWig or BAM files, with the raw tag counts of all TSSs (CTSSs).
   - `annotated_cagexp.rds`: The object after annotation of the TSSs with the TxDb.
-  - `normalized_clustered_cagexp.rds`: The object after normalisation, tag clustering and consensus clustering. This is the object to load for further analysis in R.
+  - `normalized_clustered_cagexp.rds`: The object after normalisation, tag clustering and consensus clustering (with one sample, without consensus clusters). This is the object to load for further analysis in R.
   - `supported_enhancers.rds`: Bidirectional clusters called by CAGEfightR that have support in at least `--minSamples` samples.
   - `nonTSS_enhancers.rds`: The enhancers: the bidirectional clusters that do not overlap a consensus cluster.
 
