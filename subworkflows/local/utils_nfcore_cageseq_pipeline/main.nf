@@ -537,7 +537,8 @@ def validateCagerSampleList() {
 }
 
 //
-// The CAGEr half with one sample: some steps need two or more, and the R scripts skip them
+// The CAGEr half with one sample: the R scripts skip the steps that compare samples, consensus clustering
+// and everything made from the consensus clusters, enhancer calling included
 // (they write no file, and the report's section says why). This warning names them in the
 // console. Called by the main workflow once the number of samples is known: in a cageronly
 // run from the sample list (rows with the same new_name are one CAGEr sample), in a
@@ -545,10 +546,11 @@ def validateCagerSampleList() {
 //
 def warnStepsSkippedWithOneSample(int n_samples) {
     if (n_samples == 1) {
-        log.warn "This run has one sample. These steps of the CAGEr half compare samples, need two or more, " +
-            "and are skipped: the correlation of samples at the raw and at the normalized tag count level, and " +
-            "the PCA of samples based on normalized tag counts, on consensus clusters and on enhancer expression. " +
-            "The CAGEr report says so in their sections."
+        log.warn "This run has one sample, so these steps of the CAGEr half are skipped: the correlation of " +
+            "samples at the raw and at the normalized tag count level and the PCA of samples based on normalized " +
+            "tag counts, which need two or more samples; consensus clustering, with everything made from the " +
+            "consensus clusters (their tables, count plot, PCA and track); and enhancer calling, which needs the " +
+            "consensus clusters. The CAGEr report says so in their sections."
     }
 }
 

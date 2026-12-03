@@ -217,17 +217,25 @@ ce <- cager_clustering(
     iqhigh=iqhigh,
     sort_samples=sort_samples)
 
-# Consensus clustering of clustered CTSS. With one sample this needs the pipeline's replacement of
-# CAGEr's internal .CCtoSE() (override_CCtoSE_for_one_sample() in cager_consensus_clustering.R).
-ce <- consensus_clustering(
-    ce=ce,
-    tpmThreshold=consensus_thr,
-    maxDist=consensus_dist,
-    tx_annotation=tx_annotation,
-    num_core=1,
-    iqlow=iqlow,
-    iqhigh=iqhigh,
-    cons_full_span=cons_full_span)
+# Consensus clustering of clustered CTSS, with two or more samples. With one sample the pipeline skips it,
+# with everything made from the consensus clusters (their tables and track here, the table and plots of
+# CAGER_TAGCLUSTER_QC, enhancer calling); the report says so. The reason: CAGEr 2.19.2's
+# aggregateTagClusters() stops with one sample ("The expression data must match the CAGEexp object, with
+# samples in the same order").
+several_samples <- length(CAGEr::sampleLabels(ce)) >= 2
+if (several_samples) {
+    ce <- consensus_clustering(
+        ce=ce,
+        tpmThreshold=consensus_thr,
+        maxDist=consensus_dist,
+        tx_annotation=tx_annotation,
+        num_core=1,
+        iqlow=iqlow,
+        iqhigh=iqhigh,
+        cons_full_span=cons_full_span)
+} else {
+    message("; Skipped: consensus clustering, with its tables and track, because this run has one sample.")
+}
 
 # The sample names, in CAGEr's order (sampleLabels()), one per line, for the CAGEr report: with them the
 # report does not need to load a CAGEr object (CAGER_REPORT runs in another container, with another CAGEr).
@@ -239,4 +247,6 @@ saveRDS(ce, file = "intermediate_cagerobj/normalized_clustered_cagexp.rds")
 
 # Track export (bigwig and bed)
 export_tagclusters(ce, iqlow, iqhigh)
-export_consensus_clusters(ce)
+if (several_samples) {
+    export_consensus_clusters(ce)
+}

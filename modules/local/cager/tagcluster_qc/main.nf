@@ -13,7 +13,8 @@ process CAGER_TAGCLUSTER_QC {
     val bsgenome_name
 
     output:
-    path "tables/*.csv", emit: counts_csv
+    // not written with one sample: there are no consensus clusters
+    path "tables/*.csv", emit: counts_csv, optional: true
     tuple path("plots/*plot.pdf"), path("plots/*plot.rds"), emit: plots
     // not written with one sample: the correlation of samples needs two or more
     path "plots/*correlations_matrix.rds", emit: correlation_rds, optional: true

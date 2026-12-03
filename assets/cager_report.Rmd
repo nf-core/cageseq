@@ -67,6 +67,12 @@ norm_is_none <- norm_method == "none"
 n_samples <- length(sample_labels)
 several_samples <- n_samples >= 2
 needs_two_samples <- "**Not done: this step needs two or more samples, and this run has one.**"
+# With one sample the pipeline does not do consensus clustering, and so makes nothing from consensus
+# clusters; enhancer calling needs the consensus clusters, so it is not done either. Their sections show
+# the notes below instead of plots.
+no_consensus <- "**Not done: this run has one sample, so consensus clustering was not done.**"
+from_consensus <- "**Not done: this is made from the consensus clusters, and this run has one sample, so consensus clustering was not done.**"
+no_enhancers <- "**Not done: enhancer calling needs the consensus clusters (it removes the sites that overlap them), and this run has one sample, so consensus clustering was not done.**"
 ```
 
 # Results of CAGEr analysis
@@ -422,13 +428,21 @@ print(paste0("The current consensus_thr value is: ", consensus_thr))
 print(paste0("The current cons_full_span value is: ", cons_full_span))
 ```
 
+```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
+cat(no_consensus)
+```
+
 ### Number of non-zero consensus clusters
 This plot shows the number of non-zero consensus clusters per sample, as well as the total number of consensus clusters (union).
 A consensus cluster is non-zero in a sample if at least one of its TSSs that pass the filter applied before tag clustering has signal in that sample.
 
-```{r eval=TRUE, include=TRUE, echo=FALSE}
+```{r eval=several_samples, include=TRUE, echo=FALSE}
 cc_plot <- readRDS("consensus_counts_plot.rds")
 cc_plot
+```
+
+```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
+cat(from_consensus)
 ```
 
 ### Consensus cluster PCA
@@ -441,7 +455,7 @@ ccp_plot
 ```
 
 ```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
-cat(needs_two_samples)
+cat(from_consensus)
 ```
 
 ## Enhancer calling
@@ -459,13 +473,21 @@ print(paste0("The current unexpressed value is: ", unexpressed))
 print(paste0("The current minSamples value is: ", minSamples))
 ```
 
+```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
+cat(no_enhancers)
+```
+
 ### Number of active enhancers per sample
 This plot shows the number of active enhancers per sample, as well as the total number of identified enhancers (union).
 An enhancer is counted as active in a sample if it has a non-zero TSS signal on at least one strand in that sample.
 
-```{r eval=TRUE, include=TRUE, echo=FALSE}
+```{r eval=several_samples, include=TRUE, echo=FALSE}
 enh_count_plot <- readRDS("enhancer_count_per_sample_plot.rds")
 enh_count_plot
+```
+
+```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
+cat(no_enhancers)
 ```
 
 ### Annotation of enhancers
@@ -476,12 +498,16 @@ They correspond to the upstream and downstream distance from the TSS of *an anno
 These parameters are shared with the tag cluster annotation.
 While enhancers called within consensus tag clusters are excluded, some of the remaining enhancers may still fall into the promoter region defined by the `tssregion_up` and `tssregion_down` parameters. Therefore, the annotation below may show "promoter" categories for enhancers.
 
-```{r eval=TRUE, include=TRUE, echo=FALSE}
+```{r eval=several_samples, include=TRUE, echo=FALSE}
 print(paste0("The current tssregion_up value is: ", tssregion_up))
 print(paste0("The current tssregion_down value is: ", tssregion_down))
 
 enh_annot_plot <- readRDS("chipseeker_enhancer_annotation_plot.rds")
 enh_annot_plot
+```
+
+```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
+cat(no_enhancers)
 ```
 
 ### PCA plot of samples, based on enhancer expression
@@ -495,7 +521,7 @@ enh_p_plot
 ```
 
 ```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
-cat(needs_two_samples)
+cat(no_enhancers)
 ```
 
 ## Genome browser tracks
@@ -510,6 +536,11 @@ The values of the minus strand are stored as negative numbers, so that the two s
 The score column holds the expression of the tag cluster in TPM and the strand column its strand.
 
 ### Consensus clusters (BED9, one file for all samples)
+
+```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
+cat(no_consensus, "The file is not written.")
+```
+
 `consensusClusters.bed` contains one feature per consensus cluster spanning the whole cluster.
 No dominant TSS or interquantile range is drawn, because these differ between the samples that contribute to a consensus cluster.
 The name of each feature is the identifier of the cluster, which ends in its strand (for example `chrIII:17250-17274:+`) and is the same identifier as in the `names` column of `cager/tables/consensus_clusters_tpm.csv`.
@@ -517,6 +548,11 @@ The score column holds the expression of the consensus cluster summed over all s
 IGV applies these colours directly; in the UCSC Genome Browser they are shown when the track line contains `itemRgb="On"`.
 
 ### Enhancers (BED6)
+
+```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
+cat(no_enhancers, "The file is not written.")
+```
+
 `enhancers.bed` contains the called enhancers, named by their coordinates, with the pooled TPM of their TSSs as the score: the sum over all samples of the TPM values above `unexpressed`.
 Enhancers are bidirectional, so their strand is `.`.
 The file is empty when no enhancers were called.

@@ -333,46 +333,49 @@ tryCatch({
     )
 })
 
-# Consensus clustered CTSS quality plots
-
-consclustTpm <- CAGEr::consensusClustersTpm(ce)
-# save matrix of sample per consensus cluster TPM as a comma-separated table: the
-# cluster identifiers in a column called "names", as in
-# consensus_cluster_per_sample_ctss.csv, then one column per sample
-write.csv(
-    data.frame(
-        names = rownames(consclustTpm),
-        as.matrix(consclustTpm),
-        check.names = FALSE),
-    file = "tables/consensus_clusters_tpm.csv",
-    row.names = FALSE,
-    quote = FALSE)
-print("Consensus cluster tpms saved")
-
-# count and plot the number of consensus clusters with signal
-sample_cons_ctss_count <- list()
-for (sample in CAGEr::sampleLabels(ce)) {
-    sample_cons_ctss_count[[sample]] <- sum(
-        as.vector(consclustTpm[,sample]) > 0)
-}
-sample_cons_ctss_count[["Union"]] <- dim(consclustTpm)[1]
-consensus_ctss_plot <- plot_number_of_tag_clusters(
-    sample_tag_count=sample_cons_ctss_count,
-    yaxistitle="Number of non-zero consensus clusters",
-    mytitle="Non-zero consensus clusters per sample and their union",
-    sort_samples=sort_samples)
-save_plot(
-    "consensus_counts_plot.pdf",
-    consensus_ctss_plot)
-print("Number of non-zero consensus clusters plotted")
-
-# plot PCAs
+# Consensus clustered CTSS quality plots: the table of consensus cluster expression, the number of
+# consensus clusters per sample and the PCA. With one sample there are no consensus clusters (CAGER_PROCESSING
+# skips consensus clustering when the run has one sample), so none of these is written.
 if (n_samples >= 2) {
+
+    consclustTpm <- CAGEr::consensusClustersTpm(ce)
+    # save matrix of sample per consensus cluster TPM as a comma-separated table: the
+    # cluster identifiers in a column called "names", as in
+    # consensus_cluster_per_sample_ctss.csv, then one column per sample
+    write.csv(
+        data.frame(
+            names = rownames(consclustTpm),
+            as.matrix(consclustTpm),
+            check.names = FALSE),
+        file = "tables/consensus_clusters_tpm.csv",
+        row.names = FALSE,
+        quote = FALSE)
+    print("Consensus cluster tpms saved")
+
+    # count and plot the number of consensus clusters with signal
+    sample_cons_ctss_count <- list()
+    for (sample in CAGEr::sampleLabels(ce)) {
+        sample_cons_ctss_count[[sample]] <- sum(
+            as.vector(consclustTpm[,sample]) > 0)
+    }
+    sample_cons_ctss_count[["Union"]] <- dim(consclustTpm)[1]
+    consensus_ctss_plot <- plot_number_of_tag_clusters(
+        sample_tag_count=sample_cons_ctss_count,
+        yaxistitle="Number of non-zero consensus clusters",
+        mytitle="Non-zero consensus clusters per sample and their union",
+        sort_samples=sort_samples)
+    save_plot(
+        "consensus_counts_plot.pdf",
+        consensus_ctss_plot)
+    print("Number of non-zero consensus clusters plotted")
+
+    # plot PCAs
     pca_plot <- plot_pcs(consclustTpm)
     save_plot(
         "consensus_clusters_pca_plot.pdf",
         pca_plot)
     print("Consensus cluster PCA plotted")
 } else {
-    skip_message("PCA of samples, based on consensus clusters")
+    message("; Skipped: the consensus cluster table, count plot and PCA. This run has one sample, so consensus ",
+            "clustering was not done.")
 }

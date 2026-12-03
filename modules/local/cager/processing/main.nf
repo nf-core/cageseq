@@ -19,7 +19,8 @@ process CAGER_PROCESSING {
     // the sample names for the CAGEr report (not published)
     path "sample_labels.txt",                                            emit: sample_labels
     tuple path("plots/*.pdf"), path("plots/*.txt"), path("plots/*plot.rds"), emit: results
-    tuple path("tracks/*.bw"), path("tracks/*.bed"), path("tables/*.csv"), emit: tracks
+    // with one sample there is no consensus clustering and so no table (tables/*.csv); arity allows none
+    tuple path("tracks/*.bw"), path("tracks/*.bed"), path("tables/*.csv", arity: '0..*'), emit: tracks
     path "versions.yml", emit: versions
 
     script:
