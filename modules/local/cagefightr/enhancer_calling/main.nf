@@ -13,11 +13,9 @@ process CAGEFIGHTR_ENHANCER_CALLING {
     path txdb
 
     output:
-    // none of these is written with one sample: enhancer calling needs consensus clusters, which the pipeline
-    // does not make when the run has one sample (the script says so and stops without error)
-    tuple path("intermediate_cagerobj/supported_enhancers.rds"), path("intermediate_cagerobj/nonTSS_enhancers.rds"), emit: rds, optional: true
-    tuple path("plots/*.pdf"), path("plots/*plot.rds"), emit: plots, optional: true
-    tuple path("tables/*.tsv"), path("tracks/*.bed"), emit: enhancer_table, optional: true
+    tuple path("intermediate_cagerobj/supported_enhancers.rds"), path("intermediate_cagerobj/nonTSS_enhancers.rds"), emit: rds
+    tuple path("plots/*.pdf"), path("plots/*plot.rds"), emit: plots
+    tuple path("tables/*.tsv"), path("tracks/*.bed"), emit: enhancer_table
     path "plots/*_error.txt", emit: error_logs, optional: true
     path "versions.yml", emit: versions
     script:

@@ -77,26 +77,41 @@ cagefightr_enhancers <- function(
 
 #' Exclude Enhancers Overlapping Promoters
 #'
-#' This function filters out enhancers from CAGEfightR that overlap with consensus promoters from CAGEr
+#' This function filters out enhancers from CAGEfightR that overlap with promoters as CAGEr defines them.
+#'
+#' The promoter set: with two or more samples, the consensus clusters of the CAGEexp object. With one sample
+#' the pipeline does not do consensus clustering (bin/cager_processing.R), so the sample's own tag clusters
+#' (CAGEr::tagClustersGR()) are the promoter set instead. The function prints which set it uses.
 #'
 #' @param BCs A Granges object representing the bidirectional clusters (BCs) from CAGEfightR.
-#' @param ce A CAGEexp object from CAGEr containing the consensus clusters.
+#' @param ce A CAGEexp object from CAGEr with tag clusters, and consensus clusters when it has two or more samples.
 #'
 #' @return A filtered version of the candidate enhancers that do not overlap with the promoters.
 #' @export
 #'
 #' @examples
 #' # Example usage:
-#' # filtered_enhancers <- exclude_enhancers_overlapping_promoters(promoters, candidate_enhancers)
+#' # filtered_enhancers <- exclude_enhancers_overlapping_promoters(candidate_enhancers, ce)
 exclude_enhancers_overlapping_promoters <- function(BCs, ce){
-    # remove enhancers that overlap consensus clusters
+    # the promoter set: consensus clusters with two or more samples, the tag clusters of the one sample otherwise
+    samples <- CAGEr::sampleLabels(ce)
+    if (length(samples) >= 2) {
+        promoters <- CAGEr::consensusClustersGR(ce)
+        print(paste0("Promoter set for enhancer calling: the ", length(promoters),
+                     " consensus clusters"))
+    } else {
+        promoters <- CAGEr::tagClustersGR(ce, sample = samples[1])
+        print(paste0("Promoter set for enhancer calling: the ", length(promoters), " tag clusters of sample ",
+                     samples[1], " (this run has one sample, so consensus clustering was not done)"))
+    }
+    # remove enhancers that overlap the promoter set
     promoter_overlaps <- GenomicRanges::findOverlaps(
         query=BCs,
-        subject=CAGEr::consensusClustersGR(ce))
+        subject=promoters)
     overlapping_idx <- unique(queryHits(promoter_overlaps))
     # Do not use BCs[-overlapping_idx]: in R a negative index of length zero
     # selects nothing, so that form would drop every enhancer whenever none of
-    # them overlaps a consensus cluster.
+    # them overlaps a promoter.
     keep <- rep(TRUE, length(BCs))
     keep[overlapping_idx] <- FALSE
     true_enhancers <- BCs[keep]

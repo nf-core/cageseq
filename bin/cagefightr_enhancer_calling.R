@@ -28,7 +28,7 @@ option_list = list(
         c("-i", "--cageexp_object"),
         type = "character",
         default = NULL,
-        help = "Path to the CAGEexp object with normalized tags and consensus clusters (Mandatory)"),
+        help = "Path to the CAGEexp object with normalized tags, tag clusters and, with two or more samples, consensus clusters (Mandatory)"),
     make_option(
         c("-x", "--annotation"),
         type = "character",
@@ -102,7 +102,7 @@ dir.create(file.path("intermediate_cagerobj"))
 
 # Read in CAGEexp object
 ce <- readRDS(ce_path)
-# number of samples: with one there are no consensus clusters, and enhancer calling is skipped (see below)
+# number of samples: the PCA of samples needs two or more; with one, the promoter set is the sample's tag clusters
 n_samples <- length(CAGEr::sampleLabels(ce))
 
 # annotate enhancers with transcript database information
@@ -113,10 +113,11 @@ print("Annotation in TxDb is loaded")
 outFileNameSamples <- file.path(
     "tables", "enhancer_expression_per_sample.tsv")
 
-# The three enhancer-related plots that the CAGEr report expects to exist.
+# The enhancer-related plots that the CAGEr report expects to exist (the PCA plot only with two or more
+# samples: with one it is skipped, and the report says why).
 enhancer_plot_files <- c(
     "chipseeker_enhancer_annotation_plot.pdf",
-    "enhancer_expression_pca_plot.pdf",
+    if (n_samples >= 2) "enhancer_expression_pca_plot.pdf",
     "enhancer_count_per_sample_plot.pdf")
 
 # Put the same placeholder plot (bearing the given message) in place of every
@@ -152,15 +153,6 @@ ensure_enhancer_stub_files <- function() {
 # published text file and an "Error occurred when calling enhancers" placeholder
 # is shown in the report. If enhancer calling succeeds but finds no enhancers,
 # a "No enhancers called" placeholder is shown instead.
-# With one sample there are no consensus clusters (CAGER_PROCESSING skips consensus clustering when the run
-# has one sample), and enhancer calling needs them to remove the bidirectional sites that overlap promoters.
-# So enhancer calling is skipped too, writes no file, and the report says why.
-if (n_samples < 2) {
-    message("; Skipped: enhancer calling. It removes the sites that overlap consensus clusters, ",
-            "and this run has one sample, so consensus clustering was not done.")
-    quit(save = "no", status = 0)
-}
-
 enhancer_status <- tryCatch({
 
     # call enhancers with CAGEfightR
@@ -173,14 +165,14 @@ enhancer_status <- tryCatch({
     saveRDS(supported_enhancers, file = "intermediate_cagerobj/supported_enhancers.rds")
     print("Supported enhancers rds file saved")
 
-    # exclude enhancers overlapping promoters defined by consensus clusters
+    # exclude enhancers overlapping promoters: the consensus clusters, or with one sample its tag clusters
     true_enhancers <- exclude_enhancers_overlapping_promoters(
         BCs=supported_enhancers,
         ce=ce)
     print("Enhancers overlapping promoters excluded")
 
     saveRDS(true_enhancers, file = "intermediate_cagerobj/nonTSS_enhancers.rds")
-    print("Enhancers excluding promoters (consensus clusters) rds file saved")
+    print("Enhancers excluding promoters rds file saved")
 
     if (length(true_enhancers) > 0) {
 
@@ -211,12 +203,17 @@ enhancer_status <- tryCatch({
         print("Enhancer expressions per sample saved to file")
 
         # plot PCA of enhancer expression per sample
-        pca_plot <- plot_pcs(
-            count_matrix=enhancer_expr_per_sample)
-        save_plot(
-            "enhancer_expression_pca_plot.pdf",
-            pca_plot)
-        print("PCA plot of enhancer expression per sample saved")
+        # the PCA of samples needs two or more samples; with one it is skipped and its file is not written
+        if (n_samples >= 2) {
+            pca_plot <- plot_pcs(
+                count_matrix=enhancer_expr_per_sample)
+            save_plot(
+                "enhancer_expression_pca_plot.pdf",
+                pca_plot)
+            print("PCA plot of enhancer expression per sample saved")
+        } else {
+            message("; Skipped: PCA of samples, based on enhancer expression. It needs two or more samples, and this run has one.")
+        }
 
         # count and plot number of enhancers per sample
         sample_enhancer_count <- count_number_of_enhancers(

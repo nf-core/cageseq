@@ -537,9 +537,9 @@ def validateCagerSampleList() {
 }
 
 //
-// The CAGEr half with one sample: the R scripts skip the steps that compare samples, consensus clustering
-// and everything made from the consensus clusters, enhancer calling included
-// (they write no file, and the report's section says why). This warning names them in the
+// The CAGEr half with one sample: the R scripts skip the steps that compare samples, and consensus clustering
+// with everything made from the consensus clusters (they write no file, and the report's section says why);
+// enhancer calling uses the sample's tag clusters as the promoter set. This warning says so in the
 // console. Called by the main workflow once the number of samples is known: in a cageronly
 // run from the sample list (rows with the same new_name are one CAGEr sample), in a
 // fullpipeline run from the sample sheet or the folder.
@@ -548,9 +548,10 @@ def warnStepsSkippedWithOneSample(int n_samples) {
     if (n_samples == 1) {
         log.warn "This run has one sample, so these steps of the CAGEr half are skipped: the correlation of " +
             "samples at the raw and at the normalized tag count level and the PCA of samples based on normalized " +
-            "tag counts, which need two or more samples; consensus clustering, with everything made from the " +
-            "consensus clusters (their tables, count plot, PCA and track); and enhancer calling, which needs the " +
-            "consensus clusters. The CAGEr report says so in their sections."
+            "tag counts and on enhancer expression, which need two or more samples; and consensus clustering, with " +
+            "everything made from the consensus clusters (their tables, count plot, PCA and track). Enhancer calling " +
+            "removes the sites that overlap the sample's tag clusters instead of consensus clusters. The CAGEr report " +
+            "says so in their sections."
     }
 }
 

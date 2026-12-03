@@ -68,11 +68,19 @@ n_samples <- length(sample_labels)
 several_samples <- n_samples >= 2
 needs_two_samples <- "**Not done: this step needs two or more samples, and this run has one.**"
 # With one sample the pipeline does not do consensus clustering, and so makes nothing from consensus
-# clusters; enhancer calling needs the consensus clusters, so it is not done either. Their sections show
-# the notes below instead of plots.
+# clusters; their sections show the notes below instead of plots. Enhancer calling then removes the sites
+# that overlap the sample's tag clusters instead of consensus clusters (bin/enhancer_functions.R), and the
+# enhancer section says which promoter set was used.
 no_consensus <- "**Not done: this run has one sample, so consensus clustering was not done.**"
 from_consensus <- "**Not done: this is made from the consensus clusters, and this run has one sample, so consensus clustering was not done.**"
-no_enhancers <- "**Not done: enhancer calling needs the consensus clusters (it removes the sites that overlap them), and this run has one sample, so consensus clustering was not done.**"
+promoter_set_sentence <- if (several_samples) {
+    "To ensure that promoters are not confused with enhancers, any enhancer region overlapping consensus clusters is removed."
+} else {
+    paste0("To ensure that promoters are not confused with enhancers, any enhancer region overlapping a tag cluster of sample ",
+           sample_labels[1], " is removed. With two or more samples the consensus clusters are used for this; ",
+           "this run has one sample, so consensus clustering was not done and the sample's tag clusters are used instead.")
+}
+promoter_set_excluded <- if (several_samples) "consensus tag clusters" else "the tag clusters of the sample"
 ```
 
 # Results of CAGEr analysis
@@ -465,7 +473,7 @@ The normalized TPM values of TSSs are used as input for enhancer calling.
 The threshold for these TPM values is set by the user with the `unexpressed` parameter: only the TSSs with TPM values strictly greater than `unexpressed` count as expressed.
 Enhancers are called on expressed TSS values summed over all samples, but only those enhancers are kept that have support in at least a user-defined number of samples `minSamples`. 
 A sample supports an enhancer if the enhancer's TSS expression is above `unexpressed` TPM on both strands.
-To ensure that promoters are not confused with enhancers, any enhancer region overlapping consensus clusters is removed.
+`r promoter_set_sentence`
 
 ```{r eval=TRUE, include=TRUE, echo=FALSE}
 print(paste0("The current cfBalanceThreshold value is: ", cfBalanceThreshold))
@@ -473,21 +481,13 @@ print(paste0("The current unexpressed value is: ", unexpressed))
 print(paste0("The current minSamples value is: ", minSamples))
 ```
 
-```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
-cat(no_enhancers)
-```
-
 ### Number of active enhancers per sample
 This plot shows the number of active enhancers per sample, as well as the total number of identified enhancers (union).
 An enhancer is counted as active in a sample if it has a non-zero TSS signal on at least one strand in that sample.
 
-```{r eval=several_samples, include=TRUE, echo=FALSE}
+```{r eval=TRUE, include=TRUE, echo=FALSE}
 enh_count_plot <- readRDS("enhancer_count_per_sample_plot.rds")
 enh_count_plot
-```
-
-```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
-cat(no_enhancers)
 ```
 
 ### Annotation of enhancers
@@ -496,18 +496,14 @@ Two parameters should be defined for this step: `tssregion_up` and `tssregion_do
 They correspond to the upstream and downstream distance from the TSS of *an annotated* transcript to include into the TSS region for ChIPseeker annotation.
 `tssregion_up` should be negative, `tssregion_down` should be positive.
 These parameters are shared with the tag cluster annotation.
-While enhancers called within consensus tag clusters are excluded, some of the remaining enhancers may still fall into the promoter region defined by the `tssregion_up` and `tssregion_down` parameters. Therefore, the annotation below may show "promoter" categories for enhancers.
+While enhancers called within `r promoter_set_excluded` are excluded, some of the remaining enhancers may still fall into the promoter region defined by the `tssregion_up` and `tssregion_down` parameters. Therefore, the annotation below may show "promoter" categories for enhancers.
 
-```{r eval=several_samples, include=TRUE, echo=FALSE}
+```{r eval=TRUE, include=TRUE, echo=FALSE}
 print(paste0("The current tssregion_up value is: ", tssregion_up))
 print(paste0("The current tssregion_down value is: ", tssregion_down))
 
 enh_annot_plot <- readRDS("chipseeker_enhancer_annotation_plot.rds")
 enh_annot_plot
-```
-
-```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
-cat(no_enhancers)
 ```
 
 ### PCA plot of samples, based on enhancer expression
@@ -521,7 +517,7 @@ enh_p_plot
 ```
 
 ```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
-cat(no_enhancers)
+cat(needs_two_samples)
 ```
 
 ## Genome browser tracks
@@ -548,11 +544,6 @@ The score column holds the expression of the consensus cluster summed over all s
 IGV applies these colours directly; in the UCSC Genome Browser they are shown when the track line contains `itemRgb="On"`.
 
 ### Enhancers (BED6)
-
-```{r eval=!several_samples, include=TRUE, echo=FALSE, results="asis"}
-cat(no_enhancers, "The file is not written.")
-```
-
 `enhancers.bed` contains the called enhancers, named by their coordinates, with the pooled TPM of their TSSs as the score: the sum over all samples of the TPM values above `unexpressed`.
 Enhancers are bidirectional, so their strand is `.`.
 The file is empty when no enhancers were called.

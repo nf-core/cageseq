@@ -219,7 +219,7 @@ ce <- cager_clustering(
 
 # Consensus clustering of clustered CTSS, with two or more samples. With one sample the pipeline skips it,
 # with everything made from the consensus clusters (their tables and track here, the table and plots of
-# CAGER_TAGCLUSTER_QC, enhancer calling); the report says so. The reason: CAGEr 2.19.2's
+# CAGER_TAGCLUSTER_QC); enhancer calling then uses the sample's tag clusters as the promoter set. The report says so. The reason: CAGEr 2.19.2's
 # aggregateTagClusters() stops with one sample ("The expression data must match the CAGEexp object, with
 # samples in the same order").
 several_samples <- length(CAGEr::sampleLabels(ce)) >= 2
