@@ -1,0 +1,52 @@
+# Colours of the CAGEseq2 pipeline schematics.
+#
+# One line colour per functional part of the pipeline, used in both schematics;
+# no colour stands for two parts. The legend of each schematic takes its text
+# from `name`. Check any change with check_colours.py (colour-blindness
+# simulation and greyscale).
+#
+# The five line colours were chosen by a search in CIE LCh that kept the hue of
+# each part close to that of the 2025 maps (purple reads, blue reference, orange
+# STAR, green Bowtie 2) and maximised the smallest colour difference under
+# normal vision, protanopia and deuteranopia (check_colours.py prints the
+# numbers). The dark theme lifts the purple and the green slightly; lighter
+# than this, the purple comes too close to the pink of the BSgenome line.
+
+lines:
+  reads:
+    name: "Sample reads and the main analysis"
+    light: "#8D206F"
+    dark: "#942774"
+  reference:
+    name: "Reference and annotation preparation"
+    light: "#4BA7E7"
+    dark: "#4BA7E7"
+  star:
+    name: "STAR route (default)"
+    light: "#FFA25E"
+    dark: "#FFA25E"
+  bowtie2:
+    name: "Bowtie 2 route (--bowtie2)"
+    light: "#4C7803"
+    dark: "#517E0E"
+  bsgenome:
+    name: "BSgenome preparation"
+    light: "#EB4B8A"
+    dark: "#EB4B8A"
+
+# Colours of everything that is not a line: background, the black of the
+# nf-core glyphs (ink), the white inside them (paper), secondary text, and the
+# neutral grey of the MultiQC line (qc), which is not a functional part.
+theme:
+  light:
+    background: "#FFFFFF"
+    ink: "#000000"
+    paper: "#FFFFFF"
+    muted: "#555555"
+    qc: "#8A8A8A"
+  dark:
+    background: "#0D1117"
+    ink: "#E6EDF3"
+    paper: "#0D1117"
+    muted: "#A0A8B0"
+    qc: "#7D8590"

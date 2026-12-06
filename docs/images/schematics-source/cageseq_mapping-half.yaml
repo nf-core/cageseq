@@ -1,0 +1,166 @@
+# Layout of the schematic of the mapping half of CAGEseq2 (run modes
+# --fullpipeline and --maponly), drawn by build_schematics.py.
+#
+# Coordinates are in pixels from the top left corner. Stations are the steps
+# a user sees (one or a few processes each); `kind: optional` draws the square
+# station of the nf-core set and puts the name in brackets. `span` stretches a
+# station into a pill across lines that run side by side (offsets in px).
+# Lines run through station ids or [x, y] points. Drawn from the code of
+# branch cageseq2 at 35f490e.
+
+canvas: { width: 2700, height: 1420 }
+style: { label_size: 32, detail_size: 25, corner_radius: 40 }
+
+title:
+  text: "CAGEseq2: mapping half"
+  subtitle: "Run modes --fullpipeline and --maponly"
+  x: 40
+  y: 64
+
+legend:
+  x: 40
+  y: 175
+  lines: [reads, reference, star, bowtie2]
+  glyph_x: 40
+  glyph_y: 1090
+
+credit: "Glyphs: nf-core metro map components v1.1.0 (J. A. Fellows Yates, M. Garcia, L. Le Nézet, nf-core; CC0)"
+
+stations:
+  # --- sample reads: CAT_FASTQ, FASTQC, READ_REMOVAL, TRIMGALORE, CUTADAPT -------------------------
+  catfastq: { x: 520, y: 780, label: "cat FASTQ", detail: ["merge re-sequenced files"], pos: n }
+  fastqc: { x: 680, y: 780, label: "FastQC", detail: ["raw read QC"], pos: s }
+  nong: { x: 840, y: 780, label: "remove non-G reads", detail: ["--remove_non_g"], kind: optional, pos: n }
+  trimgalore: { x: 1000, y: 780, label: "Trim Galore!", detail: ["adapter and quality", "trimming"], pos: s }
+  cutadapt:
+    {
+      x: 1170,
+      y: 780,
+      label: "Cutadapt",
+      detail: ["remove the 5' G;", "skipped with --nogtrim"],
+      kind: optional,
+      pos: n,
+    }
+  # --- STAR route: STAR_ALIGN, UCSC_WIGTOBIGWIG ----------------------------------------------------
+  star: { x: 1540, y: 560, label: "STAR", detail: ["alignment"], pos: ne }
+  wig2bw: { x: 1900, y: 560, label: "wigToBigWig", detail: ["5' ends per strand"], pos: se }
+  # --- Bowtie 2 route: BOWTIE2_ALIGN, SAMTOOLS_VIEW_MAPQ, DEDUPLICATION -----------------------------
+  bowtie2: { x: 1540, y: 1000, label: "Bowtie 2", detail: ["alignment"], pos: sw }
+  mapq: { x: 1700, y: 1000, label: "samtools view", detail: ["MAPQ ≥ 20"], pos: s }
+  dedup:
+    {
+      x: 2060,
+      y: 1000,
+      label: "remove duplicates",
+      detail: ["samtools fixmate, markdup", "--dedup, --dist"],
+      kind: optional,
+      pos: s,
+    }
+  # --- shared by both routes: SAMTOOLS_SORT, SAMTOOLS_INDEX, BAM_STATS_SAMTOOLS ---------------------
+  sort: { x: 2060, y: 780, label: "samtools sort, index", pos: n, span: [-6, 6] }
+  stats:
+    { x: 2210, y: 780, label: "samtools stats", detail: ["flagstat, idxstats"], pos: s, span: [-6, 6], label_dx: 60 }
+  # --- WRITE_SAMPLE_LIST and the merged list (written only when every sample is in it) --------------
+  samplelist:
+    { x: 2420, y: 560, label: "write CAGEr sample list", detail: ["bigWig (STAR) or BAM (Bowtie 2)"], pos: nw }
+  # --- reference preparation for STAR: SAMTOOLS_FAIDX, STAR_GENOMEGENERATE -------------------------
+  faidx: { x: 1180, y: 200, label: "samtools faidx", detail: ["chromosome sizes"], pos: n }
+  stargenome:
+    { x: 1180, y: 330, label: "STAR genomeGenerate", detail: ["skipped with --index"], kind: optional, pos: s }
+  # --- reference preparation for Bowtie 2: BOWTIE2_BUILD --------------------------------------------
+  bt2build: { x: 1180, y: 1200, label: "bowtie2-build", detail: ["skipped with --index"], kind: optional, pos: s }
+  # --- QC report: MULTIQC ------------------------------------------------------------------------------
+  multiqc: { x: 2100, y: 1290, label: "MultiQC", pos: s }
+
+lines:
+  # sample reads, from either read source to either aligner
+  - {
+      colour: reads,
+      path:
+        [
+          [175, 660],
+          [270, 660],
+          [390, 780],
+          catfastq,
+          fastqc,
+          nong,
+          trimgalore,
+          cutadapt,
+          [1300, 780],
+          [1520, 560],
+          star,
+        ],
+      start: true,
+      note: "reads to STAR",
+    }
+  - { colour: reads, path: [[175, 900], [270, 900], [390, 780]], start: true, note: "reads from folder" }
+  - { colour: reads, path: [[1300, 780], [1520, 1000], bowtie2], note: "reads to Bowtie 2" }
+  # STAR route: the 5'-end signal as bigWig goes to the sample list; the BAM is sorted, indexed and published
+  - { colour: star, path: [star, wig2bw, samplelist], note: "STAR bigWig" }
+  - {
+      colour: star,
+      path: [star, [1580, 560], [1794, 774], [2060, 774], [2210, 774], [2500, 774]],
+      stop: true,
+      note: "STAR BAM",
+    }
+  # Bowtie 2 route: MAPQ filter, then sort and index, or (--dedup) deduplication; the BAM goes to the sample list
+  - {
+      colour: bowtie2,
+      path: [bowtie2, mapq, [1780, 1000], [1994, 786], [2060, 786], [2210, 786], [2500, 786]],
+      stop: true,
+      note: "Bowtie 2 BAM",
+    }
+  - { colour: bowtie2, path: [mapq, dedup, [2135, 1000], [2135, 786], [2210, 786]], note: "Bowtie 2 dedup" }
+  - { colour: bowtie2, path: [[2210, 786], [2290, 786], [2420, 656], samplelist], note: "Bowtie 2 BAM to sample list" }
+  # hand-off to the CAGEr half: the sample list (purple, the colour of the main analysis it starts)
+  - { colour: reads, path: [samplelist, [2510, 560]], stop: true, note: "sample list" }
+  # reference for STAR: FASTA to chromosome sizes and to the STAR index; GTF; an index given by the user
+  - { colour: reference, path: [[870, 200], faidx, [1900, 200], wig2bw], start: true, note: "FASTA to faidx" }
+  - {
+      colour: reference,
+      path: [[870, 200], [960, 200], [1090, 330], stargenome, [1440, 330], [1540, 430], star],
+      note: "FASTA to STAR index",
+    }
+  - { colour: reference, path: [[870, 330], stargenome], start: true, note: "GTF" }
+  - { colour: reference, path: [[870, 450], [1540, 450], star], start: true, note: "STAR index" }
+  # reference for Bowtie 2: FASTA to the index; an index given by the user
+  - {
+      colour: reference,
+      path: [[870, 1200], bt2build, [1460, 1200], [1540, 1120], bowtie2],
+      start: true,
+      note: "FASTA to Bowtie 2 index",
+    }
+  - { colour: reference, path: [[870, 1320], [1540, 1320], bowtie2], start: true, note: "Bowtie 2 index" }
+  # QC report
+  - { colour: qc, path: [[1700, 1290], multiqc, [2500, 1290]], start: true, stop: true, note: "MultiQC" }
+
+files:
+  - { id: sheet, x: 110, y: 660, label: "csv", caption: ["sample sheet", "--input"], caption_pos: n }
+  - {
+      id: folder,
+      x: 110,
+      y: 900,
+      label: "fastq",
+      kind: multiple,
+      caption: ["FASTQ folder", "--infolder"],
+      caption_pos: s,
+    }
+  - { id: fasta, x: 805, y: 200, label: "fasta", caption: ["genome", "--fasta"], caption_pos: w }
+  - { id: gtf, x: 805, y: 330, label: "gtf", caption: ["annotation", "--gtf"], caption_pos: w }
+  - { id: starindex, x: 805, y: 450, label: "index", caption: ["STAR index", "--index"], caption_pos: w }
+  - { id: fasta2, x: 805, y: 1200, label: "fasta", caption: ["genome", "--fasta"], caption_pos: w }
+  - { id: bt2index, x: 805, y: 1320, label: "index", caption: ["Bowtie 2 index", "--index"], caption_pos: w }
+  - {
+      id: samplelistcsv,
+      x: 2570,
+      y: 560,
+      label: "csv",
+      caption: ["CAGEr sample list", "end of --maponly"],
+      caption_pos: s,
+    }
+  - { id: bam, x: 2570, y: 780, label: "bam", kind: multiple, caption: ["sorted BAM files"], caption_pos: s }
+  - { id: mqchtml, x: 2570, y: 1290, label: "html", caption: ["QC report"], caption_pos: s }
+
+notes:
+  - { x: 190, y: 790, text: ["one of the two"] }
+  - { x: 1700, y: 1195, text: ["QC files of FastQC, Trim Galore!, Cutadapt,", "STAR or Bowtie 2, and samtools stats"] }

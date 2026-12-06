@@ -32,7 +32,10 @@ The pipeline is built using [Nextflow](https://www.nextflow.io), a workflow tool
 
 Mapping half (`fullpipeline` and `maponly`):
 
-![nf-core/cageseq mapping half](docs/images/mappingmap.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/cageseq_mapping-half_dark.svg">
+  <img alt="nf-core/cageseq mapping half" src="docs/images/cageseq_mapping-half_light.svg">
+</picture>
 
 1. Merge re-sequenced FastQ files ([`cat`](http://www.linfo.org/cat.html))
 2. Raw read QC ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/))
@@ -48,7 +51,10 @@ Mapping half (`fullpipeline` and `maponly`):
 
 CAGEr half (`fullpipeline` and `cageronly`):
 
-![nf-core/cageseq CAGEr half](docs/images/cagermap.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/cageseq_cager-half_dark.svg">
+  <img alt="nf-core/cageseq CAGEr half" src="docs/images/cageseq_cager-half_light.svg">
+</picture>
 
 1. Prepare the reference: forge or load a [`BSgenome`](https://bioconductor.org/packages/BSgenome/) package, build a transcript database from the GTF file ([`txdbmaker`](https://bioconductor.org/packages/txdbmaker/))
 2. Read the TSS signal into [`CAGEr`](https://bioconductor.org/packages/CAGEr/) and annotate it
