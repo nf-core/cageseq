@@ -15,11 +15,13 @@ nf-core/cageseq has two halves. The **mapping half** takes CAGE reads in FASTQ f
 
 The [run mode](#run-modes) decides which half runs: both (`fullpipeline`), the mapping half only (`maponly`) or the CAGEr half only (`cageronly`). Every run has to name its mode.
 
+The pipeline requires Nextflow 26.04.0 or later.
+
 ## Pipeline parameters
 
 Please provide pipeline parameters via the Nextflow `-params-file` option or the CLI. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration except for parameters; see [docs](https://nf-co.re/usage/configuration#custom-configuration-files).
 
-The pipeline requires Nextflow 26.04.0 or later. Switches can be set in a params file (`maponly: true`) or on the command line, where `--maponly` and `--maponly true` switch an option on and `--unique_only false` switches one off.
+Switches can be set in a params file (`maponly: true`) or on the command line, where `--maponly` and `--maponly true` switch an option on and `--unique_only false` switches one off.
 
 ## Run modes
 
@@ -101,7 +103,7 @@ Sample names end up as file names, column names and R identifiers, so a name mus
 | Hyphens         | replaced with underscores | `S-1` to `S_1`     |
 | A leading digit | `Sample` is put in front  | `2S` to `Sample2S` |
 
-The same rules apply to the sample names derived from the file names in `--infolder` and to the `id` and `new_name` columns of the CAGEr sample list.
+The same rules apply to the sample names derived from the file names in `--infolder` (see later) and to the `id` and `new_name` columns of the CAGEr sample list (see later).
 
 If two different names become the same name after the amendment (for example `S-1` and `S_1`, or `2S` and `Sample2S`), the run stops at the start with a message that names them, because their samples would otherwise be merged into one. Rename one of them. Names that are equal as given are not affected: rows of the same sample in a sample sheet, lanes of a sample in a folder and rows with the same `new_name` in a CAGEr sample list are merged on purpose.
 
@@ -113,14 +115,14 @@ The order of the samples in the CAGEr sample list, in the CAGEr object and in ev
 - with `--infolder`: the natural order of the sample names (`S1`, `S2`, ..., `S10`);
 - with `--cager_sample_file`: the order of the sample list.
 
-`--sort_samples true` puts the samples in natural order instead. With `--infolder` the option changes nothing, and the pipeline prints a warning that it is ignored.
+`--sort_samples true` puts the samples in natural order instead. With `--infolder` (see below) the option changes nothing, and the pipeline prints a warning that it is ignored.
 
 ## Input folder
 
 Instead of a sample sheet, the mapping half can read all FastQ files of a folder. The folder is searched recursively, so the files can be stored together or in per-sample subdirectories.
 
 ```bash
---infolder '[path to folder with FastQ files]' --sample_name_fields 1
+--infolder '[path to folder or folder of folders with FastQ files]' --sample_name_fields 1
 ```
 
 `--input` and `--infolder` are alternatives: a `fullpipeline` or `maponly` run needs exactly one of them and stops at the start if both or neither are given. The `cageronly` mode reads neither.
