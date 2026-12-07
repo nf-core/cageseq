@@ -39,6 +39,8 @@ workflow CAGESEQ {
 
     main:
 
+    // TODO: move checks whenever possible to the nextflow schema
+
     // --gtf is required except in a maponly run with Bowtie 2, where nothing reads it;
     // validateGtf() in subworkflows/local/utils_nfcore_cageseq_pipeline has checked that.
     ch_gtf = params.gtf ? channel.fromPath(params.gtf, checkIfExists: true) : channel.empty()
