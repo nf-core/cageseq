@@ -342,17 +342,12 @@ class Schematic:
         """A station from the nf-core set: round for a step, square for an
         optional step; stretched into a pill across the lines it serves when
         `span` gives the sideways extent of those lines. A step is filled with
-        the background colour; an optional step is filled with the colour of
-        its line (`line`), so that the two differ in colour and in greyscale
-        as well as in shape."""
+        the background colour inside its outline; an optional step is solid,
+        filled with the colour of the outline (black in the light theme, white
+        in the dark one), so that the two differ in shape and in fill."""
         x, y = s["x"], s["y"]
         optional = s.get("kind") == "optional"
-        if optional:
-            if s.get("line") not in self.line_colours:
-                raise ValueError(f"optional station {sid}: give `line`, the functional part it belongs to")
-            fill = self.line_colours[s["line"]]
-        else:
-            fill = self.theme["paper"]
+        fill = self.theme["ink"] if optional else self.theme["paper"]
         stroke = f'fill="{fill}" stroke="{self.theme["ink"]}" stroke-width="{LINE_WIDTH:.3f}"'
         span = s.get("span")
         if span:
@@ -544,7 +539,7 @@ class Schematic:
         stroke_on = f'stroke="{ink}" stroke-width="{LINE_WIDTH:.3f}"'
         file_h = 2 * self.icon["half_size"][1] * self.file_scale + 3 * STACK_SHIFT * self.file_scale
         entries = [("circle", "Step", row_h * 1.1),
-                   ("square", "[Optional step], filled with|the colour of its line", row_h * 2),
+                   ("square", "[Optional step]", row_h * 1.1),
                    ("start", "Input", row_h * 1.1),
                    ("file", "Output file|(stacked: one per sample)", max(file_h, row_h * 2) + 10)]
         for kind, text, height in entries:
@@ -552,11 +547,11 @@ class Schematic:
             if kind == "circle":
                 self.layers["stations"].append(f'<circle cx="{cx}" cy="{cy}" r="{STATION_R:.2f}" fill="{paper}" {stroke_on}/>')
             elif kind == "square":
-                # filled with the neutral grey: the fill on the map is the colour of the station's line
+                # solid, as on the map
                 h = SQUARE_SIDE / 2
                 self.layers["stations"].append(
                     f'<rect x="{cx - h:.2f}" y="{cy - h:.2f}" width="{SQUARE_SIDE:.2f}" height="{SQUARE_SIDE:.2f}" '
-                    f'rx="{SQUARE_RX:.2f}" fill="{self.theme["qc"]}" {stroke_on}/>')
+                    f'rx="{SQUARE_RX:.2f}" fill="{ink}" {stroke_on}/>')
             elif kind == "start":
                 # the start marker on a short grey line
                 ox, oy = START_ORIGIN

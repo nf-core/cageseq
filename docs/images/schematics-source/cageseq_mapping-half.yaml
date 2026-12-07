@@ -3,7 +3,7 @@
 #
 # Coordinates are in pixels from the top left corner. Stations are the steps
 # a user sees (one or a few processes each); `kind: optional` draws the square
-# station of the nf-core set, filled with the colour of its `line`, and puts the
+# station of the nf-core set, solid in the colour of the outlines, and puts the
 # name in brackets. `span` stretches a station into a pill across lines that run
 # side by side (offsets in px). A line that joins or leaves another one runs on
 # to the next station along it, so that the join has no gap.
@@ -32,8 +32,7 @@ stations:
   # --- sample reads: CAT_FASTQ, FASTQC, READ_REMOVAL, TRIMGALORE, CUTADAPT -------------------------
   catfastq: { x: 600, y: 840, label: "cat FASTQ", detail: ["merge re-sequenced files"], pos: n }
   fastqc: { x: 820, y: 840, label: "FastQC", detail: ["raw read QC"], pos: s }
-  nong:
-    { x: 1040, y: 840, label: "remove non-G reads", detail: ["--remove_non_g"], kind: optional, line: reads, pos: n }
+  nong: { x: 1040, y: 840, label: "remove non-G reads", detail: ["--remove_non_g"], kind: optional, pos: n }
   trimgalore: { x: 1260, y: 840, label: "Trim Galore!", detail: ["adapter and quality", "trimming"], pos: s }
   cutadapt:
     {
@@ -42,7 +41,6 @@ stations:
       label: "Cutadapt",
       detail: ["remove the 5' G;", "skipped with --nogtrim"],
       kind: optional,
-      line: reads,
       pos: n,
     }
   # --- STAR route: STAR_ALIGN, UCSC_WIGTOBIGWIG ----------------------------------------------------
@@ -58,7 +56,6 @@ stations:
       label: "remove duplicates",
       detail: ["samtools fixmate, markdup", "--dedup, --dist"],
       kind: optional,
-      line: bowtie2,
       pos: s,
     }
   # --- shared by both routes: SAMTOOLS_SORT, SAMTOOLS_INDEX, BAM_STATS_SAMTOOLS ---------------------
@@ -69,26 +66,9 @@ stations:
   # --- reference preparation for STAR: SAMTOOLS_FAIDX, STAR_GENOMEGENERATE -------------------------
   faidx: { x: 1420, y: 210, label: "samtools faidx", detail: ["chromosome sizes"], pos: n }
   stargenome:
-    {
-      x: 1470,
-      y: 340,
-      label: "STAR genomeGenerate",
-      detail: ["skipped with --index"],
-      kind: optional,
-      line: reference,
-      pos: s,
-    }
+    { x: 1470, y: 340, label: "STAR genomeGenerate", detail: ["skipped with --index"], kind: optional, pos: s }
   # --- reference preparation for Bowtie 2: BOWTIE2_BUILD --------------------------------------------
-  bt2build:
-    {
-      x: 1450,
-      y: 1290,
-      label: "bowtie2-build",
-      detail: ["skipped with --index"],
-      kind: optional,
-      line: reference,
-      pos: n,
-    }
+  bt2build: { x: 1450, y: 1290, label: "bowtie2-build", detail: ["skipped with --index"], kind: optional, pos: n }
   # --- QC report: MULTIQC ------------------------------------------------------------------------------
   multiqc: { x: 2420, y: 1440, label: "MultiQC", pos: s }
 

@@ -60,7 +60,6 @@ stations:
       label: "consensus clusters",
       detail: ["two or more samples"],
       kind: optional,
-      line: reads,
       pos: n,
       span: [-12, 12],
     }
@@ -86,8 +85,7 @@ stations:
   # --- reference: GTF2TXDB --------------------------------------------------------------------------
   txdb: { x: 760, y: 420, label: "txdbmaker", detail: ["transcript database"], pos: n }
   # --- BSgenome: FORGE_BSGENOME --------------------------------------------------------------------
-  forge:
-    { x: 810, y: 1250, label: "forge BSgenome", detail: ["BSgenomeForge"], kind: optional, line: bsgenome, pos: se }
+  forge: { x: 810, y: 1250, label: "forge BSgenome", detail: ["BSgenomeForge"], kind: optional, pos: se }
 
 lines:
   # main line: one of the two sample lists, then the CAGEr steps; both lists run on to read-in
