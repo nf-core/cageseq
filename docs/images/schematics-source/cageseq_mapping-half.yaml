@@ -9,10 +9,12 @@
 # to the next station along it, so that the join has no gap.
 # `stack_align: right` on a stacked input file moves the stack left so that its
 # back sheet lines up with a single file icon at the same x, clear of the input
-# triangle. Lines run through station ids or [x, y] points. Drawn from the code of
+# triangle. `legend.glyph_title` gives the glyph legend (Step, [Optional step],
+# Input, Output file) its own title, for when glyph_x/glyph_y place it apart from
+# the line colours. Lines run through station ids or [x, y] points. Drawn from the code of
 # branch cageseq2 at 35f490e.
 
-canvas: { width: 2900, height: 1600 }
+canvas: { width: 2900, height: 1670 }
 style: { corner_radius: 40, text_increase_pt: 2, file_scale: 1.25 }
 
 title:
@@ -26,7 +28,8 @@ legend:
   y: 200
   lines: [reads, reference, star, bowtie2]
   glyph_x: 40
-  glyph_y: 1170
+  glyph_y: 1300
+  glyph_title: "Legend (continued)"
 
 credit: "Glyphs: nf-core metro map components v1.1.0 (J. A. Fellows Yates, M. Garcia, L. Le Nézet, nf-core; CC0)"
 

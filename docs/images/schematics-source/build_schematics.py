@@ -540,6 +540,13 @@ class Schematic:
         # Glyph meanings, below the colours or where glyph_x/glyph_y put them.
         # Each entry gets a slot: the glyph is centred in it and its text beside it.
         gx, top = lg.get("glyph_x", x), lg.get("glyph_y", y) - row_h * 0.75
+        # A glyph legend placed apart from the colours (glyph_title set) gets
+        # its own title, in the style of "Legend" and as far above the first
+        # glyph row as "Legend" is above the first colour row.
+        if lg.get("glyph_title"):
+            title_y = lg.get("glyph_y", y) - self.sizes["legend_title"] * 0.5 - row_h
+            self.text_block(gx, title_y, [{"text": lg["glyph_title"], "size": self.sizes["legend_title"],
+                                           "weight": "Bold"}], "start", "glyph legend title")
         ink, paper = self.theme["ink"], self.theme["paper"]
         stroke_on = f'stroke="{ink}" stroke-width="{LINE_WIDTH:.3f}"'
         file_h = 2 * self.icon["half_size"][1] * self.file_scale + 3 * STACK_SHIFT * self.file_scale
