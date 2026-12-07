@@ -14,7 +14,7 @@
 
 lines:
   reads:
-    name: "Sample reads and the main analysis"
+    name: "Main analysis"
     light: "#8D206F"
     dark: "#942774"
   reference:
@@ -37,6 +37,9 @@ lines:
 # Colours of everything that is not a line: background, the black of the
 # nf-core glyphs (ink), the white inside them (paper), secondary text, and the
 # neutral grey of the MultiQC line (qc), which is not a functional part.
+# The dark `muted` has a contrast ratio of 11.5:1 against the dark background
+# (WCAG AAA asks for 7:1), below the 16.0:1 of the dark `ink`, so grey text
+# stays readable at the size github.com shows it and dimmer than the labels.
 theme:
   light:
     background: "#FFFFFF"
@@ -48,5 +51,5 @@ theme:
     background: "#0D1117"
     ink: "#E6EDF3"
     paper: "#0D1117"
-    muted: "#A0A8B0"
+    muted: "#C3CBD3"
     qc: "#7D8590"

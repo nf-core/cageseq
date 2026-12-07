@@ -19,8 +19,10 @@ For LAYOUT `name.yaml` it writes, in --outdir (default: this directory's
 parent, docs/images):
   name_light.src.svg, name_dark.src.svg   SVG with the text kept as text
                                           (needs the Maven Pro font to show)
-and prints a list of layout problems: labels that overlap each other, a
-glyph or a line, and anything that runs off the canvas. render_schematics.sh
+and prints the text sizes and a list of layout problems: labels that overlap
+each other, a glyph or a line; file icons that overlap; anything that runs
+off the canvas; line ends outside a station (gaps at joins); lines that bend
+before the tip of a start triangle; slanted segments. render_schematics.sh
 then converts the text to paths and writes the SVG and PNG files that the
 README shows.
 
@@ -57,6 +59,31 @@ START_ORIGIN = (60.85365, 56.885417)       # back edge, centre line: placed on t
 
 # Maven Pro (SIL Open Font License, fonts/OFL.txt), kept beside the sources
 FONT_FILE = HERE / "fonts" / "MavenPro-wght.ttf"
+
+# --- Text sizes ---------------------------------------------------------------
+# Text sizes are set as they appear to a reader. On github.com the README
+# column is about DISPLAY_WIDTH px wide, and an image wider than that is scaled
+# down to fit, so a font of `size` px in a map `width` px wide is shown at
+# size * DISPLAY_WIDTH / width px. BASE_SIZES are the sizes of the 2026-12-06
+# version (drawn on a REFERENCE_WIDTH canvas); each element is drawn so that it
+# is shown `text_increase_pt` points larger than that (1 pt = 4/3 px), on
+# whatever canvas width the layout has. A layout can lower the increase for
+# single elements with `text_increase_pt_for: {element: points}`.
+DISPLAY_WIDTH = 880
+REFERENCE_WIDTH = 2700
+BASE_SIZES = {
+    "label": 32,          # station name
+    "detail": 25,         # grey rows under a station name ("sublabels")
+    "caption_title": 27,  # first row of a file caption
+    "caption": 25,        # further rows of a file caption
+    "note": 25,           # free text
+    "title": 40,
+    "subtitle": 24,
+    "legend_title": 26,
+    "legend": 26,         # legend rows
+    "credit": 15,         # glyph credit, bottom right
+    "band": 5.29167 * PX_PER_MM,  # format label in the band of a file icon (as in the nf-core sheet), before scaling
+}
 
 
 # --- Read the file icon out of the nf-core sheet -----------------------------
@@ -179,14 +206,45 @@ class Schematic:
         self.line_names = {k: v["name"] for k, v in colours["lines"].items()}
         self.icon = icon
         self.style = layout.get("style", {})
-        self.label_size = self.style.get("label_size", 28)
-        self.detail_size = self.style.get("detail_size", 21)
         self.corner_radius = self.style.get("corner_radius", 40)
+        # file icons are shown `file_scale` times the size they had in the 2026-12-06 version (which drew
+        # them at the size of the nf-core sheet on a REFERENCE_WIDTH canvas), whatever the canvas width
+        self.file_scale = self.style.get("file_scale", 1.0) * layout["canvas"]["width"] / REFERENCE_WIDTH
+        self.sizes = self.text_sizes()
+        self.label_size = self.sizes["label"]
+        self.detail_size = self.sizes["detail"]
         self.layers = {name: [] for name in ("background", "lines", "markers", "stations", "files", "text")}
         self.label_boxes = []     # (box, description)
         self.glyph_boxes = []     # (box, description)
         self.segments = []        # (p, q, description) of every drawn line
+        self.line_ends = []       # (point, description) of line ends without a start or stop marker
+        self.start_runs = []      # (straight length after the start point, description)
+        self.band_sizes = []      # (format label, font size) of every file icon
         self.stations = layout.get("stations", {})
+
+    def text_sizes(self):
+        """Font size in px of each kind of text, from BASE_SIZES and the
+        increase in points the layout asks for (see "Text sizes" above)."""
+        width = self.layout["canvas"]["width"]
+        increase = self.style.get("text_increase_pt", 0)
+        per_element = self.style.get("text_increase_pt_for", {}) or {}
+        sizes = {}
+        for name, base in BASE_SIZES.items():
+            shown_before = base * DISPLAY_WIDTH / REFERENCE_WIDTH
+            shown_now = shown_before + per_element.get(name, increase) * 4 / 3
+            sizes[name] = round(shown_now * width / DISPLAY_WIDTH, 1)
+        return sizes
+
+    def size_report(self):
+        """Rows of (element, px in the drawing, pt shown on github.com, pt more
+        than the 2026-12-06 version), for the report."""
+        width = self.layout["canvas"]["width"]
+        rows = []
+        for name, size in self.sizes.items():
+            shown_pt = size * DISPLAY_WIDTH / width * 3 / 4
+            before_pt = BASE_SIZES[name] * DISPLAY_WIDTH / REFERENCE_WIDTH * 3 / 4
+            rows.append((name, size, shown_pt, shown_pt - before_pt))
+        return rows
 
     # --- positions -------------------------------------------------------------------
     def point(self, ref):
@@ -235,11 +293,12 @@ class Schematic:
     def station_label(self, sid, s):
         """Name of the step (bold) and up to a few detail rows (smaller, grey),
         placed on the side of the station given by `pos`. Optional steps get
-        brackets, as in the 2025 maps."""
-        name = s["label"]
+        brackets, as in the 2025 maps. A name given as a list is set in
+        several rows."""
+        names = s["label"] if isinstance(s["label"], list) else [s["label"]]
         if s.get("kind") == "optional" and not s.get("no_brackets"):
-            name = f"[{name}]"
-        rows = [{"text": name, "size": self.label_size, "weight": "SemiBold"}]
+            names = [f"[{names[0]}"] + names[1:-1] + [f"{names[-1]}]"] if len(names) > 1 else [f"[{names[0]}]"]
+        rows = [{"text": name, "size": self.label_size, "weight": "SemiBold"} for name in names]
         for line in s.get("detail", []) or []:
             rows.append({"text": line, "size": self.detail_size, "colour": self.theme["muted"]})
         pos = s.get("pos", "n")
@@ -282,10 +341,19 @@ class Schematic:
     def draw_station(self, sid, s):
         """A station from the nf-core set: round for a step, square for an
         optional step; stretched into a pill across the lines it serves when
-        `span` gives the sideways extent of those lines."""
+        `span` gives the sideways extent of those lines. A step is filled with
+        the background colour; an optional step is filled with the colour of
+        its line (`line`), so that the two differ in colour and in greyscale
+        as well as in shape."""
         x, y = s["x"], s["y"]
         optional = s.get("kind") == "optional"
-        stroke = f'fill="{self.theme["paper"]}" stroke="{self.theme["ink"]}" stroke-width="{LINE_WIDTH:.3f}"'
+        if optional:
+            if s.get("line") not in self.line_colours:
+                raise ValueError(f"optional station {sid}: give `line`, the functional part it belongs to")
+            fill = self.line_colours[s["line"]]
+        else:
+            fill = self.theme["paper"]
+        stroke = f'fill="{fill}" stroke="{self.theme["ink"]}" stroke-width="{LINE_WIDTH:.3f}"'
         span = s.get("span")
         if span:
             # pill: the long side covers the lines from span[0] to span[1] (px, sideways from the centre)
@@ -330,12 +398,25 @@ class Schematic:
         self.layers["lines"].append(
             f'<path d="{d}" fill="none" stroke="{colour}" stroke-width="{LINE_WIDTH:.3f}" stroke-linecap="butt" '
             f'stroke-linejoin="round"{dash}/>')
+        name = f"line {line['colour']} ({line.get('note', line['path'][0])})"
         for p, q in zip(pts, pts[1:]):
-            self.segments.append((p, q, f"line {line['colour']} ({line.get('note', line['path'][0])})"))
+            self.segments.append((p, q, name))
+        # For the layout check: an end without a marker has to lie inside a
+        # station glyph, or a gap shows where the line meets another one; and
+        # the line has to run straight past the tip of a start triangle.
         if line.get("start"):
             self.start_marker(pts[0], pts[1])
+            first = math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1])
+            if len(pts) > 2:
+                second = math.hypot(pts[2][0] - pts[1][0], pts[2][1] - pts[1][1])
+                first -= min(line.get("radius", self.corner_radius), first / 2, second / 2)
+            self.start_runs.append((first, name))
+        else:
+            self.line_ends.append((pts[0], f"start of {name}"))
         if line.get("stop"):
             self.stop_bar(pts[-1], pts[-2])
+        else:
+            self.line_ends.append((pts[-1], f"end of {name}"))
 
     def start_marker(self, p, toward):
         """The start glyph of the sheet, its back edge on p, pointing toward the next point."""
@@ -361,17 +442,19 @@ class Schematic:
         behind, shifted up and right), the format written in its band, and an
         optional caption beside it."""
         copies = {"single": 1, "double": 2, "multiple": 3}[f.get("kind", "single")]
-        icon, k = self.icon, PX_PER_MM
+        icon, k = self.icon, PX_PER_MM * self.file_scale
+        shift = STACK_SHIFT * self.file_scale
         cx, cy = icon["centre"]
         x, y = f["x"], f["y"]
         label = f["label"]
-        # the label is shrunk if it would not fit in the band (18.4 mm wide)
-        size = 5.29167 * k
+        # the label is shrunk if it would not fit in the band (16 mm of the sheet's 18.4 mm, at file_scale)
+        size = self.sizes["band"]
         band_inner = 16.0 * k
         if text_width(label, size, "Bold") > band_inner:
             size = size * band_inner / text_width(label, size, "Bold")
+        self.band_sizes.append((label, size))
         for i in reversed(range(copies)):
-            sx, sy = x + i * STACK_SHIFT, y - i * STACK_SHIFT
+            sx, sy = x + i * shift, y - i * shift
             g = [f'<g transform="translate({sx:.2f} {sy:.2f}) scale({k:.5f}) translate({-cx} {-cy})">',
                  f'<path d="{icon["body"]}" fill="{self.theme["paper"]}"/>',
                  f'<path d="{icon["outline"]}" fill="{self.theme["ink"]}"/>',
@@ -383,8 +466,8 @@ class Schematic:
         self.layers["files"].append(
             f'<text x="{tx:.2f}" y="{ty:.2f}" font-family="Maven Pro" font-size="{size:.2f}" font-weight="700" '
             f'fill="{self.theme["paper"]}" text-anchor="middle">{esc(label)}</text>')
-        hw, hh = icon["half_size"]
-        extra = (copies - 1) * STACK_SHIFT
+        hw, hh = (v * self.file_scale for v in icon["half_size"])
+        extra = (copies - 1) * shift
         box = (x - hw, y - hh - extra, x + hw + extra, y + hh)
         self.glyph_boxes.append((box, f"file {f.get('id', label)}"))
         if f.get("caption"):
@@ -395,16 +478,22 @@ class Schematic:
         (grey rows), on the side given by `caption_pos`."""
         rows = []
         for i, line in enumerate(f["caption"]):
-            rows.append({"text": line, "size": self.detail_size if i else self.detail_size + 2,
+            rows.append({"text": line, "size": self.sizes["caption"] if i else self.sizes["caption_title"],
                          "weight": "Medium" if i == 0 else "Regular",
                          "colour": self.theme["ink"] if i == 0 else self.theme["muted"]})
         pos = f.get("caption_pos", "s")
+        # with `caption_align: end`, a caption above or below the icon is aligned with the icon's right edge
+        # (used at the right edge of a map, where a centred caption would run off the canvas)
         gap = 12
         height = rows[0]["size"] * 0.76 + sum(r["size"] * 1.18 for r in rows[1:]) + rows[-1]["size"] * 0.22
         if pos == "s":
             x, y, anchor = (box[0] + box[2]) / 2, box[3] + gap + rows[0]["size"] * 0.76, "middle"
+            if f.get("caption_align") == "end":
+                x, anchor = box[2], "end"
         elif pos == "n":
             x, y, anchor = (box[0] + box[2]) / 2, box[1] - gap - height + rows[0]["size"] * 0.76, "middle"
+            if f.get("caption_align") == "end":
+                x, anchor = box[2], "end"
         elif pos == "e":
             x, y, anchor = box[2] + gap, (box[1] + box[3]) / 2 - height / 2 + rows[0]["size"] * 0.76, "start"
         else:
@@ -414,58 +503,65 @@ class Schematic:
 
     # --- notes, title, legend -----------------------------------------------------------------------------
     def draw_note(self, note):
-        """Free text: grey by default, ink with `dark: true`; the first row may be bold."""
+        """Free text, grey. With `dark: true` the first row is in ink, like the
+        first row of a file caption; `weight` sets the weight of the first row."""
         rows = []
         for i, line in enumerate(note["text"]):
-            rows.append({"text": line, "size": note.get("size", self.detail_size),
-                         "weight": note.get("weight", "Regular") if i == 0 else "Regular",
-                         "colour": self.theme["ink"] if note.get("dark") else self.theme["muted"]})
+            first = i == 0
+            rows.append({"text": line, "size": note.get("size", self.sizes["note"]),
+                         "weight": note.get("weight", "Regular") if first else "Regular",
+                         "colour": self.theme["ink"] if (note.get("dark") and first) else self.theme["muted"]})
         self.text_block(note["x"], note["y"], rows, note.get("anchor", "start"), f"note {note['text'][0]}")
 
     def draw_title(self):
         t = self.layout["title"]
-        rows = [{"text": t["text"], "size": 40, "weight": "Bold"}]
+        rows = [{"text": t["text"], "size": self.sizes["title"], "weight": "Bold"}]
         if t.get("subtitle"):
-            rows.append({"text": t["subtitle"], "size": 24, "colour": self.theme["muted"]})
+            rows.append({"text": t["subtitle"], "size": self.sizes["subtitle"], "colour": self.theme["muted"]})
         self.text_block(t.get("x", 40), t.get("y", 64), rows, "start", "title")
 
     def draw_legend(self):
         """Legend: the colour of each functional part shown on this map, then
-        the meaning of the glyphs."""
+        the meaning of the glyphs. Row heights follow the legend text size."""
         lg = self.layout["legend"]
         x, y = lg["x"], lg["y"]
-        row_h = 40
-        self.text_block(x, y, [{"text": "Legend", "size": 26, "weight": "Bold"}], "start", "legend title")
-        y += 46
+        size = self.sizes["legend"]
+        row_h = size * 1.55
+        self.text_block(x, y, [{"text": "Legend", "size": self.sizes["legend_title"], "weight": "Bold"}], "start",
+                        "legend title")
+        y += self.sizes["legend_title"] * 0.5 + row_h
         for key in lg["lines"]:
             colour = self.line_colours[key]
+            mid = y - size * 0.3
             self.layers["lines"].append(
-                f'<path d="M {x} {y - 9} L {x + 70} {y - 9}" stroke="{colour}" stroke-width="{LINE_WIDTH:.3f}"/>')
-            self.text_block(x + 88, y, [{"text": self.line_names[key], "size": self.detail_size + 1}], "start",
-                            f"legend {key}")
+                f'<path d="M {x} {mid:.1f} L {x + 70} {mid:.1f}" stroke="{colour}" stroke-width="{LINE_WIDTH:.3f}"/>')
+            self.text_block(x + 88, y, [{"text": self.line_names[key], "size": size}], "start", f"legend {key}")
             y += row_h
-        y += 8
         # Glyph meanings, below the colours or where glyph_x/glyph_y put them.
         # Each entry gets a slot: the glyph is centred in it and its text beside it.
-        gx, top = lg.get("glyph_x", x), lg.get("glyph_y", y) - 30
+        gx, top = lg.get("glyph_x", x), lg.get("glyph_y", y) - row_h * 0.75
         ink, paper = self.theme["ink"], self.theme["paper"]
-        stroke = f'fill="{paper}" stroke="{ink}" stroke-width="{LINE_WIDTH:.3f}"'
-        entries = [("circle", "Step", 44), ("square", "[Optional step]", 44), ("start", "Input", 44),
-                   ("file", "Output file|(stacked: one per sample)", 120)]
+        stroke_on = f'stroke="{ink}" stroke-width="{LINE_WIDTH:.3f}"'
+        file_h = 2 * self.icon["half_size"][1] * self.file_scale + 3 * STACK_SHIFT * self.file_scale
+        entries = [("circle", "Step", row_h * 1.1),
+                   ("square", "[Optional step], filled with|the colour of its line", row_h * 2),
+                   ("start", "Input", row_h * 1.1),
+                   ("file", "Output file|(stacked: one per sample)", max(file_h, row_h * 2) + 10)]
         for kind, text, height in entries:
             cx, cy = gx + 35, top + height / 2
             if kind == "circle":
-                self.layers["stations"].append(f'<circle cx="{cx}" cy="{cy}" r="{STATION_R:.2f}" {stroke}/>')
+                self.layers["stations"].append(f'<circle cx="{cx}" cy="{cy}" r="{STATION_R:.2f}" fill="{paper}" {stroke_on}/>')
             elif kind == "square":
+                # filled with the neutral grey: the fill on the map is the colour of the station's line
                 h = SQUARE_SIDE / 2
                 self.layers["stations"].append(
                     f'<rect x="{cx - h:.2f}" y="{cy - h:.2f}" width="{SQUARE_SIDE:.2f}" height="{SQUARE_SIDE:.2f}" '
-                    f'rx="{SQUARE_RX:.2f}" {stroke}/>')
+                    f'rx="{SQUARE_RX:.2f}" fill="{self.theme["qc"]}" {stroke_on}/>')
             elif kind == "start":
                 # the start marker on a short grey line
                 ox, oy = START_ORIGIN
                 self.layers["lines"].append(
-                    f'<path d="M {cx - 20} {cy} L {cx + 34} {cy}" stroke="{self.theme["muted"]}" '
+                    f'<path d="M {cx - 30} {cy} L {cx + 34} {cy}" stroke="{self.theme["qc"]}" '
                     f'stroke-width="{LINE_WIDTH:.3f}"/>')
                 self.layers["markers"].append(
                     f'<path d="{START_PATH}" fill="{ink}" transform="translate({cx - 30} {cy}) '
@@ -473,16 +569,18 @@ class Schematic:
             elif kind == "file":
                 # a short grey line with the stop bar, then a stacked file icon
                 self.layers["lines"].append(
-                    f'<path d="M {cx - 35} {cy} L {cx - 10} {cy}" stroke="{self.theme["muted"]}" '
+                    f'<path d="M {cx - 35} {cy} L {cx - 10} {cy}" stroke="{self.theme["qc"]}" '
                     f'stroke-width="{LINE_WIDTH:.3f}"/>')
                 self.layers["markers"].append(
                     f'<path d="M {cx - 10} {cy - STOP_LENGTH / 2:.2f} L {cx - 10} {cy + STOP_LENGTH / 2:.2f}" '
                     f'stroke="{ink}" stroke-width="{LINE_WIDTH:.3f}"/>')
-                self.draw_file({"x": cx + 40, "y": cy + 6, "label": "bam", "kind": "multiple", "id": "legend"})
-            text_x = gx + (150 if kind == "file" else 92)
+                hw = self.icon["half_size"][0] * self.file_scale
+                self.draw_file({"x": cx + hw + 4, "y": cy + 6 * self.file_scale, "label": "bam", "kind": "multiple",
+                                "id": "legend"})
+            text_x = gx + (cx - gx + 2 * self.icon["half_size"][0] * self.file_scale + 50 if kind == "file" else 92)
             # "|" splits an entry's text into rows, centred on the glyph
-            rows = [{"text": part, "size": self.detail_size + 1} for part in text.split("|")]
-            baseline = cy + 9 - (len(rows) - 1) * (self.detail_size + 1) * 1.18 / 2
+            rows = [{"text": part, "size": size} for part in text.split("|")]
+            baseline = cy + size * 0.36 - (len(rows) - 1) * size * 1.18 / 2
             self.text_block(text_x, baseline, rows, "start", f"legend {kind}")
             top += height
 
@@ -506,7 +604,8 @@ class Schematic:
         credit = self.layout.get("credit")
         if credit:
             self.text_block(c["width"] - 24, c["height"] - 20,
-                            [{"text": credit, "size": 15, "colour": self.theme["muted"]}], "end", "credit")
+                            [{"text": credit, "size": self.sizes["credit"], "colour": self.theme["muted"]}], "end",
+                            "credit")
         body = []
         for name in ("background", "lines", "markers", "stations", "files", "text"):
             body.append(f'<g id="{name}">')
@@ -518,7 +617,7 @@ class Schematic:
 
     # --- the layout check ------------------------------------------------------------------------------------
     def problems(self):
-        """Labels that overlap another label, a glyph or a line, and boxes off the canvas."""
+        """Everything the layout check reports: see the comment above each block."""
         found = []
         c = self.layout["canvas"]
         labels = self.label_boxes
@@ -537,6 +636,29 @@ class Schematic:
         for b, db in self.glyph_boxes:
             if b[0] < 0 or b[1] < 0 or b[2] > c["width"] or b[3] > c["height"]:
                 found.append(f"off canvas: {db}")
+        # file icons must not overlap each other or a station (lines may run under a station)
+        glyphs = [(b, db) for b, db in self.glyph_boxes if db.startswith(("file ", "station "))]
+        for i, (a, da) in enumerate(glyphs):
+            for b, db in glyphs[i + 1:]:
+                if (da.startswith("file ") or db.startswith("file ")) and boxes_overlap(a, b, pad=4):
+                    found.append(f"overlap: {da} / {db}")
+        # a line end without a marker must sit inside a station glyph (otherwise a gap shows at the join)
+        station_boxes = [b for b, db in self.glyph_boxes if db.startswith("station ")]
+        for (px, py), dl in self.line_ends:
+            if not any(b[0] <= px <= b[2] and b[1] <= py <= b[3] for b in station_boxes):
+                found.append(f"line end outside a station (gap at the join): {dl} at ({px:.0f}, {py:.0f})")
+        # a segment a few degrees off horizontal, vertical or 45 degrees is a slip (for example a path through a
+        # station id where it should keep to its side-by-side track), and shows as a slanted line
+        for p, q, dl in self.segments:
+            angle = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0])) % 45
+            off = min(angle, 45 - angle)
+            if 0.05 < off < 10 and math.hypot(q[0] - p[0], q[1] - p[1]) > 15:
+                found.append(f"slanted segment ({off:.1f} degrees off): {dl} from {tuple(round(v) for v in p)}")
+        # the line must leave a start triangle at its tip: straight for at least the triangle's length
+        triangle = (67.46875 - START_ORIGIN[0]) * PX_PER_MM
+        for run, dl in self.start_runs:
+            if run < triangle + 2:
+                found.append(f"line bends before the tip of its start triangle: {dl} ({run:.0f} px straight)")
         return sorted(set(found))
 
 
@@ -604,6 +726,13 @@ def main():
             out.write_text(svg)
             print(f"  wrote {out}")
             if theme == "light":
+                print(f"  text sizes of {layout_path.name} (px in the drawing; pt shown at {DISPLAY_WIDTH} px; "
+                      f"pt more than the 2026-12-06 version):")
+                for name, size, shown_pt, more_pt in schematic.size_report():
+                    print(f"    {name:<14} {size:6.1f} px  {shown_pt:5.2f} pt  +{more_pt:.2f} pt")
+                for label, size in sorted(set(schematic.band_sizes)):
+                    if size < schematic.sizes["band"] - 0.05:
+                        print(f"    band '{label}' shrunk to fit: {size:.1f} px")
                 problems = schematic.problems()
                 total_problems += len(problems)
                 print(f"  layout check of {layout_path.name}: {len(problems)} problem(s)")

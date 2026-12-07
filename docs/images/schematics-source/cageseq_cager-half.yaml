@@ -7,23 +7,26 @@
 # The main line (purple) carries the CAGEr object from step to step. The
 # TxDb (blue) runs beside it through the steps that take it (tag QC to enhancer
 # calling); the BSgenome (pink) through the steps that take it (read-in to tag
-# cluster QC). Tracks at y = 628 (TxDb), 640 (main) and 652 (BSgenome).
+# cluster QC). Tracks at y = 728 (TxDb), 740 (main) and 752 (BSgenome). The
+# three BSgenome routes meet at one point (880, 1000) on the pink line that
+# rises into read-in; the forge seed and the genome sequences join before the
+# forge step.
 
-canvas: { width: 2680, height: 1420 }
-style: { label_size: 32, detail_size: 25, corner_radius: 40 }
+canvas: { width: 2900, height: 1580 }
+style: { corner_radius: 40, text_increase_pt: 2, file_scale: 1.25 }
 
 title:
   text: "CAGEseq2: CAGEr half"
   subtitle: "Run modes --fullpipeline and --cageronly"
   x: 40
-  y: 64
+  y: 72
 
 legend:
-  x: 1500
-  y: 960
+  x: 1450
+  y: 140
   lines: [reads, reference, bsgenome]
-  glyph_x: 2120
-  glyph_y: 950
+  glyph_x: 2230
+  glyph_y: 150
 
 credit: "Glyphs: nf-core metro map components v1.1.0 (J. A. Fellows Yates, M. Garcia, L. Le Nézet, nf-core; CC0)"
 
@@ -31,59 +34,70 @@ stations:
   # --- CAGEr steps, one module each, except normalise to consensus clusters (CAGER_PROCESSING) -------
   readin:
     {
-      x: 780,
-      y: 640,
+      x: 880,
+      y: 740,
       label: "CAGEr read-in",
       detail: ["CTSSs from bigWig or BAM", "(BAM: MAPQ ≥ 20)"],
-      pos: s,
+      pos: n,
+      label_dx: 30,
       span: [0, 12],
     }
   tagqc:
     {
-      x: 1020,
-      y: 640,
+      x: 1230,
+      y: 740,
       label: "tag QC",
       detail: ["annotation of CTSSs,", "correlation of samples"],
-      pos: n,
+      pos: s,
       span: [-12, 12],
     }
-  normalise: { x: 1180, y: 640, label: "normalise", detail: ["power law by default"], pos: s, span: [-12, 12] }
-  tagclusters: { x: 1360, y: 640, label: "tag clusters", detail: ["per sample"], pos: n, span: [-12, 12] }
+  normalise: { x: 1380, y: 740, label: "normalise", detail: ["power law TPM by default"], pos: n, span: [-12, 12] }
+  tagclusters: { x: 1590, y: 740, label: "tag clusters", detail: ["per sample"], pos: s, span: [-12, 12] }
   consensus:
     {
-      x: 1560,
-      y: 640,
+      x: 1810,
+      y: 740,
       label: "consensus clusters",
-      detail: ["two or more samples;", "with one sample, enhancer", "calling uses tag clusters"],
+      detail: ["two or more samples"],
       kind: optional,
-      pos: s,
+      line: reads,
+      pos: n,
       span: [-12, 12],
     }
   tcqc:
     {
-      x: 1800,
-      y: 640,
+      x: 2060,
+      y: 740,
       label: "tag cluster QC",
       detail: ["PCA, ChIPseeker annotation,", "dinucleotides, TSS logos"],
-      pos: n,
+      pos: s,
       span: [-12, 12],
     }
-  enhancers: { x: 2060, y: 640, label: "enhancer calling", detail: ["CAGEfightR"], pos: s, span: [-12, 0] }
-  report: { x: 2300, y: 640, label: "CAGEr report", detail: ["R Markdown"], pos: n }
+  enhancers:
+    {
+      x: 2320,
+      y: 740,
+      label: "enhancer calling",
+      detail: ["CAGEfightR; with one sample,", "calling uses tag clusters"],
+      pos: n,
+      span: [-12, 0],
+    }
+  report: { x: 2600, y: 740, label: "CAGEr report", detail: ["R Markdown"], pos: s }
   # --- reference: GTF2TXDB --------------------------------------------------------------------------
-  txdb: { x: 680, y: 300, label: "txdbmaker", detail: ["transcript database"], pos: n }
+  txdb: { x: 760, y: 420, label: "txdbmaker", detail: ["transcript database"], pos: n }
   # --- BSgenome: FORGE_BSGENOME --------------------------------------------------------------------
-  forge: { x: 580, y: 1240, label: "forge BSgenome", detail: ["BSgenomeForge"], kind: optional, pos: se }
+  forge:
+    { x: 810, y: 1250, label: "forge BSgenome", detail: ["BSgenomeForge"], kind: optional, line: bsgenome, pos: se }
 
 lines:
-  # main line: one of the two sample lists, then the CAGEr steps
+  # main line: one of the two sample lists, then the CAGEr steps; both lists run on to read-in
   - {
       colour: reads,
       path:
         [
-          [395, 520],
-          [400, 520],
-          [520, 640],
+          [525, 620],
+          [600, 620],
+          [720, 740],
           readin,
           tagqc,
           normalise,
@@ -92,72 +106,72 @@ lines:
           tcqc,
           enhancers,
           report,
-          [2440, 640],
+          [2720, 740],
         ],
       start: true,
       stop: true,
       note: "main",
     }
-  - { colour: reads, path: [[395, 760], [400, 760], [520, 640]], start: true, note: "cageronly list" }
+  - { colour: reads, path: [[525, 860], [600, 860], [720, 740], readin], start: true, note: "cageronly list" }
   # outputs of CAGER_PROCESSING (tracks, tables) and of enhancer calling
-  - { colour: reads, path: [consensus, [1560, 490]], stop: true, note: "tracks" }
-  - { colour: reads, path: [enhancers, [2060, 490]], stop: true, note: "enhancers" }
+  - { colour: reads, path: [consensus, [1810, 900]], stop: true, note: "tracks" }
+  - { colour: reads, path: [enhancers, [2320, 925]], stop: true, note: "enhancers" }
   # TxDb from the GTF, beside the main line from tag QC to enhancer calling
   - {
       colour: reference,
-      path: [[585, 300], txdb, [780, 300], [780, 568], [840, 628], [1020, 628], [2060, 628]],
+      path: [[585, 420], txdb, [1150, 420], [1150, 728], [1230, 728], [2320, 728]],
       start: true,
       note: "TxDb",
     }
-  # BSgenome: Bioconductor name, package file, or forged; beside the main line from read-in to tag cluster QC
+  # BSgenome: three routes (Bioconductor name, package file, forged) meet at (880, 1000) and rise into read-in;
+  # beside the main line from read-in to tag cluster QC
+  - { colour: bsgenome, path: [[525, 1000], [880, 1000], [880, 752], [2060, 752]], start: true, note: "BSgenome name" }
   - {
       colour: bsgenome,
-      path: [[395, 900], [520, 900], [580, 840], [580, 712], [640, 652], [780, 652], [1800, 652]],
-      start: true,
-      note: "BSgenome name",
-    }
-  - {
-      colour: bsgenome,
-      path: [[395, 1030], [520, 1030], [580, 970], [580, 840]],
+      path: [[525, 1120], [760, 1120], [880, 1000], [880, 752], readin],
       start: true,
       note: "BSgenome package",
     }
-  - { colour: bsgenome, path: [[395, 1160], [500, 1160], forge], start: true, note: "forge seed" }
-  - { colour: bsgenome, path: [[395, 1300], [520, 1300], forge], start: true, note: "sequences" }
-  - { colour: bsgenome, path: [forge, [580, 840]], note: "forged" }
-  - { colour: bsgenome, path: [forge, [880, 1240]], stop: true, note: "forged package" }
+  - {
+      colour: bsgenome,
+      path: [[525, 1250], forge, [880, 1250], [880, 1000], [880, 752], readin],
+      start: true,
+      note: "forge seed and forged BSgenome",
+    }
+  - { colour: bsgenome, path: [[525, 1410], [600, 1410], [760, 1250], forge], start: true, note: "sequences" }
+  - { colour: bsgenome, path: [forge, [810, 1370]], stop: true, note: "forged package" }
 
 files:
   - {
       id: fulllist,
-      x: 330,
-      y: 520,
+      x: 460,
+      y: 620,
       label: "csv",
       caption: ["CAGEr sample list", "from the mapping half", "(--fullpipeline)"],
       caption_pos: w,
     }
   - {
       id: cageronlylist,
-      x: 330,
-      y: 760,
+      x: 460,
+      y: 860,
       label: "csv",
       caption: ["CAGEr sample list", "--cager_sample_file", "(--cageronly)"],
       caption_pos: w,
     }
-  - { id: gtf, x: 520, y: 300, label: "gtf", caption: ["annotation", "--gtf"], caption_pos: w }
+  - { id: gtf, x: 520, y: 420, label: "gtf", caption: ["annotation", "--gtf"], caption_pos: w }
   - {
       id: bspkg,
-      x: 330,
-      y: 1030,
+      x: 460,
+      y: 1120,
       label: "tar.gz",
       caption: ["BSgenome package", "--bsgenome *.tar.gz"],
       caption_pos: w,
     }
-  - { id: seed, x: 330, y: 1160, label: "txt", caption: ["forge seed", "--forgeseed"], caption_pos: w }
+  - { id: seed, x: 460, y: 1250, label: "txt", caption: ["forge seed", "--forgeseed"], caption_pos: w }
   - {
       id: sequences,
-      x: 330,
-      y: 1300,
+      x: 460,
+      y: 1410,
       label: "2bit",
       kind: multiple,
       caption: ["genome sequences", "FASTA or 2bit", "--sourcedir"],
@@ -165,22 +179,22 @@ files:
     }
   - {
       id: forged,
-      x: 940,
-      y: 1240,
+      x: 810,
+      y: 1440,
       label: "tar.gz",
       caption: ["forged BSgenome package", "reusable with --bsgenome"],
       caption_pos: e,
     }
-  - { id: tracks_bw, x: 1460, y: 420, label: "bigWig", kind: multiple }
-  - { id: tracks_bed, x: 1560, y: 420, label: "bed", kind: multiple }
-  - { id: tables_csv, x: 1660, y: 420, label: "csv", kind: multiple }
-  - { id: enh_tsv, x: 2010, y: 420, label: "tsv" }
-  - { id: enh_bed, x: 2110, y: 420, label: "bed" }
-  - { id: html, x: 2500, y: 640, label: "html", caption: ["CAGEr report"], caption_pos: s }
+  - { id: tracks_bw, x: 1640, y: 1000, label: "bigWig", kind: multiple }
+  - { id: tracks_bed, x: 1810, y: 1000, label: "bed", kind: multiple }
+  - { id: tables_csv, x: 1980, y: 1000, label: "csv", kind: multiple }
+  - { id: enh_tsv, x: 2250, y: 1000, label: "tsv" }
+  - { id: enh_bed, x: 2390, y: 1000, label: "bed" }
+  - { id: html, x: 2800, y: 740, label: "html", caption: ["CAGEr report"], caption_pos: n, caption_align: end }
 
 notes:
-  - { x: 545, y: 615, text: ["one of the two"] }
-  - { x: 375, y: 885, anchor: end, text: ["Bioconductor BSgenome", "--bsgenome <name>"] }
-  - { x: 600, y: 960, text: ["one of the three"] }
-  - { x: 1560, y: 290, anchor: middle, text: ["tracks and tables", "CTSSs, tag and consensus clusters"] }
-  - { x: 2060, y: 290, anchor: middle, text: ["enhancers", "expression per sample, track"] }
+  - { x: 640, y: 752, anchor: end, text: ["one of the two"] }
+  - { x: 505, y: 1000, anchor: end, dark: true, weight: Bold, text: ["Bioconductor BSgenome", "--bsgenome <name>"] }
+  - { x: 905, y: 990, text: ["one of the three"] }
+  - { x: 1770, y: 1120, anchor: middle, text: ["tracks and tables", "CTSSs, tag and consensus clusters"] }
+  - { x: 2360, y: 1120, anchor: middle, text: ["enhancers", "expression per sample, track"] }
