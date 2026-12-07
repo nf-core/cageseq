@@ -504,10 +504,18 @@ class Schematic:
     # --- notes, title, legend -----------------------------------------------------------------------------
     def draw_note(self, note):
         """Free text, grey. With `dark: true` the first row is in ink, like the
-        first row of a file caption; `weight` sets the weight of the first row."""
+        first row of a file caption; `weight` sets the weight of the first row.
+        With `caption_style: true` the note is set exactly like a file caption
+        (first row Medium at the caption_title size in ink, further rows grey at
+        the caption size), for an input drawn without a file icon."""
         rows = []
         for i, line in enumerate(note["text"]):
             first = i == 0
+            if note.get("caption_style"):
+                rows.append({"text": line, "size": self.sizes["caption_title"] if first else self.sizes["caption"],
+                             "weight": "Medium" if first else "Regular",
+                             "colour": self.theme["ink"] if first else self.theme["muted"]})
+                continue
             rows.append({"text": line, "size": note.get("size", self.sizes["note"]),
                          "weight": note.get("weight", "Regular") if first else "Regular",
                          "colour": self.theme["ink"] if (note.get("dark") and first) else self.theme["muted"]})
