@@ -441,6 +441,11 @@ class Schematic:
         shift = STACK_SHIFT * self.file_scale
         cx, cy = icon["centre"]
         x, y = f["x"], f["y"]
+        # `stack_align: right` (for an input whose line leaves to the right): the stacked copies are moved left
+        # by the depth of the stack, so that the right edge of the back copy lines up with a single icon at the
+        # same x, and the input triangle keeps the same gap as at a single input
+        if f.get("stack_align") == "right":
+            x -= (copies - 1) * shift
         label = f["label"]
         # the label is shrunk if it would not fit in the band (16 mm of the sheet's 18.4 mm, at file_scale)
         size = self.sizes["band"]

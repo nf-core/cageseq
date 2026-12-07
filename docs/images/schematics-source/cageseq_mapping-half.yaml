@@ -7,7 +7,9 @@
 # name in brackets. `span` stretches a station into a pill across lines that run
 # side by side (offsets in px). A line that joins or leaves another one runs on
 # to the next station along it, so that the join has no gap.
-# Lines run through station ids or [x, y] points. Drawn from the code of
+# `stack_align: right` on a stacked input file moves the stack left so that its
+# back sheet lines up with a single file icon at the same x, clear of the input
+# triangle. Lines run through station ids or [x, y] points. Drawn from the code of
 # branch cageseq2 at 35f490e.
 
 canvas: { width: 2900, height: 1600 }
@@ -126,6 +128,7 @@ files:
       y: 960,
       label: "fastq",
       kind: multiple,
+      stack_align: right,
       caption: ["FASTQ folder", "--infolder"],
       caption_pos: s,
     }
@@ -144,7 +147,7 @@ files:
     }
   - {
       id: bam,
-      x: 2800,
+      x: 2810,
       y: 840,
       label: "bam",
       kind: multiple,

@@ -117,7 +117,7 @@ lines:
   # TxDb from the GTF, beside the main line from tag QC to enhancer calling
   - {
       colour: reference,
-      path: [[585, 420], txdb, [1150, 420], [1150, 728], [1230, 728], [2320, 728]],
+      path: [[525, 420], txdb, [1150, 420], [1150, 728], [1230, 728], [2320, 728]],
       start: true,
       note: "TxDb",
     }
@@ -156,7 +156,7 @@ files:
       caption: ["CAGEr sample list", "--cager_sample_file", "(--cageronly)"],
       caption_pos: w,
     }
-  - { id: gtf, x: 520, y: 420, label: "gtf", caption: ["annotation", "--gtf"], caption_pos: w }
+  - { id: gtf, x: 460, y: 420, label: "gtf", caption: ["annotation", "--gtf"], caption_pos: w }
   - {
       id: bspkg,
       x: 460,
@@ -172,6 +172,7 @@ files:
       y: 1410,
       label: "2bit",
       kind: multiple,
+      stack_align: right,
       caption: ["genome sequences", "FASTA or 2bit", "--sourcedir"],
       caption_pos: w,
     }
