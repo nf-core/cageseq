@@ -50,7 +50,7 @@ stations:
   wig2bw: { x: 2170, y: 620, label: "wigToBigWig", detail: ["5' ends per strand"], pos: s }
   # --- Bowtie 2 route: BOWTIE2_ALIGN, SAMTOOLS_VIEW_MAPQ, DEDUPLICATION -----------------------------
   bowtie2: { x: 1870, y: 1060, label: "Bowtie 2", detail: ["alignment"], pos: ne }
-  mapq: { x: 2010, y: 1060, label: "samtools view", detail: ["MAPQ ≥ 20"], pos: s }
+  mapq: { x: 2010, y: 1060, label: "samtools view", detail: ["MAPQ ≥ 20", "by default"], pos: s }
   dedup:
     {
       x: 2420,

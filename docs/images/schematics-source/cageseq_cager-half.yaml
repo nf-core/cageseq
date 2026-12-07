@@ -68,7 +68,7 @@ stations:
       x: 2060,
       y: 740,
       label: "tag cluster QC",
-      detail: ["PCA, ChIPseeker annotation,", "dinucleotides, TSS logos"],
+      detail: ["correlation, PCA,", "ChIPseeker annotation,", "dinucleotides, TSS logos"],
       pos: s,
       span: [-12, 12],
     }
@@ -112,8 +112,8 @@ lines:
     }
   - { colour: reads, path: [[525, 860], [600, 860], [720, 740], readin], start: true, note: "cageronly list" }
   # outputs of CAGER_PROCESSING (tracks, tables) and of enhancer calling
-  - { colour: reads, path: [consensus, [1810, 900]], stop: true, note: "tracks" }
-  - { colour: reads, path: [enhancers, [2320, 925]], stop: true, note: "enhancers" }
+  - { colour: reads, path: [consensus, [1810, 945]], stop: true, note: "tracks" }
+  - { colour: reads, path: [enhancers, [2320, 970]], stop: true, note: "enhancers" }
   # TxDb from the GTF, beside the main line from tag QC to enhancer calling
   - {
       colour: reference,
@@ -184,16 +184,16 @@ files:
       caption: ["forged BSgenome package", "reusable with --bsgenome"],
       caption_pos: e,
     }
-  - { id: tracks_bw, x: 1640, y: 1000, label: "bigWig", kind: multiple }
-  - { id: tracks_bed, x: 1810, y: 1000, label: "bed", kind: multiple }
-  - { id: tables_csv, x: 1980, y: 1000, label: "csv", kind: multiple }
-  - { id: enh_tsv, x: 2250, y: 1000, label: "tsv" }
-  - { id: enh_bed, x: 2390, y: 1000, label: "bed" }
+  - { id: tracks_bw, x: 1640, y: 1045, label: "bigWig", kind: multiple }
+  - { id: tracks_bed, x: 1810, y: 1045, label: "bed", kind: multiple }
+  - { id: tables_csv, x: 1980, y: 1045, label: "csv", kind: multiple }
+  - { id: enh_tsv, x: 2250, y: 1045, label: "tsv" }
+  - { id: enh_bed, x: 2390, y: 1045, label: "bed" }
   - { id: html, x: 2800, y: 740, label: "html", caption: ["CAGEr report"], caption_pos: n, caption_align: end }
 
 notes:
   - { x: 640, y: 752, anchor: end, text: ["one of the two"] }
   - { x: 505, y: 1000, anchor: end, dark: true, weight: Bold, text: ["Bioconductor BSgenome", "--bsgenome <name>"] }
   - { x: 905, y: 990, text: ["one of the three"] }
-  - { x: 1770, y: 1120, anchor: middle, text: ["tracks and tables", "CTSSs, tag and consensus clusters"] }
-  - { x: 2360, y: 1120, anchor: middle, text: ["enhancers", "expression per sample, track"] }
+  - { x: 1770, y: 1165, anchor: middle, text: ["tracks and tables", "CTSSs, tag and consensus clusters"] }
+  - { x: 2360, y: 1165, anchor: middle, text: ["enhancers", "expression per sample, track"] }
