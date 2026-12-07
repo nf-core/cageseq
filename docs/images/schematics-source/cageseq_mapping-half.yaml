@@ -59,7 +59,7 @@ stations:
       x: 2420,
       y: 1060,
       label: "remove duplicates",
-      detail: ["samtools fixmate, markdup", "--dedup, --dist"],
+      detail: ["samtools sort, fixmate,", "markdup, index", "--dedup, --dist"],
       kind: optional,
       pos: s,
     }
@@ -69,7 +69,15 @@ stations:
   # --- WRITE_SAMPLE_LIST and the merged list (written only when every sample is in it) --------------
   samplelist: { x: 2560, y: 620, label: ["write CAGEr", "sample list"], pos: nw }
   # --- reference preparation for STAR: SAMTOOLS_FAIDX, STAR_GENOMEGENERATE -------------------------
-  faidx: { x: 1420, y: 210, label: "samtools faidx", detail: ["chromosome sizes"], pos: n }
+  faidx:
+    {
+      x: 1420,
+      y: 210,
+      label: "samtools faidx",
+      detail: ["chromosome sizes; with only", "--index, from the STAR index"],
+      kind: optional,
+      pos: n,
+    }
   stargenome:
     { x: 1470, y: 340, label: "STAR genomeGenerate", detail: ["skipped with --index"], kind: optional, pos: s }
   # --- reference preparation for Bowtie 2: BOWTIE2_BUILD --------------------------------------------
