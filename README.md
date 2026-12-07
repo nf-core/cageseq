@@ -22,7 +22,7 @@ The pipeline has two halves that can be run together or separately:
 - `maponly`: the mapping half, from FASTQ files to strand-specific bigWig files (STAR) or BAM files (Bowtie 2).
 - `cageronly`: the CAGEr half, from the bigWig or BAM files of an earlier run to the CAGEr report.
 
-The pipeline is built using [Nextflow](https://www.nextflow.io), a workflow tool to run tasks across multiple compute infrastructures in a very portable manner. It uses Docker/Singularity containers making installation trivial and results highly reproducible. The current pipeline makes use of the existing [nf-core/modules](https://github.com/nf-core/modules) whenever possible. 
+The pipeline is built using [Nextflow](https://www.nextflow.io), a workflow tool to run tasks across multiple compute infrastructures in a very portable manner. It uses Docker/Singularity containers making installation trivial and results highly reproducible. The current pipeline makes use of the existing [nf-core/modules](https://github.com/nf-core/modules) whenever possible.
 
 > [!NOTE]
 > In line with community standards, we are aiming to provide one container per process which makes it much easier to maintain and update software dependencies. Currently, the CAGEr processes are using a single shared container.
