@@ -8,9 +8,10 @@
 # TxDb (blue) runs beside it through the steps that take it (tag QC to enhancer
 # calling); the BSgenome (pink) through the steps that take it (read-in to tag
 # cluster QC). Tracks at y = 728 (TxDb), 740 (main) and 752 (BSgenome). The
-# three BSgenome routes meet at one point (880, 1000) on the pink line that
-# rises into read-in; the forge seed and the genome sequences join before the
-# forge step.
+# three BSgenome routes join the pink line that rises at x = 880 into read-in:
+# the forged package from below, the package file at (880, 1120) and the
+# Bioconductor name at (880, 1000), each turning into it with a rounded corner;
+# the forge seed and the genome sequences join before the forge step.
 
 canvas: { width: 2900, height: 1580 }
 style: { corner_radius: 40, text_increase_pt: 2, file_scale: 1.25 }
@@ -121,15 +122,11 @@ lines:
       start: true,
       note: "TxDb",
     }
-  # BSgenome: three routes (Bioconductor name, package file, forged) meet at (880, 1000) and rise into read-in;
+  # BSgenome: three routes (Bioconductor name, package file, forged) join the pink line at x = 880 (the name at
+  # y = 1000, the package file at y = 1120, the forged package from below) and rise into read-in;
   # beside the main line from read-in to tag cluster QC
   - { colour: bsgenome, path: [[525, 1000], [880, 1000], [880, 752], [2060, 752]], start: true, note: "BSgenome name" }
-  - {
-      colour: bsgenome,
-      path: [[525, 1120], [760, 1120], [880, 1000], [880, 752], readin],
-      start: true,
-      note: "BSgenome package",
-    }
+  - { colour: bsgenome, path: [[525, 1120], [880, 1120], [880, 752], readin], start: true, note: "BSgenome package" }
   - {
       colour: bsgenome,
       path: [[525, 1250], forge, [880, 1250], [880, 1000], [880, 752], readin],
@@ -193,7 +190,7 @@ files:
 
 notes:
   - { x: 640, y: 752, anchor: end, text: ["one of the two"] }
-  - { x: 505, y: 1000, anchor: end, dark: true, weight: Bold, text: ["Bioconductor BSgenome", "--bsgenome <name>"] }
+  - { x: 505, y: 1000, anchor: end, dark: true, text: ["Bioconductor BSgenome", "--bsgenome <name>"] }
   - { x: 905, y: 990, text: ["one of the three"] }
   - { x: 1770, y: 1165, anchor: middle, text: ["tracks and tables", "CTSSs, tag and consensus clusters"] }
   - { x: 2360, y: 1165, anchor: middle, text: ["enhancers", "expression per sample, track"] }
