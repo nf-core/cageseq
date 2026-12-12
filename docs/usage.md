@@ -9,6 +9,67 @@
 
 This page describes the pipeline as it is on the branch you are reading it on. Every parameter, with its type, default and help text, is listed in the [parameter documentation](parameters.md), which is generated from the pipeline schema (`nextflow_schema.json`).
 
+## Usage summary
+
+### Requirements
+
+The pipeline needs Nextflow 26.04.0 or later; an older Nextflow stops at the start. Nextflow itself runs in a Java virtual machine, whose memory can be limited with `NXF_OPTS='-Xms1g -Xmx4g'` in your environment (see [Nextflow memory requirements](#nextflow-memory-requirements)).
+
+### A typical command
+
+```bash
+nextflow run nf-core/cageseq \
+    -profile docker \
+    --fullpipeline \
+    --input ./samplesheet.csv \
+    --fasta ./genome.fa \
+    --gtf ./genes.gtf \
+    --bsgenome BSgenome.Hsapiens.UCSC.hg38 \
+    --outdir ./results
+```
+
+- `-profile docker`: run every step in a Docker container (see [Profiles](#profiles) below).
+- `--fullpipeline`: the run mode; both halves run, from the reads to the CAGEr report.
+- `--input`: the sample sheet that names the FASTQ files of each sample (see [Samplesheet input](#samplesheet-input)).
+- `--fasta`: the genome sequence, from which the pipeline builds the STAR index and the chromosome sizes.
+- `--gtf`: the gene annotation, for the splice junctions of STAR and the transcript database of the CAGEr half.
+- `--bsgenome`: the BSgenome R package of the same genome, which CAGEr needs (see [BSgenome package](#bsgenome-package)).
+- `--outdir`: the directory the results are written to.
+
+The same parameters can be given in a YAML file with `-params-file params.yaml` (see [Running the pipeline](#running-the-pipeline)). Parameters have two hyphens; Nextflow's own options, such as `-profile`, have one.
+
+### Mandatory options
+
+A run that lacks a mandatory option stops at the start, before any task, with a message that names it.
+
+- **Every run**: exactly one run mode, `--fullpipeline` (both halves), `--maponly` (reads to bigWig or BAM files) or `--cageronly` (bigWig or BAM files to the CAGEr report); and `--outdir`, the output directory.
+- **Runs that map reads** (`fullpipeline`, `maponly`):
+  - the reads: either `--input`, a sample sheet, or `--infolder`, a folder of FASTQ files, together with `--sample_name_fields`, the number of fields of the file name that make the sample name;
+  - the reference: `--fasta`, the genome sequence, or `--index`, a prebuilt index of the aligner, or both.
+- **`--gtf`**, the gene annotation: in every run except a `maponly` run with `--bowtie2`.
+- **Runs of the CAGEr half** (`fullpipeline`, `cageronly`): a BSgenome package, either `--bsgenome` (a Bioconductor package name or a package file) or `--forgeseed` with `--sourcedir` (the pipeline forges the package from the genome sequence).
+- **`cageronly` runs**: `--cager_sample_file`, the list of the bigWig or BAM files to read, for example the one a `maponly` run writes.
+
+[Run modes](#run-modes) has these rules as a table.
+
+### Profiles
+
+`-profile` chooses one or more configuration profiles, separated by commas. The pipeline ships with these:
+
+- software: `docker`, `singularity`, `apptainer`, `podman`, `shifter`, `charliecloud`, `conda` and `mamba`; `wave` together with one of the container profiles;
+- `test`: a small run of the full pipeline on test data, for example `-profile test,docker --outdir ./results`;
+- `arm`, `gpu`, `gitpod` and `debug`, for particular machines and for troubleshooting.
+
+At the start of each run the pipeline also loads the institutional profiles of [nf-core/configs](https://github.com/nf-core/configs), so that `-profile <institution>` gives the settings of a cluster listed there. See [`-profile`](#-profile) for details.
+
+### Further reading
+
+- The [README](../README.md): what the pipeline does, step by step, with its schematics.
+- [Output](output.md): the files a run writes.
+- [Parameters](parameters.md): every parameter with its type, default and full description.
+- The [nf-core usage documentation](https://nf-co.re/docs/usage/getting_started/introduction), including [configuration](https://nf-co.re/docs/usage/getting_started/configuration).
+- The [Nextflow documentation](https://www.nextflow.io/docs/latest/).
+
 ## Introduction
 
 nf-core/cageseq has two halves. The **mapping half** takes CAGE reads in FASTQ format, trims them, aligns them to the reference genome and writes one pair of strand-specific bigWig files (STAR) or one BAM file (Bowtie 2) per sample, together with a sample list that describes these files. The **CAGEr half** reads the bigWig or BAM files into [CAGEr](https://bioconductor.org/packages/CAGEr/), normalises the tag counts, calls tag clusters, consensus clusters and enhancers, and renders an HTML report.
