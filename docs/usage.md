@@ -730,7 +730,7 @@ If `-profile` is not specified, the pipeline will run locally and expect all sof
 - `arm`
   - For machines with ARM processors, together with `docker`: the containers are run as `linux/amd64` images under emulation. It replaces the Docker run options of the `docker` profile, so list it after `docker`.
 - `gpu`
-  - Makes the GPUs of the machine available inside the containers (Docker `--gpus all`, Singularity and Apptainer `--nv`). No step of this pipeline uses a GPU.
+  - Makes the GPUs of the machine available inside the containers (Docker `--gpus all`, Singularity and Apptainer `--nv`). No step of this pipeline uses a GPU. Its Singularity run options replace those of the `singularity` profile, whichever profile is named later on the command line taking effect: `-profile singularity,gpu` drops the mount of `APPTAINER_TMPDIR` as `/tmp`, and `-profile gpu,singularity` drops `--nv`. To have both, set `singularity.runOptions = '-B $APPTAINER_TMPDIR:/tmp --nv'` in a configuration file given with `-c`, which takes precedence over both profiles.
 - `gitpod`
   - For a [Gitpod](https://www.gitpod.io/) workspace: tasks run on the local machine, with at most 4 CPUs and 8 GB of memory in all, and at most 1 hour per task.
 - `debug`
