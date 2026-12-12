@@ -360,6 +360,7 @@
                 },
                 "ctss_thr": {
                     "type": "number",
+                    "minimum": 0,
                     "default": 1,
                     "description": "Parameters for filtering low expressed CTSS before clustering. `ctss_thr` specifies the lower threshold (may be a non-integer positive number, e.g. 0.5 or 1.5) above which CTSS are considered, and `sample_num_thr` specifies the number of samples where this threshold should be passed."
                 },
@@ -441,6 +442,7 @@
                 },
                 "unexpressed": {
                     "type": "number",
+                    "minimum": 0,
                     "default": 0,
                     "description": "TPM at or below which a TSS counts as not expressed in a sample, for enhancer calling: such values are set to 0 before the bidirectional clusters are called on the pooled signal, and a sample supports an enhancer only with expression above it on both strands."
                 },

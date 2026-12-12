@@ -13,7 +13,7 @@ This page describes the pipeline as it is on the branch you are reading it on. E
 
 ### Requirements
 
-The pipeline needs Nextflow 26.04.0 or later; an older Nextflow stops at the start. Nextflow itself runs in a Java virtual machine, whose memory can be limited with `NXF_OPTS='-Xms1g -Xmx4g'` in your environment (see [Nextflow memory requirements](#nextflow-memory-requirements)).
+The pipeline needs Nextflow 26.04.0 or later; an older Nextflow stops at the start. Nextflow itself runs in a Java virtual machine, which can request a large amount of memory. To limit it, add `NXF_OPTS='-Xms1g -Xmx4g'` to your environment, typically in `~/.bashrc` or `~/.bash_profile`.
 
 ### A typical command
 
@@ -223,8 +223,6 @@ The detailed description of every pipeline parameter is in the [parameter docume
 nf-core/cageseq has two halves. The **mapping half** takes CAGE reads in FASTQ format, trims them, aligns them to the reference genome and writes one pair of strand-specific bigWig files (STAR) or one BAM file (Bowtie 2) per sample, together with a sample list that describes these files. The **CAGEr half** reads the bigWig or BAM files into [CAGEr](https://bioconductor.org/packages/CAGEr/), normalises the tag counts, calls tag clusters, consensus clusters and enhancers, and renders an HTML report.
 
 The [run mode](#run-modes) decides which half runs: both (`fullpipeline`), the mapping half only (`maponly`) or the CAGEr half only (`cageronly`). Every run has to name its mode.
-
-The pipeline requires Nextflow 26.04.0 or later.
 
 ## Pipeline parameters
 
@@ -542,7 +540,7 @@ The four `powerLaw` options are not used by the other two methods.
 
 The values are checked at the start of the run, and a wrong value stops it before any task:
 
-- the schema checks each value on its own: its type; `--norm_method` one of the three methods; `--iq_low`, `--iq_high` and `--cfBalanceThreshold` between 0 and 1; `--sample_num_thr` 1 or more; `--tssregion_up` 0 or less and `--tssregion_down` 0 or more; `--corrplot_tagCountThreshold`, `--keepSingletonsAbove`, `--consensus_thr`, `--iqw_tpm_threshold` and `--minSamples` 0 or more;
+- the schema checks each value on its own: its type; `--norm_method` one of the three methods; `--iq_low`, `--iq_high` and `--cfBalanceThreshold` between 0 and 1; `--sample_num_thr` 1 or more; `--tssregion_up` 0 or less and `--tssregion_down` 0 or more; `--corrplot_tagCountThreshold`, `--ctss_thr`, `--keepSingletonsAbove`, `--consensus_thr`, `--iqw_tpm_threshold`, `--unexpressed` and `--minSamples` 0 or more;
 - in a `fullpipeline` or `cageronly` run, `--iq_high` has to be larger than `--iq_low`, and with `powerLaw`, `--norm_range_max` larger than `--norm_range_min`.
 
 A `--sample_num_thr` larger than the number of samples does not stop the run: all samples are then required, and a warning says so.
@@ -564,6 +562,10 @@ With one sample the pipeline does not do consensus clustering, because CAGEr 2.1
 ### Enhancers
 
 Enhancers are called with [CAGEfightR](https://bioconductor.org/packages/CAGEfightR/) as sites of balanced bidirectional transcription that do not overlap a promoter. With two or more samples the promoters are the consensus clusters. With one sample, for which the pipeline does not do consensus clustering, they are the tag clusters of that sample; the task log of `CAGEFIGHTR_ENHANCER_CALLING` and the CAGEr report say which set was used. The PCA of samples based on enhancer expression needs two or more samples and is skipped with one.
+
+### Report
+
+`--markdown_path` (hidden, not set by default) replaces the R Markdown template of the CAGEr report, `assets/cager_report.Rmd`, with a customised one. The report file takes the name of the template: `cager/cager_report.html` with the bundled template, `cager/<template name>.html` with another. The template is rendered in a directory that holds the plot files (`*.rds`) of the CAGEr steps, and it gets the CAGEr parameters as R variables and the sample names, in the order of the CAGEr object, as the character vector `sample_labels`; it gets no CAGEr object.
 
 ## Running the pipeline
 
@@ -692,7 +694,7 @@ These options are part of Nextflow and use a _single_ hyphen (pipeline parameter
 
 Use this parameter to choose a configuration profile. Profiles can give configuration presets for different compute environments.
 
-Several generic profiles are bundled with the pipeline which instruct the pipeline to use software packaged using different methods (Docker, Singularity, Podman, Shifter, Charliecloud, Apptainer, Conda) - see below.
+Several generic profiles are bundled with the pipeline which instruct the pipeline to use software packaged using different methods (Docker, Singularity, Podman, Shifter, Charliecloud, Apptainer, Conda, Mamba) - see below.
 
 :::info
 We highly recommend the use of Docker or Singularity containers for full pipeline reproducibility, however when this is not possible, Conda is also supported.
@@ -720,9 +722,19 @@ If `-profile` is not specified, the pipeline will run locally and expect all sof
 - `apptainer`
   - A generic configuration profile to be used with [Apptainer](https://apptainer.org/)
 - `wave`
-  - A generic configuration profile to enable [Wave](https://seqera.io/wave/) containers. Use together with one of the above (requires Nextflow `24.03.0-edge` or later).
+  - A generic configuration profile to enable [Wave](https://seqera.io/wave/) containers. Use together with one of the above.
 - `conda`
   - A generic configuration profile to be used with [Conda](https://conda.io/docs/). Please only use Conda as a last resort i.e. when it's not possible to run the pipeline with Docker, Singularity, Podman, Shifter, Charliecloud, or Apptainer. The CAGEr steps of this pipeline and the local steps `READ_REMOVAL`, `RELATIVISATION`, `WRITE_SAMPLE_LIST` and `SAMTOOLS_DEDUP` are provided as containers only.
+- `mamba`
+  - As `conda`, but the environments are built with [Mamba](https://mamba.readthedocs.io/). The same steps are provided as containers only.
+- `arm`
+  - For machines with ARM processors, together with `docker`: the containers are run as `linux/amd64` images under emulation. It replaces the Docker run options of the `docker` profile, so list it after `docker`.
+- `gpu`
+  - Makes the GPUs of the machine available inside the containers (Docker `--gpus all`, Singularity and Apptainer `--nv`). No step of this pipeline uses a GPU.
+- `gitpod`
+  - For a [Gitpod](https://www.gitpod.io/) workspace: tasks run on the local machine, with at most 4 CPUs and 8 GB of memory in all, and at most 1 hour per task.
+- `debug`
+  - For troubleshooting: prints the host name at the start of each task, writes the hashes of the task inputs to the log (`dumpHashes`), keeps the work directory after a successful run, and reports process names in the configuration that match no process.
 
 ### `-resume`
 
@@ -772,12 +784,3 @@ The Nextflow `-bg` flag launches Nextflow in the background, detached from your 
 
 Alternatively, you can use `screen` / `tmux` or similar tool to create a detached session which you can log back into at a later time.
 Some HPC setups also allow you to run nextflow within a cluster job submitted your job scheduler (from where it submits more jobs).
-
-## Nextflow memory requirements
-
-In some cases, the Nextflow Java virtual machines can start to request a large amount of memory.
-We recommend adding the following line to your environment to limit this (typically in `~/.bashrc` or `~./bash_profile`):
-
-```bash
-NXF_OPTS='-Xms1g -Xmx4g'
-```
