@@ -125,7 +125,7 @@ For more details about the output files and reports, please refer to the
 
 nf-core/cageseq was originally written by Kevin Menden ([@KevinMenden](https://github.com/KevinMenden)), Tristan Kast ([@TrisKast](https://github.com/TrisKast)) and Matthias Hörtenhuber ([@mashehu](https://github.com/mashehu)).
 
-Version 2, which adds the CAGEr and CAGEfightR analysis, the report and the three run modes, has been developed by Sviatoslav Sidorov ([@sidorov-si](https://github.com/sidorov-si)), Katalin Ferenc ([@ferenckata](https://github.com/ferenckata)), Damir Baranasic ([@da-bar](https://github.com/da-bar)), Elena Gómez-Marín ([@ElenaGoMa](https://github.com/ElenaGoMa)), and Pavel Nikitin ([@nikitin-p](https://github.com/nikitin-p)).
+Version 2, which adds the CAGEr and CAGEfightR analysis, the report and the three run modes, has been developed by Katalin Ferenc ([@ferenckata](https://github.com/ferenckata)), Sviatoslav Sidorov ([@sidorov-si](https://github.com/sidorov-si)), Pavel Nikitin ([@nikitin-p](https://github.com/nikitin-p)), Damir Baranasic ([@da-bar](https://github.com/da-bar)), and Elena Gómez-Marín ([@ElenaGoMa](https://github.com/ElenaGoMa)).
 
 ## Contributions and Support
 
