@@ -141,15 +141,15 @@ The detailed description of every pipeline parameter is in the [parameter docume
 
 ### CAGEr tag clustering
 
-| Parameter               | Default | Description                                                                                 |
-| ----------------------- | ------- | ------------------------------------------------------------------------------------------- |
-| `--ctss_thr`            | `1`     | A TSS is clustered only if its value is above this threshold in `--sample_num_thr` samples. |
-| `--sample_num_thr`      | `1`     | Number of samples in which a TSS has to pass `--ctss_thr`.                                  |
-| `--threshold_is_tpm`    | `true`  | `--ctss_thr` is in TPM (`true`) or in raw tag counts (`false`).                             |
-| `--distclu_maxDist`     | `20`    | Maximum distance in bp between two TSSs of the same tag cluster.                            |
-| `--keepSingletonsAbove` | `5`     | TPM from which a tag cluster of a single TSS is kept.                                       |
-| `--iq_low`              | `0.1`   | Lower quantile of the interquantile range of a cluster.                                     |
-| `--iq_high`             | `0.9`   | Upper quantile of the interquantile range of a cluster.                                     |
+| Parameter               | Default | Description                                                                                          |
+| ----------------------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| `--ctss_thr`            | `1`     | A TSS is clustered only if its value is above this threshold in at least `--sample_num_thr` samples. |
+| `--sample_num_thr`      | `1`     | Number of samples in which a TSS has to pass `--ctss_thr`.                                           |
+| `--threshold_is_tpm`    | `true`  | `--ctss_thr` is in TPM (`true`) or in raw tag counts (`false`).                                      |
+| `--distclu_maxDist`     | `20`    | Maximum distance in bp between two TSSs of the same tag cluster.                                     |
+| `--keepSingletonsAbove` | `5`     | TPM from which a tag cluster of a single TSS is kept.                                                |
+| `--iq_low`              | `0.1`   | Lower quantile of the interquantile range of a cluster.                                              |
+| `--iq_high`             | `0.9`   | Upper quantile of the interquantile range of a cluster.                                              |
 
 ### CAGEr consensus clusters
 
@@ -404,14 +404,11 @@ A `cageronly` run writes the list it read to `<outdir>/cager_sample_list/cager_s
 
 ## Reference genome files
 
-| Parameter        | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--fasta`        | Genome FASTA file. Used to build the STAR or Bowtie 2 index when `--index` is not given, and to obtain the chromosome sizes.                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `--index`        | Directory with a prebuilt index for the aligner in use: a STAR index by default, a Bowtie 2 index with `--bowtie2`. The pipeline checks the kind of index at the start and stops if it does not fit the aligner, saying which kind it found. A STAR index has to have its files (`Genome`, `SA`, `SAindex`, `genomeParameters.txt`) directly in the directory; the `*.bt2` files of a Bowtie 2 index may also be in a subdirectory. With a STAR index and no `--fasta`, the chromosome sizes are read from `chrNameLength.txt` in the index directory. |
-| `--gtf`          | Gene annotation in GTF format. STAR uses it for the splice junctions, and the CAGEr half builds from it the transcript database (TxDb) for the annotation of TSSs, tag clusters and enhancers. Required, except in a `maponly` run with `--bowtie2`, which does not read it.                                                                                                                                                                                                                                                                           |
-| `--genome_name`  | Label for the reference. Optional; it has no effect on the results.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `--seq_platform` | Sequencing platform, for example `--seq_platform illumina`. It is written to the read group of the STAR alignments (`PL`) and has no other effect. Empty by default, and then no `PL` field is written. Must not contain a single quote or a tab. Not used by Bowtie 2.                                                                                                                                                                                                                                                                                |
-| `--seq_center`   | Name of the sequencing centre, for example `--seq_center MRC_LMS`. It is written to the read group of the STAR alignments (`CN`). Empty by default, and then no `CN` field is written. The name must not contain a single quote or a tab. Not used by Bowtie 2.                                                                                                                                                                                                                                                                                        |
+`--fasta` is the genome sequence. When `--index` is not given, the pipeline builds the index of the aligner from it, and whenever it is given, the pipeline takes the chromosome sizes from it.
+
+`--index` is a directory with a prebuilt index of the aligner in use: a STAR index by default, a Bowtie 2 index with `--bowtie2`. The pipeline checks the kind of index at the start and stops if it does not fit the aligner, saying which kind it found. A STAR index has to have its files (`Genome`, `SA`, `SAindex`, `genomeParameters.txt`) directly in the directory; the `*.bt2` files of a Bowtie 2 index may also be in a subdirectory. With a STAR index and no `--fasta`, the chromosome sizes are read from `chrNameLength.txt` in the index directory.
+
+`--gtf` is the gene annotation. STAR uses it for the splice junctions, and the CAGEr half builds from it the transcript database (TxDb) for the annotation of TSSs, tag clusters and enhancers. A `maponly` run with `--bowtie2` does not read it.
 
 At least one of `--fasta` and `--index` has to be given for the mapping half; both can be given together. The index built by the pipeline is saved in `star_genomegenerate/star/` (STAR) or `bowtie2_build/` (Bowtie 2) and can be passed to later runs with `--index`, giving that directory.
 
@@ -512,64 +509,61 @@ CAGE reads that start at the same position are expected for a strongly used TSS,
 
 ## CAGEr options
 
-All options of the CAGEr half have defaults. The CAGEr report prints the value of each option next to the plot it affects.
+All options of the CAGEr half have defaults. They are listed, one line each, under [All parameters](#all-parameters), and described in full in the [parameter documentation](parameters.md).
 
-### Normalisation
+### Order of the steps
 
-| Parameter          | Default    | Description                                                                                                                                                                                                                                                                                                                                                         |
-| ------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--norm_method`    | `powerLaw` | Normalisation method of `CAGEr::normalizeTagCount`: `powerLaw` (normalisation to a reference power-law distribution), `simpleTpm` (tags per million of each sample) or `none` (no normalisation: every later step uses the raw tag counts, and the thresholds given in TPM are applied to raw tag counts). The four parameters below are used with `powerLaw` only. |
-| `--norm_range_min` | `5`        | Lower end of the range of tag counts in which the power-law distribution is fitted.                                                                                                                                                                                                                                                                                 |
-| `--norm_range_max` | `10000`    | Upper end of that range; must be larger than `--norm_range_min`, or a `powerLaw` run stops at the start.                                                                                                                                                                                                                                                            |
-| `--t_norm`         | `1000000`  | Total number of tags of the reference power-law distribution. One million gives normalised values in tags per million (TPM).                                                                                                                                                                                                                                        |
-| `--alpha`          | not set    | Slope of the reference power-law distribution, taken with the opposite sign (a number, for example `--alpha 1.2`). If not set, the median of the per-sample fitted values is used. A value below 1.05 is replaced by 1.05.                                                                                                                                          |
+The CAGEr half runs these steps, in this order, and each uses the options named:
 
-The schema checks these values at the start of the run: a `--norm_method` other than the three above, or a value outside the stated range of another option, stops the run before any task.
+1. Read-in of the bigWig or BAM files (`CAGER_READIN`).
+2. Tag QC (`CAGER_TAG_QC`): the correlation of samples by raw tag counts, with `--corrplot_tagCountThreshold`.
+3. Normalisation (`CAGER_PROCESSING`): `--norm_method`; with `powerLaw` also `--norm_range_min`, `--norm_range_max`, `--t_norm` and `--alpha`.
+4. Tag clustering (`CAGER_PROCESSING`): first the low-expression filter, `--ctss_thr`, `--sample_num_thr` and `--threshold_is_tpm`; then `CAGEr::distclu` on the TSSs that pass it, with `--distclu_maxDist` and `--keepSingletonsAbove`; then the interquantile ranges of the tag clusters, `--iq_low` and `--iq_high`, and their width plot, `--iqw_tpm_threshold`.
+5. Consensus clusters, with two or more samples (`CAGER_PROCESSING`): `--consensus_thr`, `--consensus_dist` and `--cons_full_span`, and `--iq_low` and `--iq_high` unless `--cons_full_span` is `true`.
+6. Tag cluster QC (`CAGER_TAGCLUSTER_QC`): the correlation of samples by normalised values, with `--corrplot_tagCountThreshold`; the ChIPseeker annotation, with `--tssregion_up` and `--tssregion_down`; the sequence logos, with `--tsslogo_upstream`; and the dinucleotide plot of all TSSs, which uses the low-expression filter of step 4.
+7. Enhancer calling (`CAGEFIGHTR_ENHANCER_CALLING`), which runs alongside step 6 on the same CAGEr object: `--unexpressed`, `--cfBalanceThreshold` and `--minSamples`, and `--tssregion_up` and `--tssregion_down` for the annotation of the enhancers.
+8. The report (`CAGER_REPORT`).
 
-### Tag clustering
+`--sort_samples` sets the order of the samples from the read-in on (see [Sample order](#sample-order)).
 
-| Parameter               | Default | Description                                                                                                                                                                                  |
-| ----------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--ctss_thr`            | `1`     | Threshold for the low-expression filter before clustering. A TSS is kept if its value is strictly greater than `ctss_thr` in at least `sample_num_thr` samples.                              |
-| `--sample_num_thr`      | `1`     | Number of samples in which `ctss_thr` has to be exceeded, 1 or greater. If it is larger than the number of samples, all samples are required, and the run says so in a warning at the start. |
-| `--threshold_is_tpm`    | `true`  | Whether `ctss_thr` is in normalised TPM (`true`) or in raw tag counts (`false`).                                                                                                             |
-| `--distclu_maxDist`     | `20`    | Maximum distance in bp between two TSSs of the same tag cluster (`CAGEr::distclu`).                                                                                                          |
-| `--keepSingletonsAbove` | `5`     | TPM at or above which a tag cluster that consists of a single TSS is kept. May be a fraction.                                                                                                |
-| `--iq_low`              | `0.1`   | Lower quantile of the interquantile range of a tag cluster, between 0 and 1.                                                                                                                 |
-| `--iq_high`             | `0.9`   | Upper quantile of the interquantile range of a tag cluster, between 0 and 1; must be larger than `--iq_low`, or the run stops at the start.                                                  |
+### TPM or raw tag counts
+
+Most thresholds are in normalised values, which the documentation calls TPM: `--ctss_thr` (with `--threshold_is_tpm true`, the default), `--keepSingletonsAbove`, `--consensus_thr`, `--iqw_tpm_threshold`, `--unexpressed`, and `--corrplot_tagCountThreshold` for the correlation of normalised values. Raw tag counts are used by `--ctss_thr` with `--threshold_is_tpm false`, by `--corrplot_tagCountThreshold` for the correlation of raw tag counts in tag QC, and by `--norm_range_min` and `--norm_range_max`, which bound the range of raw tag counts in which the power law is fitted.
+
+What the normalised values are depends on `--norm_method`:
+
+- `powerLaw` (the default) fits a power law to the distribution of the raw tag counts of each sample and scales the counts to a reference power-law distribution of `--t_norm` tags. With the default of one million, the values are tags per million.
+- `simpleTpm` divides the tag counts of each sample by the total of the sample and multiplies by one million.
+- `none` keeps the raw tag counts. Every later step then uses them, and every threshold above that is in TPM is applied to raw tag counts.
+
+The four `powerLaw` options are not used by the other two methods.
+
+### Checks at the start
+
+The values are checked at the start of the run, and a wrong value stops it before any task:
+
+- the schema checks each value on its own: its type; `--norm_method` one of the three methods; `--iq_low`, `--iq_high` and `--cfBalanceThreshold` between 0 and 1; `--sample_num_thr` 1 or more; `--tssregion_up` 0 or less and `--tssregion_down` 0 or more; `--corrplot_tagCountThreshold`, `--keepSingletonsAbove`, `--consensus_thr`, `--iqw_tpm_threshold` and `--minSamples` 0 or more;
+- in a `fullpipeline` or `cageronly` run, `--iq_high` has to be larger than `--iq_low`, and with `powerLaw`, `--norm_range_max` larger than `--norm_range_min`.
+
+A `--sample_num_thr` larger than the number of samples does not stop the run: all samples are then required, and a warning says so.
+
+### Where the values are shown
+
+The CAGEr report prints the value of each option next to the plot it affects. With `powerLaw`, its reverse cumulative plot shows the alpha fitted for each sample and their median, and the report says whether that median or the value of `--alpha` was used.
+
+### What to tune for a new dataset
+
+The defaults are meant for full-size data (`conf/test.config`). The thresholds to look at first for another depth or number of samples are those of the low-expression filter, of the singleton tag clusters, of consensus clustering and of enhancer calling. The `test` profile, for example, runs on two small samples of one yeast chromosome and sets, to suit the depth of these data, `--ctss_thr 3`, `--sample_num_thr 2`, `--keepSingletonsAbove 1`, `--consensus_dist 20` and `--cfBalanceThreshold 0.65`. With `powerLaw`, look at the reverse cumulative plot of the raw tag counts in the report, which marks the fitting range with two dotted lines: the range set by `--norm_range_min` and `--norm_range_max` should be the part where the samples follow a power law, a straight line on that log-log plot.
 
 ### Consensus clusters
-
-| Parameter          | Default | Description                                                                                                                                                                                              |
-| ------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--consensus_thr`  | `2`     | Tag clusters with an expression of at least this many TPM define the consensus clusters (may be a fraction). It does not filter the TSSs that make up the expression of a consensus cluster (see below). |
-| `--consensus_dist` | `100`   | Tag clusters (or their interquantile ranges) that overlap or are separated by a gap shorter than this many bp are merged into one consensus cluster.                                                     |
-| `--cons_full_span` | `false` | With `false`, the interquantile ranges of the tag clusters (`iq_low` to `iq_high`) are aggregated. With `true`, the whole span of the tag clusters is aggregated.                                        |
 
 The expression of a consensus cluster in a sample is the sum of the expression, in that sample, of all its TSSs that pass the filter applied before tag clustering (more than `--ctss_thr` in at least `--sample_num_thr` samples), as in CAGEr 2.19.2's `aggregateTagClusters()`.
 
 With one sample the pipeline does not do consensus clustering, because CAGEr 2.19.2's `aggregateTagClusters()` stops with an error on an object with one sample (`The expression data must match the CAGEexp object, with samples in the same order.`). Everything made from the consensus clusters is skipped with it, and enhancer calling uses the tag clusters of the sample in their place (see [Enhancers](#enhancers)); a warning at the start of the run and the CAGEr report say so. The files that are then not written are listed under [CAGEr report](output.md#cager-report) in the output documentation.
 
-### Annotation and plots
-
-| Parameter                      | Default | Description                                                                                                                                                                 |
-| ------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--corrplot_tagCountThreshold` | `1`     | A TSS enters the correlation between two samples if its value reaches this threshold in at least one of the two. Used for raw and for normalised values. May be a fraction. |
-| `--iqw_tpm_threshold`          | `3`     | Minimum TPM of the tag clusters shown in the interquantile width plot. May be a fraction.                                                                                   |
-| `--tssregion_up`               | `-3000` | Upstream end of the promoter region around annotated TSSs for the ChIPseeker annotation of tag clusters and enhancers. Zero or negative.                                    |
-| `--tssregion_down`             | `3000`  | Downstream end of that region. Zero or positive.                                                                                                                            |
-| `--tsslogo_upstream`           | `35`    | Number of bases upstream of the dominant TSS in the TSS sequence logos.                                                                                                     |
-| `--sort_samples`               | `false` | See [Sample order](#sample-order).                                                                                                                                          |
-
 ### Enhancers
 
 Enhancers are called with [CAGEfightR](https://bioconductor.org/packages/CAGEfightR/) as sites of balanced bidirectional transcription that do not overlap a promoter. With two or more samples the promoters are the consensus clusters. With one sample, for which the pipeline does not do consensus clustering, they are the tag clusters of that sample; the task log of `CAGEFIGHTR_ENHANCER_CALLING` and the CAGEr report say which set was used. The PCA of samples based on enhancer expression needs two or more samples and is skipped with one.
-
-| Parameter              | Default | Description                                                                                                   |
-| ---------------------- | ------- | ------------------------------------------------------------------------------------------------------------- |
-| `--cfBalanceThreshold` | `0.95`  | A site is bidirectional if its balance score is strictly greater than this value, which lies between 0 and 1. |
-| `--unexpressed`        | `0`     | A TSS counts as expressed in a sample if its TPM is strictly greater than this value.                         |
-| `--minSamples`         | `1`     | Minimum number of samples in which an enhancer has expressed TSSs on both strands.                            |
 
 ### Report
 
