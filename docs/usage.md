@@ -153,22 +153,22 @@ The detailed description of every pipeline parameter is in the [parameter docume
 
 ### CAGEr consensus clusters
 
-| Parameter          | Default | Description                                                                     |
-| ------------------ | ------- | ------------------------------------------------------------------------------- |
-| `--consensus_thr`  | `2`     | TPM from which a tag cluster takes part in the consensus clusters.              |
-| `--consensus_dist` | `100`   | Tag clusters closer than this many bp are merged into one consensus cluster.    |
-| `--cons_full_span` | `false` | Merge the whole span of the tag clusters instead of their interquantile ranges. |
+| Parameter          | Default | Description                                                                                           |
+| ------------------ | ------- | ----------------------------------------------------------------------------------------------------- |
+| `--consensus_thr`  | `2`     | TPM from which a tag cluster takes part in the consensus clusters (two or more samples).              |
+| `--consensus_dist` | `100`   | Tag clusters closer than this many bp are merged into one consensus cluster (two or more samples).    |
+| `--cons_full_span` | `false` | Merge the whole span of the tag clusters instead of their interquantile ranges (two or more samples). |
 
 ### CAGEr annotation and plots
 
-| Parameter                      | Default | Description                                                                           |
-| ------------------------------ | ------- | ------------------------------------------------------------------------------------- |
-| `--corrplot_tagCountThreshold` | `1`     | A TSS enters the correlation of two samples if its value reaches this in one of them. |
-| `--iqw_tpm_threshold`          | `3`     | Minimum TPM of the tag clusters shown in the interquantile width plot.                |
-| `--tssregion_up`               | `-3000` | Upstream end of the promoter region for the ChIPseeker annotation.                    |
-| `--tssregion_down`             | `3000`  | Downstream end of the promoter region for the ChIPseeker annotation.                  |
-| `--tsslogo_upstream`           | `35`    | Number of bases upstream of the dominant TSS in the sequence logos.                   |
-| `--sort_samples`               | `false` | Put the samples in natural order instead of the order of the input.                   |
+| Parameter                      | Default | Description                                                                                                 |
+| ------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------- |
+| `--corrplot_tagCountThreshold` | `1`     | A TSS enters the correlation of two samples if its value reaches this in one of them (two or more samples). |
+| `--iqw_tpm_threshold`          | `3`     | Minimum TPM of the tag clusters shown in the interquantile width plot.                                      |
+| `--tssregion_up`               | `-3000` | Upstream end of the promoter region for the ChIPseeker annotation.                                          |
+| `--tssregion_down`             | `3000`  | Downstream end of the promoter region for the ChIPseeker annotation.                                        |
+| `--tsslogo_upstream`           | `35`    | Number of bases upstream of the dominant TSS in the sequence logos.                                         |
+| `--sort_samples`               | `false` | Put the samples in natural order instead of the order of the input.                                         |
 
 ### CAGEr enhancers
 
@@ -516,11 +516,11 @@ All options of the CAGEr half have defaults. They are listed, one line each, und
 The CAGEr half runs these steps, in this order, and each uses the options named:
 
 1. Read-in of the bigWig or BAM files (`CAGER_READIN`).
-2. Tag QC (`CAGER_TAG_QC`): the correlation of samples by raw tag counts, with `--corrplot_tagCountThreshold`.
+2. Tag QC (`CAGER_TAG_QC`): with two or more samples, the correlation of samples by raw tag counts, with `--corrplot_tagCountThreshold`.
 3. Normalisation (`CAGER_PROCESSING`): `--norm_method`; with `powerLaw` also `--norm_range_min`, `--norm_range_max`, `--t_norm` and `--alpha`.
 4. Tag clustering (`CAGER_PROCESSING`): first the low-expression filter, `--ctss_thr`, `--sample_num_thr` and `--threshold_is_tpm`; then `CAGEr::distclu` on the TSSs that pass it, with `--distclu_maxDist` and `--keepSingletonsAbove`; then the interquantile ranges of the tag clusters, `--iq_low` and `--iq_high`, and their width plot, `--iqw_tpm_threshold`.
 5. Consensus clusters, with two or more samples (`CAGER_PROCESSING`): `--consensus_thr`, `--consensus_dist` and `--cons_full_span`, and `--iq_low` and `--iq_high` unless `--cons_full_span` is `true`.
-6. Tag cluster QC (`CAGER_TAGCLUSTER_QC`): the correlation of samples by normalised values, with `--corrplot_tagCountThreshold`; the ChIPseeker annotation, with `--tssregion_up` and `--tssregion_down`; the sequence logos, with `--tsslogo_upstream`; and the dinucleotide plot of all TSSs, which uses the low-expression filter of step 4.
+6. Tag cluster QC (`CAGER_TAGCLUSTER_QC`): with two or more samples, the correlation of samples by normalised values, with `--corrplot_tagCountThreshold`; the ChIPseeker annotation, with `--tssregion_up` and `--tssregion_down`; the sequence logos, with `--tsslogo_upstream`; and the dinucleotide plot of all TSSs, which uses the low-expression filter of step 4.
 7. Enhancer calling (`CAGEFIGHTR_ENHANCER_CALLING`), which runs alongside step 6 on the same CAGEr object: `--unexpressed`, `--cfBalanceThreshold` and `--minSamples`, and `--tssregion_up` and `--tssregion_down` for the annotation of the enhancers.
 8. The report (`CAGER_REPORT`).
 
