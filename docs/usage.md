@@ -70,6 +70,154 @@ At the start of each run the pipeline also loads the institutional profiles of [
 - The [nf-core usage documentation](https://nf-co.re/docs/usage/getting_started/introduction), including [configuration](https://nf-co.re/docs/usage/getting_started/configuration).
 - The [Nextflow documentation](https://www.nextflow.io/docs/latest/).
 
+## All parameters
+
+The detailed description of every pipeline parameter is in the [parameter documentation](parameters.md), and below is a list of all parameters with brief descriptions.
+
+### Run mode
+
+| Parameter        | Default | Description                                                              |
+| ---------------- | ------- | ------------------------------------------------------------------------ |
+| `--fullpipeline` | `false` | Run both halves, from the reads to the CAGEr report.                     |
+| `--maponly`      | `false` | Run the mapping half only, from the reads to bigWig or BAM files.        |
+| `--cageronly`    | `false` | Run the CAGEr half only, from the files listed in `--cager_sample_file`. |
+
+### Input and output
+
+| Parameter              | Default | Description                                                                                     |
+| ---------------------- | ------- | ----------------------------------------------------------------------------------------------- |
+| `--input`              | not set | Sample sheet with the FASTQ files of each sample.                                               |
+| `--infolder`           | not set | Folder of FASTQ files, read in place of a sample sheet.                                         |
+| `--sample_name_fields` | not set | Number of underscore-separated fields of a file name in `--infolder` that form the sample name. |
+| `--save_merged_fastq`  | `true`  | Save the FASTQ files concatenated per sample.                                                   |
+| `--cager_sample_file`  | not set | CAGEr sample list of bigWig or BAM files, the input of a `cageronly` run.                       |
+| `--outdir`             | not set | Output directory; required in every run.                                                        |
+
+### Reference genome
+
+| Parameter       | Default | Description                                                        |
+| --------------- | ------- | ------------------------------------------------------------------ |
+| `--fasta`       | not set | Genome FASTA file, for the aligner index and the chromosome sizes. |
+| `--index`       | not set | Directory with a prebuilt STAR or Bowtie 2 index.                  |
+| `--gtf`         | not set | Gene annotation in GTF format, for STAR and the CAGEr half.        |
+| `--genome_name` | not set | Label for the reference; it does not change the results.           |
+
+### BSgenome options
+
+| Parameter     | Default | Description                                                                          |
+| ------------- | ------- | ------------------------------------------------------------------------------------ |
+| `--bsgenome`  | not set | BSgenome package for CAGEr: a Bioconductor package name or a `.tar.gz` package file. |
+| `--forgeseed` | not set | Seed file for forging a BSgenome package; needs `--sourcedir`.                       |
+| `--sourcedir` | not set | Directory with the sequence files that the seed file names, for forging.             |
+
+### Read preprocessing
+
+| Parameter             | Default | Description                                                                          |
+| --------------------- | ------- | ------------------------------------------------------------------------------------ |
+| `--remove_non_g`      | `false` | Remove the reads (or read pairs) whose read 1 does not start with a G.               |
+| `--params_trimgalore` | empty   | Additional Trim Galore! options, as one string.                                      |
+| `--nogtrim`           | `false` | Skip the removal of the G that CAGE adds at the 5' end of read 1; not for CAGE data. |
+
+### Alignment
+
+| Parameter        | Default | Description                                                                                                    |
+| ---------------- | ------- | -------------------------------------------------------------------------------------------------------------- |
+| `--bowtie2`      | `false` | Align with Bowtie 2 instead of STAR.                                                                           |
+| `--unique_only`  | `true`  | STAR: count only uniquely mapped reads; Bowtie 2 in `maponly` runs: keep only alignments with MAPQ 20 or more. |
+| `--dedup`        | `false` | Remove duplicate reads with `samtools markdup`; needs `--bowtie2`.                                             |
+| `--dist`         | not set | Optical duplicate distance of `samtools markdup`; needs `--dedup`.                                             |
+| `--seq_platform` | empty   | Sequencing platform, written to the read group (`PL`) of the STAR alignments.                                  |
+| `--seq_center`   | empty   | Sequencing centre, written to the read group (`CN`) of the STAR alignments.                                    |
+
+### CAGEr normalisation
+
+| Parameter          | Default    | Description                                                                                             |
+| ------------------ | ---------- | ------------------------------------------------------------------------------------------------------- |
+| `--norm_method`    | `powerLaw` | Normalisation method: `powerLaw`, `simpleTpm` or `none`.                                                |
+| `--norm_range_min` | `5`        | Lower end of the range of tag counts in which the power law is fitted.                                  |
+| `--norm_range_max` | `10000`    | Upper end of that range.                                                                                |
+| `--t_norm`         | `1000000`  | Total number of tags of the reference power-law distribution.                                           |
+| `--alpha`          | not set    | Slope of the reference power-law distribution, with the opposite sign; fitted from the data if not set. |
+
+### CAGEr tag clustering
+
+| Parameter               | Default | Description                                                                                 |
+| ----------------------- | ------- | ------------------------------------------------------------------------------------------- |
+| `--ctss_thr`            | `1`     | A TSS is clustered only if its value is above this threshold in `--sample_num_thr` samples. |
+| `--sample_num_thr`      | `1`     | Number of samples in which a TSS has to pass `--ctss_thr`.                                  |
+| `--threshold_is_tpm`    | `true`  | `--ctss_thr` is in TPM (`true`) or in raw tag counts (`false`).                             |
+| `--distclu_maxDist`     | `20`    | Maximum distance in bp between two TSSs of the same tag cluster.                            |
+| `--keepSingletonsAbove` | `5`     | TPM from which a tag cluster of a single TSS is kept.                                       |
+| `--iq_low`              | `0.1`   | Lower quantile of the interquantile range of a cluster.                                     |
+| `--iq_high`             | `0.9`   | Upper quantile of the interquantile range of a cluster.                                     |
+
+### CAGEr consensus clusters
+
+| Parameter          | Default | Description                                                                     |
+| ------------------ | ------- | ------------------------------------------------------------------------------- |
+| `--consensus_thr`  | `2`     | TPM from which a tag cluster takes part in the consensus clusters.              |
+| `--consensus_dist` | `100`   | Tag clusters closer than this many bp are merged into one consensus cluster.    |
+| `--cons_full_span` | `false` | Merge the whole span of the tag clusters instead of their interquantile ranges. |
+
+### CAGEr annotation and plots
+
+| Parameter                      | Default | Description                                                                           |
+| ------------------------------ | ------- | ------------------------------------------------------------------------------------- |
+| `--corrplot_tagCountThreshold` | `1`     | A TSS enters the correlation of two samples if its value reaches this in one of them. |
+| `--iqw_tpm_threshold`          | `3`     | Minimum TPM of the tag clusters shown in the interquantile width plot.                |
+| `--tssregion_up`               | `-3000` | Upstream end of the promoter region for the ChIPseeker annotation.                    |
+| `--tssregion_down`             | `3000`  | Downstream end of the promoter region for the ChIPseeker annotation.                  |
+| `--tsslogo_upstream`           | `35`    | Number of bases upstream of the dominant TSS in the sequence logos.                   |
+| `--sort_samples`               | `false` | Put the samples in natural order instead of the order of the input.                   |
+
+### CAGEr enhancers
+
+| Parameter              | Default | Description                                                                  |
+| ---------------------- | ------- | ---------------------------------------------------------------------------- |
+| `--cfBalanceThreshold` | `0.95`  | A site is bidirectional if its balance score is above this value.            |
+| `--unexpressed`        | `0`     | A TSS counts as expressed in a sample if its TPM is above this value.        |
+| `--minSamples`         | `1`     | Minimum number of samples in which an enhancer is expressed on both strands. |
+
+### CAGEr report
+
+| Parameter         | Default | Description                                                                         |
+| ----------------- | ------- | ----------------------------------------------------------------------------------- |
+| `--markdown_path` | not set | Own R Markdown template for the CAGEr report, in place of the bundled one (hidden). |
+
+### nf-core generic options
+
+| Parameter                        | Default                                                    | Description                                                                           |
+| -------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `--email`                        | not set                                                    | Email address for a summary when the run ends.                                        |
+| `--email_on_fail`                | not set                                                    | Email address for a summary only when the run fails (hidden).                         |
+| `--plaintext_email`              | `false`                                                    | Send the summary email as plain text instead of HTML (hidden).                        |
+| `--max_multiqc_email_size`       | `25.MB`                                                    | Largest MultiQC report that is attached to the summary email (hidden).                |
+| `--hook_url`                     | not set                                                    | Incoming hook URL of a messaging service, for a summary message (hidden).             |
+| `--multiqc_title`                | not set                                                    | Title of the MultiQC report.                                                          |
+| `--multiqc_config`               | not set                                                    | Own MultiQC configuration file (hidden).                                              |
+| `--multiqc_logo`                 | not set                                                    | Own logo for the MultiQC report (hidden).                                             |
+| `--multiqc_methods_description`  | not set                                                    | Own methods description for the MultiQC report.                                       |
+| `--publish_dir_mode`             | `copy`                                                     | How results are put into the output directory, for example copied or linked (hidden). |
+| `--monochrome_logs`              | `false`                                                    | Log without colours (hidden).                                                         |
+| `--validate_params`              | `true`                                                     | Check the parameters and the sample sheet against the schema at the start (hidden).   |
+| `--trace_report_suffix`          | date and time of the start                                 | Suffix of the file names of the trace, timeline, report and DAG files (hidden).       |
+| `--pipelines_testdata_base_path` | `https://raw.githubusercontent.com/nf-core/test-datasets/` | Where the `test` profile finds its data (hidden).                                     |
+| `--version`                      | `false`                                                    | Print the pipeline version and stop (hidden).                                         |
+| `--help`                         | `false`                                                    | Print the help message and stop; with a parameter name, the help of that parameter.   |
+| `--help_full`                    | `false`                                                    | Print the full help message, with the long description of each parameter, and stop.   |
+| `--show_hidden`                  | `false`                                                    | Include the hidden parameters in the help message.                                    |
+
+### nf-core institutional options
+
+| Parameter                      | Default                                                    | Description                                                                                |
+| ------------------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `--custom_config_version`      | `master`                                                   | Branch, tag or commit of nf-core/configs to load the institutional profiles from (hidden). |
+| `--custom_config_base`         | `https://raw.githubusercontent.com/nf-core/configs/master` | Location of nf-core/configs, a URL or a local directory (hidden).                          |
+| `--config_profile_name`        | not set                                                    | Name of the institutional profile, set by the profile (hidden).                            |
+| `--config_profile_description` | not set                                                    | Description of the institutional profile, set by the profile (hidden).                     |
+| `--config_profile_contact`     | not set                                                    | Contact person of the institutional profile, set by the profile (hidden).                  |
+| `--config_profile_url`         | not set                                                    | Web page of the institutional profile, set by the profile (hidden).                        |
+
 ## Introduction
 
 nf-core/cageseq has two halves. The **mapping half** takes CAGE reads in FASTQ format, trims them, aligns them to the reference genome and writes one pair of strand-specific bigWig files (STAR) or one BAM file (Bowtie 2) per sample, together with a sample list that describes these files. The **CAGEr half** reads the bigWig or BAM files into [CAGEr](https://bioconductor.org/packages/CAGEr/), normalises the tag counts, calls tag clusters, consensus clusters and enhancers, and renders an HTML report.
