@@ -44,7 +44,7 @@ Mapping half (`fullpipeline` and `maponly`):
 5. Removal of the G added to the 5' end by the CAGE protocol, skipped with `--nogtrim` ([`Cutadapt`](https://cutadapt.readthedocs.io/))
 6. Prepare the reference: chromosome sizes from the genome FASTA file ([`SAMtools`](http://www.htslib.org/) faidx; with only `--index`, from the STAR index), and the aligner index from the FASTA file ([`STAR`](https://github.com/alexdobin/STAR) genomeGenerate, with the GTF file, or [`Bowtie 2`](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml) bowtie2-build), skipped when an index is given with `--index`
 7. Choice of two aligners
-   1. [`STAR`](https://github.com/alexdobin/STAR) (default), which also writes the number of read 5' ends per position and strand; these are converted to bigWig ([`wigToBigWig`](http://hgdownload.soe.ucsc.edu/admin/exe/))
+   1. [`STAR`](https://github.com/alexdobin/STAR) (default), with the splice junctions of the GTF file, also with `--index`; it also writes the number of read 5' ends per position and strand, of the uniquely mapped reads (`--unique_only false`, in either run mode, adds the multimapping reads); these are converted to bigWig ([`wigToBigWig`](http://hgdownload.soe.ucsc.edu/admin/exe/))
    2. [`Bowtie 2`](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml), with a mapping quality filter (MAPQ at least 20 by default; on read pairs, read 1 decides) and optional duplicate removal; in `maponly` runs, `--unique_only false` turns the filter off and keeps every aligned read once, at its primary alignment ([`SAMtools`](http://www.htslib.org/))
 8. Sort and index alignments, alignment statistics ([`SAMtools`](http://www.htslib.org/))
 9. Write the list of mapped files for the CAGEr half
@@ -58,10 +58,10 @@ CAGEr half (`fullpipeline` and `cageronly`):
 </picture>
 
 1. Prepare the reference: load a [`BSgenome`](https://bioconductor.org/packages/BSgenome/) package by its Bioconductor name or from a package file, or forge one from the genome sequence ([`BSgenomeForge`](https://bioconductor.org/packages/BSgenomeForge/)); build a transcript database from the GTF file ([`txdbmaker`](https://bioconductor.org/packages/txdbmaker/))
-2. Read the TSS signal into [`CAGEr`](https://bioconductor.org/packages/CAGEr/) (from BAM files, the alignments with MAPQ at least 20), annotate it and correlate the samples by raw tag counts
+2. Read the TSS signal into [`CAGEr`](https://bioconductor.org/packages/CAGEr/) (from BAM files, the alignments with MAPQ at least 20), annotate it and, with two or more samples, correlate the samples by raw tag counts
 3. Normalise the tag counts (power law TPM by default)
 4. Call tag clusters in each sample and, with two or more samples, consensus clusters across samples; export genome browser tracks of the raw and normalised TSS signal (bigWig) and of the clusters (BED), and a table of the normalised TSS signal per consensus cluster and sample
-5. QC of TSSs and tag clusters: correlation of samples by normalised tag counts, PCA of samples, annotation by genomic region ([`ChIPseeker`](https://bioconductor.org/packages/ChIPseeker/)), dinucleotide frequencies, sequence logos, and a table of consensus cluster expression (TPM)
+5. QC of TSSs and tag clusters: annotation by genomic region ([`ChIPseeker`](https://bioconductor.org/packages/ChIPseeker/)), dinucleotide frequencies and sequence logos; with two or more samples, also correlation of samples by normalised tag counts, PCA of samples, and a table of consensus cluster expression (TPM)
 6. Call enhancers as sites of balanced bidirectional transcription ([`CAGEfightR`](https://bioconductor.org/packages/CAGEfightR/)), leaving out sites that overlap the consensus clusters (with one sample, the tag clusters); export them as a BED track and a table of enhancer expression per sample
 7. Render the HTML report ([`R Markdown`](https://rmarkdown.rstudio.com))
 

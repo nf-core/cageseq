@@ -49,8 +49,8 @@ stations:
       pos: n,
     }
   # --- STAR route: STAR_ALIGN, UCSC_WIGTOBIGWIG ----------------------------------------------------
-  star: { x: 1870, y: 620, label: "STAR", detail: ["alignment"], pos: ne }
-  wig2bw: { x: 2170, y: 620, label: "wigToBigWig", detail: ["5' ends per strand"], pos: s }
+  star: { x: 1870, y: 620, label: "STAR", detail: ["alignment, with the", "GTF splice junctions"], pos: ne }
+  wig2bw: { x: 2240, y: 620, label: "wigToBigWig", detail: ["5' ends per strand", "unique reads by default"], pos: s }
   # --- Bowtie 2 route: BOWTIE2_ALIGN, SAMTOOLS_VIEW_MAPQ, DEDUPLICATION -----------------------------
   bowtie2: { x: 1870, y: 1060, label: "Bowtie 2", detail: ["alignment"], pos: ne }
   mapq: { x: 2010, y: 1060, label: "samtools view", detail: ["MAPQ ≥ 20", "by default"], pos: s }
@@ -64,8 +64,8 @@ stations:
       pos: s,
     }
   # --- shared by both routes: SAMTOOLS_SORT, SAMTOOLS_INDEX, BAM_STATS_SAMTOOLS ---------------------
-  sort: { x: 2320, y: 840, label: "samtools sort, index", pos: n, span: [-6, 6] }
-  stats: { x: 2560, y: 840, label: "samtools stats", detail: ["flagstat, idxstats"], pos: sw, span: [-6, 6] }
+  sort: { x: 2320, y: 885, label: "samtools sort, index", pos: n, span: [-6, 6] }
+  stats: { x: 2560, y: 885, label: "samtools stats", detail: ["flagstat, idxstats"], pos: sw, span: [-6, 6] }
   # --- WRITE_SAMPLE_LIST and the merged list (written only when every sample is in it) --------------
   samplelist: { x: 2560, y: 620, label: ["write CAGEr", "sample list"], pos: nw }
   # --- reference preparation for STAR: SAMTOOLS_FAIDX, STAR_GENOMEGENERATE -------------------------
@@ -98,11 +98,11 @@ lines:
   - { colour: reads, path: [cutadapt, [1650, 840], [1870, 1060]], note: "reads to Bowtie 2" }
   # STAR route: the 5'-end signal as bigWig goes to the sample list; the BAM is sorted, indexed and published
   - { colour: star, path: [star, wig2bw, samplelist], note: "STAR bigWig" }
-  - { colour: star, path: [star, [2084, 834], [2320, 834], [2560, 834], [2740, 834]], stop: true, note: "STAR BAM" }
+  - { colour: star, path: [star, [2129, 879], [2320, 879], [2560, 879], [2740, 879]], stop: true, note: "STAR BAM" }
   # Bowtie 2 route: MAPQ filter, then sort and index, or (--dedup) deduplication; the BAM goes to the sample list
   - {
       colour: bowtie2,
-      path: [bowtie2, mapq, [2050, 1060], [2264, 846], [2320, 846], [2560, 846], [2740, 846]],
+      path: [bowtie2, mapq, [2050, 1060], [2219, 891], [2320, 891], [2560, 891], [2740, 891]],
       stop: true,
       note: "Bowtie 2 BAM",
     }
@@ -111,7 +111,7 @@ lines:
   # hand-off to the CAGEr half: the sample list (purple, the colour of the main analysis it starts)
   - { colour: reads, path: [samplelist, [2560, 480]], stop: true, note: "sample list" }
   # reference for STAR: FASTA to chromosome sizes and to the STAR index; GTF; an index given by the user
-  - { colour: reference, path: [[1175, 210], faidx, [2170, 210], wig2bw], start: true, note: "FASTA to faidx" }
+  - { colour: reference, path: [[1175, 210], faidx, [2240, 210], wig2bw], start: true, note: "FASTA to faidx" }
   - {
       colour: reference,
       path: [[1175, 210], [1260, 210], [1390, 340], stargenome, [1700, 340], [1830, 470], [1870, 470], star],
@@ -159,7 +159,7 @@ files:
   - {
       id: bam,
       x: 2810,
-      y: 840,
+      y: 885,
       label: "bam",
       kind: multiple,
       caption: ["sorted BAM files"],
