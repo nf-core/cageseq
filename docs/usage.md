@@ -565,10 +565,6 @@ With one sample the pipeline does not do consensus clustering, because CAGEr 2.1
 
 Enhancers are called with [CAGEfightR](https://bioconductor.org/packages/CAGEfightR/) as sites of balanced bidirectional transcription that do not overlap a promoter. With two or more samples the promoters are the consensus clusters. With one sample, for which the pipeline does not do consensus clustering, they are the tag clusters of that sample; the task log of `CAGEFIGHTR_ENHANCER_CALLING` and the CAGEr report say which set was used. The PCA of samples based on enhancer expression needs two or more samples and is skipped with one.
 
-### Report
-
-`--markdown_path` (hidden, not set by default) replaces the R Markdown template of the CAGEr report, `assets/cager_report.Rmd`, with a customised one. The report file takes the name of the template: `cager/cager_report.html` with the bundled template, `cager/<template name>.html` with another. The template is rendered in a directory that holds the plot files (`*.rds`) of the CAGEr steps, and it gets the CAGEr parameters as R variables and the sample names, in the order of the CAGEr object, as the character vector `sample_labels`; it gets no CAGEr object.
-
 ## Running the pipeline
 
 The typical command for running the full pipeline is as follows:
