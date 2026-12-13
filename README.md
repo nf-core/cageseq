@@ -16,7 +16,7 @@
 
 **nf-core/cageseq** is a bioinformatics pipeline for Cap Analysis of Gene Expression (CAGE) sequencing data. It takes a samplesheet and FASTQ files as input, trims and aligns the reads, and then uses [CAGEr](https://bioconductor.org/packages/CAGEr/) and [CAGEfightR](https://bioconductor.org/packages/CAGEfightR/) to find transcription start sites (TSSs) at single-base resolution, cluster them into tag clusters and consensus clusters, and call enhancers. It produces genome browser tracks, tables, R objects and an HTML report of the analysis.
 
-The pipeline has two halves that can be run together or separately:
+The pipeline has two halves that can be run together or separately, in the following modes:
 
 - `fullpipeline`: from FASTQ files to the CAGEr report.
 - `maponly`: the mapping half, from FASTQ files to strand-specific bigWig files (STAR) or BAM files (Bowtie 2).
@@ -37,18 +37,18 @@ Mapping half (`fullpipeline` and `maponly`):
   <img alt="nf-core/cageseq mapping half" src="docs/images/cageseq_mapping-half_light.svg">
 </picture>
 
-1. Merge re-sequenced FastQ files ([`cat`](http://www.linfo.org/cat.html))
-2. Raw read QC ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/))
-3. Optional removal of reads that do not start with a G
-4. Adapter and quality trimming ([`Trim Galore!`](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/))
-5. Removal of the G added to the 5' end by the CAGE protocol, skipped with `--nogtrim` ([`Cutadapt`](https://cutadapt.readthedocs.io/))
-6. Prepare the reference: chromosome sizes from the genome FASTA file ([`SAMtools`](http://www.htslib.org/) faidx; with only `--index`, from the STAR index), and the aligner index from the FASTA file ([`STAR`](https://github.com/alexdobin/STAR) genomeGenerate, with the GTF file, or [`Bowtie 2`](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml) bowtie2-build), skipped when an index is given with `--index`
-7. Choice of two aligners
-   1. [`STAR`](https://github.com/alexdobin/STAR) (default), with the splice junctions of the GTF file, also with `--index`; it also writes the number of read 5' ends per position and strand, of the uniquely mapped reads (`--unique_only false`, in either run mode, adds the multimapping reads); these are converted to bigWig ([`wigToBigWig`](http://hgdownload.soe.ucsc.edu/admin/exe/))
-   2. [`Bowtie 2`](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml), with a mapping quality filter (MAPQ at least 20 by default; on read pairs, read 1 decides) and optional duplicate removal; in `maponly` runs, `--unique_only false` turns the filter off and keeps every aligned read once, at its primary alignment ([`SAMtools`](http://www.htslib.org/))
-8. Sort and index alignments, alignment statistics ([`SAMtools`](http://www.htslib.org/))
-9. Write the list of mapped files for the CAGEr half
-10. Present QC for raw reads, trimming and alignment ([`MultiQC`](http://multiqc.info/))
+1. Merge re-sequenced FastQ files ([`cat`](http://www.linfo.org/cat.html)).
+2. Raw read QC ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)).
+3. Optional removal of reads that do not start with a G.
+4. Adapter and quality trimming ([`Trim Galore!`](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/)).
+5. Removal of the G added to the 5' end by the CAGE protocol, skipped with `--nogtrim` ([`Cutadapt`](https://cutadapt.readthedocs.io/)).
+6. Prepare the reference: chromosome sizes from the genome FASTA file ([`SAMtools`](http://www.htslib.org/) faidx; with only `--index`, from the STAR index), and the aligner index from the FASTA file ([`STAR`](https://github.com/alexdobin/STAR) genomeGenerate, with the GTF file, or [`Bowtie 2`](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml) bowtie2-build), skipped when an index is given with `--index`.
+7. Choice of two aligners:
+   1. [`STAR`](https://github.com/alexdobin/STAR) (default), with the splice junctions of the GTF file, also with `--index`; it also writes the number of read 5' ends per position and strand, of the uniquely mapped reads (`--unique_only false`, in either run mode, adds the multimapping reads); these are converted to bigWig ([`wigToBigWig`](http://hgdownload.soe.ucsc.edu/admin/exe/)).
+   2. [`Bowtie 2`](http://bowtie-bio.sourceforge.net/bowtie2/index.shtml), with a mapping quality filter (MAPQ at least 20 by default; on read pairs, read 1 decides) and optional duplicate removal; in `maponly` runs, `--unique_only false` turns the filter off and keeps every aligned read once, at its primary alignment ([`SAMtools`](http://www.htslib.org/)).
+8. Sort and index alignments, alignment statistics ([`SAMtools`](http://www.htslib.org/)).
+9. Write the list of mapped files for the CAGEr half.
+10. Present QC for raw reads, trimming and alignment ([`MultiQC`](http://multiqc.info/)).
 
 CAGEr half (`fullpipeline` and `cageronly`):
 
@@ -57,13 +57,13 @@ CAGEr half (`fullpipeline` and `cageronly`):
   <img alt="nf-core/cageseq CAGEr half" src="docs/images/cageseq_cager-half_light.svg">
 </picture>
 
-1. Prepare the reference: load a [`BSgenome`](https://bioconductor.org/packages/BSgenome/) package by its Bioconductor name or from a package file, or forge one from the genome sequence ([`BSgenomeForge`](https://bioconductor.org/packages/BSgenomeForge/)); build a transcript database from the GTF file ([`txdbmaker`](https://bioconductor.org/packages/txdbmaker/))
-2. Read the TSS signal into [`CAGEr`](https://bioconductor.org/packages/CAGEr/) (from BAM files, the alignments with MAPQ at least 20), annotate it and, with two or more samples, correlate the samples by raw tag counts
-3. Normalise the tag counts (power law TPM by default)
-4. Call tag clusters in each sample and, with two or more samples, consensus clusters across samples; export genome browser tracks of the raw and normalised TSS signal (bigWig) and of the clusters (BED), and a table of the normalised TSS signal per consensus cluster and sample
-5. QC of TSSs and tag clusters: annotation by genomic region ([`ChIPseeker`](https://bioconductor.org/packages/ChIPseeker/)), dinucleotide frequencies and sequence logos; with two or more samples, also correlation of samples by normalised tag counts, PCA of samples, and a table of consensus cluster expression (TPM)
-6. Call enhancers as sites of balanced bidirectional transcription ([`CAGEfightR`](https://bioconductor.org/packages/CAGEfightR/)), leaving out sites that overlap the consensus clusters (with one sample, the tag clusters); export them as a BED track and a table of enhancer expression per sample
-7. Render the HTML report ([`R Markdown`](https://rmarkdown.rstudio.com))
+1. Prepare the reference: load a [`BSgenome`](https://bioconductor.org/packages/BSgenome/) package by its Bioconductor name or from a package file, or forge one from the genome sequence ([`BSgenomeForge`](https://bioconductor.org/packages/BSgenomeForge/)); build a transcript database from the GTF file ([`txdbmaker`](https://bioconductor.org/packages/txdbmaker/)).
+2. Read the TSS signal into [`CAGEr`](https://bioconductor.org/packages/CAGEr/) (from BAM files, the alignments with MAPQ at least 20), annotate it and, with two or more samples, correlate the samples by raw tag counts.
+3. Normalise the tag counts (power law TPM by default).
+4. Call tag clusters in each sample and, with two or more samples, consensus clusters across samples; export genome browser tracks of the raw and normalised TSS signal (bigWig) and of the clusters (BED), and a table of the normalised TSS signal per consensus cluster and sample.
+5. QC of TSSs and tag clusters: annotation by genomic region ([`ChIPseeker`](https://bioconductor.org/packages/ChIPseeker/)), dinucleotide frequencies and sequence logos; with two or more samples, also correlation of samples by normalised tag counts, PCA of samples, and a table of consensus cluster expression (TPM).
+6. Call enhancers as sites of balanced bidirectional transcription ([`CAGEfightR`](https://bioconductor.org/packages/CAGEfightR/)), leaving out sites that overlap the consensus clusters (with one sample, the tag clusters); export them as a BED track and a table of enhancer expression per sample.
+7. Render the HTML report ([`R Markdown`](https://rmarkdown.rstudio.com)).
 
 ## Usage
 
@@ -125,7 +125,7 @@ For more details about the output files and reports, please refer to the
 
 nf-core/cageseq was originally written by Kevin Menden ([@KevinMenden](https://github.com/KevinMenden)), Tristan Kast ([@TrisKast](https://github.com/TrisKast)) and Matthias Hörtenhuber ([@mashehu](https://github.com/mashehu)).
 
-Version 2, which adds the CAGEr and CAGEfightR analysis, the report and the three run modes, has been developed by Katalin Ferenc ([@ferenckata](https://github.com/ferenckata)), Sviatoslav Sidorov ([@sidorov-si](https://github.com/sidorov-si)), Pavel Nikitin ([@nikitin-p](https://github.com/nikitin-p)), Damir Baranasic ([@da-bar](https://github.com/da-bar)), and Elena Gómez-Marín ([@ElenaGoMa](https://github.com/ElenaGoMa)).
+Version 2, which adds the CAGEr and CAGEfightR analysis, the report and the three run modes, has been developed by Katalin Ferenc ([@ferenckata](https://github.com/ferenckata)), Sviatoslav Sidorov ([@sidorov-si](https://github.com/sidorov-si)), Pavel Nikitin ([@nikitin-p](https://github.com/nikitin-p)), Damir Baranasic ([@da-bar](https://github.com/da-bar)), Elena Gómez-Marín ([@ElenaGoMa](https://github.com/ElenaGoMa)), Xinchen Zou ([@Xinchen-github](https://github.com/Xinchen-github)), and Matthias Hörtenhuber ([@mashehu](https://github.com/mashehu)).
 
 ## Contributions and Support
 
